@@ -1,0 +1,37 @@
+import * as Dialog from '@radix-ui/react-dialog';
+import React, { ReactNode } from 'react';
+
+import './DialogBase.scss';
+
+interface Props {
+  className: string;
+  title: ReactNode;
+  trigger: ReactNode;
+  content: ReactNode;
+}
+
+export class MenuBase extends React.Component<Props> {
+  get className() {
+    return this.props.className;
+  }
+  render() {
+    const { trigger, title, content } = this.props;
+    return (
+      <Dialog.Root>
+        <Dialog.Trigger className={`${this.className} dialog trigger`}>
+          {trigger}
+        </Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Overlay className={`${this.className} dialog overlay`} />
+          <Dialog.Content className={`${this.className} dialog content`}>
+            <div className={`${this.className} dialog title`}>{title}</div>
+            {content}
+            <Dialog.Close className={`${this.className} dialog close-button`}>
+              <span className="material-symbols-outlined">close</span>
+            </Dialog.Close>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    );
+  }
+}

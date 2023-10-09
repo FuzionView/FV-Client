@@ -1,0 +1,20 @@
+.layers-dialog {
+  .layer-stack {
+    font-size: 1.953rem;
+    list-style-type: none;
+
+    i {
+      padding-right: 16px;
+    }
+
+    li {
+      &:hover {
+        cursor: pointer;
+      }
+
+      &[data-visible='false'] {
+        opacity: 0.4;
+      }
+    }
+  }
+}

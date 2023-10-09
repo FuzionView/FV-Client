@@ -2,39 +2,37 @@ import React from 'react';
 import Leaflet from 'leaflet';
 
 import './Map.scss';
-
-import gravityMains from '../../assets/dummy_data/gravity_mains.json';
-import manholes from '../../assets/dummy_data/manholes.json';
-
-const DEFAULT_LINES_STYLE = {
-  color: '#ff7800',
-  weight: 5,
-  opacity: 0.65,
-};
+import { AppContext } from '../../AppContext';
 
 interface Props {}
 
 interface State {
-  width: string;
-  height: string;
+  style: {
+    width: string;
+    height: string;
+  };
 }
 
-export class Map<Props> extends React.Component<Props> {
+export class Map extends React.Component<Props, State> {
   map: Leaflet.Map | null = null;
-  layers: Record<string, L.GeoJSON | null> = {
-    manholes: null,
-    gravityMains: null,
-  };
   state = {
-    width: '500px',
-    height: '500px',
+    style: {
+      width: '500px',
+      height: '500px',
+    },
   };
+  static contextType = AppContext;
+  declare context: React.ContextType<typeof AppContext>;
 
   handleWindowResize = () => {
+    const mapWrapper = document.querySelector('.map-wrapper');
+
     this.setState(
       {
-        width: document.body.clientWidth,
-        height: document.body.clientHeight - 50,
+        style: {
+          width: `${mapWrapper?.clientWidth}px`,
+          height: `${mapWrapper?.clientHeight}px`,
+        },
       },
       () => {
         if (this.map) this.map.invalidateSize();
@@ -59,27 +57,6 @@ export class Map<Props> extends React.Component<Props> {
         attribution:
           '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(this.map);
-
-      this.layers.manholes = Leaflet.geoJSON(
-        manholes as GeoJSON.GeoJsonObject,
-        {
-          pointToLayer: function (_, latlng) {
-            return Leaflet.circleMarker(latlng, {
-              radius: 4,
-              fillColor: '#ff7800',
-              color: '#000',
-              weight: 1,
-              opacity: 1,
-              fillOpacity: 1,
-            });
-          },
-        },
-      ).addTo(this.map);
-
-      this.layers.gravityMains = Leaflet.geoJSON(
-        gravityMains as GeoJSON.GeoJsonObject,
-        { style: DEFAULT_LINES_STYLE },
-      ).addTo(this.map);
     }
 
     window.addEventListener('resize', this.handleWindowResize);
@@ -87,13 +64,9 @@ export class Map<Props> extends React.Component<Props> {
 
   render() {
     return (
-      <div
-        id="map"
-        style={{
-          width: this.state.width,
-          height: this.state.height,
-        }}
-      />
+      <div className="map-wrapper">
+        <div id="map" style={this.state.style} />
+      </div>
     );
   }
 }

@@ -18,11 +18,16 @@
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+
+    /* Custom */
+    "paths": {
+      "@components": ["./src/components"],
+      "@types": ["./src/types"],
+      "@styles": ["./src/styles"],
+      "@modules": ["./node_modules"]
+    }
   },
-  "include": [
-    ".eslintrc.cjs",
-    "src"
-  ],
+  "include": [".eslintrc.cjs", "src"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }
