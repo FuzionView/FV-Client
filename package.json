@@ -14,12 +14,16 @@
     "@turf/turf": "^6.5.0",
     "font-gis": "^1.0.5",
     "leaflet": "^1.9.4",
+    "lodash": "^4.17.21",
+    "proj4": "^2.9.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
   },
   "devDependencies": {
     "@types/leaflet": "^1.9.4",
+    "@types/lodash": "^4.14.199",
     "@types/node": "^20.6.3",
+    "@types/proj4": "^2.5.3",
     "@types/react": "^18.2.15",
     "@types/react-dom": "^18.2.7",
     "@typescript-eslint/eslint-plugin": "^6.7.2",

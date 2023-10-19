@@ -3,8 +3,15 @@
 @import 'constants.scss';
 
 :root {
-  --main-text-color: #000;
+  --main-text-color: #262626;
   --grey-text-color: #7e7e7e;
+  --font-family: #{$font-family};
+  --font-size-1: #{$font-size-1};
+  --font-size-2: #{$font-size-2};
+  --font-size-3: #{$font-size-3};
+  --font-size-4: #{$font-size-4};
+  --font-size-5: #{$font-size-5};
+  --font-size-6: #{$font-size-6};
 }
 
 html,
@@ -23,6 +30,10 @@ body {
   font-family: $font-family;
   font-weight: 400;
   line-height: 1.75;
+  color: var(--main-text-color);
+}
+
+button {
   color: var(--main-text-color);
 }
 
@@ -75,4 +86,12 @@ small,
   height: 100%;
   display: flex;
   flex-direction: column;
+}
+
+.pill {
+  background-color: var(--grey-text-color);
+  font-size: 0.8em;
+  line-height: 0.8em;
+  border-radius: 12px;
+  padding: 4px 8px;
 }

@@ -1,2 +1,43 @@
 .ticket-dialog {
+  form {
+    input[type='submit'] {
+      background: none;
+      color: inherit;
+      border: none;
+      padding: 0;
+      font: inherit;
+      cursor: pointer;
+      outline: inherit;
+      font-size: inherit;
+    }
+    .get-ticket-button {
+      display: flex;
+      align-items: center;
+      font-size: var(--font-size-3);
+      .material-symbols-outlined {
+        font-size: var(--font-size-3);
+        padding-right: 16px;
+      }
+    }
+  }
+
+  .fo-table {
+    table {
+      text-align: left;
+      border-spacing: 0;
+
+      thead tr th {
+        border-bottom: 1px solid var(--grey-text-color);
+      }
+      th {
+        font-weight: bold;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 4px 12px 4px 0;
+        vertical-align: top;
+      }
+    }
+  }
 }

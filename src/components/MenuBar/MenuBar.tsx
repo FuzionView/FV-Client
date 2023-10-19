@@ -2,7 +2,7 @@ import React from 'react';
 import { LayersDialog, TicketDialog } from '@components';
 
 import './MenuBar.scss';
-import { AppContext } from '../../AppContext';
+import { AppContext } from '@context';
 
 interface Props {
   onToggleLayer: (id: string) => void;

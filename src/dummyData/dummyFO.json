@@ -1,0 +1,56 @@
+[
+  {
+    "district": "CGLENC01",
+    "company_name": "CITY OF GLENCOE",
+    "marking_concerns": "320-510-0367",
+    "damage": "320-510-0367",
+    "customer_service": "320-864-5586",
+    "utility_types": "",
+    "status": "Not yet responded"
+  },
+  {
+    "district": "CTLMN01",
+    "company_name": "CENTURYLINK - CTLQL",
+    "marking_concerns": "800-778-9140",
+    "damage": "303-260-4929",
+    "customer_service": "877-366-8344",
+    "utility_types": "TEL",
+    "status": "Clear/No conflict (2023%2f10%2f11 11:03 Ticket reviewed)"
+  },
+  {
+    "district": "GLNMUC01",
+    "company_name": "LIGHT & POWER COMMISSION",
+    "marking_concerns": "320-864-5184",
+    "damage": "320-864-5184",
+    "customer_service": "320-864-5184",
+    "utility_types": "",
+    "status": "Clear/No conflict"
+  },
+  {
+    "district": "HUTTEL03",
+    "company_name": "NUVERA",
+    "marking_concerns": "763-682-3514",
+    "damage": "763-682-3514",
+    "customer_service": "507-354-4111",
+    "utility_types": "TEL",
+    "status": "Marked"
+  },
+  {
+    "district": "MCCTY01",
+    "company_name": "MCLEOD COUNTY",
+    "marking_concerns": "320-484-4321",
+    "damage": "320-484-4321",
+    "customer_service": "320-484-4321",
+    "utility_types": "TEL",
+    "status": "Clear/No conflict (Map shows no conflict with fiber line based on location information.)"
+  },
+  {
+    "district": "MINGAS01",
+    "company_name": "CENTER POINT ENERGY",
+    "marking_concerns": "612-321-4421",
+    "damage": "612-321-5200",
+    "customer_service": "800-722-9326",
+    "utility_types": "G",
+    "status": "Clear/No conflict (GAS_ALL LOCATE COMPLETE. NO CONFLICT)"
+  }
+]

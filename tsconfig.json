@@ -25,7 +25,8 @@
       "@components": ["./src/components"],
       "@types": ["./src/types"],
       "@styles": ["./src/styles"],
-      "@modules": ["./node_modules"]
+      "@modules": ["./node_modules"],
+      "@context": ["./src/AppContext"]
     }
   },
   "include": [".eslintrc.cjs", "src"],

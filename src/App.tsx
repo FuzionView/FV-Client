@@ -1,15 +1,16 @@
 import React from 'react';
 import '@styles/main.scss';
 import { MenuBar, Map } from '@components';
-import { Layer, Report } from '@types';
-import { AppContext, AppContextType, DEFAULT_CONTEXT_VALUE } from './AppContext';
+import { FacilityOperator, Layer, Report } from '@types';
+import { AppContext, AppContextType, DEFAULT_CONTEXT_VALUE } from '@context';
 
-import dummyReport from './dummyReport.json';
+import dummyReport from './dummyData/dummyReport.json';
+import dummyFO from './dummyData/dummyFO.json';
 
 interface Props {}
 
 class App extends React.Component<Props, AppContextType> {
-  state = { ...DEFAULT_CONTEXT_VALUE };
+  state: AppContextType = { ...DEFAULT_CONTEXT_VALUE };
   queryParams = new URLSearchParams(window.location.search);
 
   componentDidMount(): void {
@@ -20,8 +21,10 @@ class App extends React.Component<Props, AppContextType> {
     }
   }
   componentDidUpdate(_: Props, prevState: AppContextType) {
-    if (prevState.ticketNumber !== this.state.ticketNumber && this.state.ticketNumber !== null) {
+    if (this.state.ticketNumber === null) return;
+    if (prevState.ticketNumber !== this.state.ticketNumber) {
       this.fetchReport();
+      this.fetchFacilityOperators();
     }
   }
   onToggleLayer = (id: string) => {
@@ -41,12 +44,6 @@ class App extends React.Component<Props, AppContextType> {
     }
   }
   async fetchReport() {
-    // const { ticketNumber } = this.state;
-    // const response = await fetch(
-    //   `https://uumpt.sharedgeo.net/tickets/${ticketNumber}/report.json`,
-    // );
-    // const report = await response.json();
-
     // For now just use a fake report
     const report = dummyReport as Report;
     const layers: Layer[] = Object.entries(report.summary_stats).map(([id, _]) => ({
@@ -55,12 +52,17 @@ class App extends React.Component<Props, AppContextType> {
     }));
     this.setState({ report, layers });
   }
+  async fetchFacilityOperators() {
+    // For now just use a fake report
+    const facilityOperators = dummyFO as FacilityOperator[];
+    this.setState({ facilityOperators });
+  }
   render() {
     return (
       <AppContext.Provider value={this.state}>
         <div className="app-container">
           <MenuBar onToggleLayer={this.onToggleLayer} />
-          <Map />
+          <Map layers={this.state.layers} report={this.state.report} />
         </div>
       </AppContext.Provider>
     );

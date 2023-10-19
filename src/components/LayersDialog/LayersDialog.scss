@@ -1,20 +1,26 @@
 .layers-dialog {
-  .layer-stack {
-    font-size: 1.953rem;
+  ul {
+    font-size: var(--font-size-3);
     list-style-type: none;
 
-    i {
-      padding-right: 16px;
+    &:hover {
+      cursor: pointer;
     }
 
-    li {
-      &:hover {
-        cursor: pointer;
-      }
+    li[data-visible='false'] {
+      opacity: 0.4;
+    }
 
-      &[data-visible='false'] {
-        opacity: 0.4;
-      }
+    .report-type-header,
+    .owner-type-header {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    > li > ul {
+      font-size: var(--font-size-4);
+      list-style-type: none;
     }
   }
 }
