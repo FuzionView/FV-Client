@@ -33,3 +33,5 @@ export interface FacilityOperator {
   utility_types: string;
   status: string;
 }
+
+export type BBox = [[number, number], [number, number]];

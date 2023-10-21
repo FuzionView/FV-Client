@@ -31,7 +31,7 @@ export class TicketDialog extends React.Component<Props> {
           </thead>
           <tbody>
             {this.context.facilityOperators.map((fo) => (
-              <tr>
+              <tr key={`${fo.district}_${fo.company_name}`}>
                 <td>{fo.district}</td>
                 <td>{fo.company_name}</td>
                 <td>{fo.marking_concerns}</td>

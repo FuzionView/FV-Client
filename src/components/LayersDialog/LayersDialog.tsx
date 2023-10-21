@@ -9,16 +9,56 @@ interface Props {
   onToggleLayer: (id: string) => void;
 }
 
-const getNumFeaturesForOwner = (owner: Owner) => {
-  return owner.datasets.reduce((prev, curr) => {
-    return prev + curr.num_features;
-  }, 0);
-};
+const getNumFeaturesForOwner = (owner: Owner) =>
+  owner.datasets.reduce((prev, curr) => prev + curr.num_features, 0);
 
 const getNumFeaturesForLayer = (layer: ReportLayer) =>
-  layer.owners.reduce((total, owner) => {
-    return total + getNumFeaturesForOwner(owner);
-  }, 0);
+  layer.owners.reduce((total, owner) => total + getNumFeaturesForOwner(owner), 0);
+
+// TODO: finish grabbing colors, also make sure ID matches ID in response from server
+const DEFAULT_LAYERS = {
+  survey: {
+    id: 'survey',
+    name: 'Survey',
+    color: '#f3b0c4',
+  },
+  electric: {
+    id: 'electric',
+    name: 'Electric',
+    color: '#ff0000',
+  },
+  oil_gas_steam: {
+    id: 'oil_gas_steam',
+    name: 'Oil, Gas, Steam',
+  },
+  communications: {
+    id: 'communications',
+    name: 'Communications, Cable, Conduit',
+    color: '#d3722e',
+  },
+  potable_water: {
+    id: 'potable_water',
+    name: 'Potable Water',
+  },
+  reclaimed_water: {
+    id: 'reclaimed_water',
+    name: 'Reclaimed Water',
+  },
+  sewers_drains: {
+    id: 'sewers_drains',
+    name: 'Sewers, Drains',
+    color: '#31913a',
+  },
+  reference: {
+    id: 'reference',
+    name: 'Reference',
+    color: '#808080',
+  },
+  tickets: {
+    id: 'tickets',
+    name: 'Tickets',
+  },
+};
 
 export class LayersDialog extends React.Component<Props> {
   static contextType = AppContext;
@@ -33,31 +73,31 @@ export class LayersDialog extends React.Component<Props> {
         <ul>
           {this.context.layers.map(({ id, visible }) => {
             const layerDetails = this.context.report?.summary_stats[id as ReportLayerId];
-            if (layerDetails) {
-              // calculate number of features for all owners and datasets
-              const numFeatures = getNumFeaturesForLayer(layerDetails);
+            if (!layerDetails) return null;
 
-              return (
-                <li key={id} onClick={() => this.props.onToggleLayer(id)} data-visible={visible}>
-                  <div className="report-type-header">
-                    <i className="fg-circle" style={{ color: layerDetails.color }} />
-                    {layerDetails.name}
-                    <span className="pill">{numFeatures}</span>
-                  </div>
-                  <ul>
-                    {layerDetails.owners.map((owner) => (
-                      <li>
-                        <div className="owner-type-header">
-                          <span className="spacer"></span>
-                          {owner.name}
-                          <span className="pill">{getNumFeaturesForOwner(owner)}</span>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              );
-            }
+            // calculate number of features for all owners and datasets
+            const numFeatures = getNumFeaturesForLayer(layerDetails);
+
+            return (
+              <li key={id} onClick={() => this.props.onToggleLayer(id)} data-visible={visible}>
+                <div className="report-type-header">
+                  <i className="fg-circle" style={{ color: layerDetails.color }} />
+                  {layerDetails.name}
+                  <span className="pill">{numFeatures}</span>
+                </div>
+                <ul>
+                  {layerDetails.owners.map((owner) => (
+                    <li key={owner.name}>
+                      <div className="owner-type-header">
+                        <span className="spacer"></span>
+                        {owner.name}
+                        <span className="pill">{getNumFeaturesForOwner(owner)}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
           })}
         </ul>
       </div>
