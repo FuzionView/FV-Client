@@ -1,6 +1,6 @@
-import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import { defineConfig } from 'vite';
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -8,10 +8,20 @@ export default defineConfig({
   resolve: {
     alias: {
       '@components': path.resolve(__dirname, './src/components'),
-      '@types': path.resolve(__dirname, './src/types'),
-      '@styles': path.resolve(__dirname, './src/styles'),
-      '@modules': path.resolve(__dirname, './node_modules'),
       '@context': path.resolve(__dirname, './src/AppContext'),
+      '@modules': path.resolve(__dirname, './node_modules'),
+      '@styles': path.resolve(__dirname, './src/styles'),
+      '@types': path.resolve(__dirname, './src/types'),
+    },
+  },
+  server: {
+    proxy: {
+      '/api': {
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ''),
+        secure: false,
+        target: 'https://uumpt.sharedgeo.net/',
+      },
     },
   },
 });

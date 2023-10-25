@@ -1,9 +1,9 @@
-import { MenuBase } from '@components';
 import React from 'react';
-
-import './LayersDialog.scss';
+import { MenuBase } from '@components';
 import { AppContext } from '@context';
 import { Owner, ReportLayer, ReportLayerId } from '@types';
+
+import './LayersDialog.scss';
 
 interface Props {
   onToggleLayer: (id: string) => void;
@@ -14,51 +14,6 @@ const getNumFeaturesForOwner = (owner: Owner) =>
 
 const getNumFeaturesForLayer = (layer: ReportLayer) =>
   layer.owners.reduce((total, owner) => total + getNumFeaturesForOwner(owner), 0);
-
-// TODO: finish grabbing colors, also make sure ID matches ID in response from server
-const DEFAULT_LAYERS = {
-  survey: {
-    id: 'survey',
-    name: 'Survey',
-    color: '#f3b0c4',
-  },
-  electric: {
-    id: 'electric',
-    name: 'Electric',
-    color: '#ff0000',
-  },
-  oil_gas_steam: {
-    id: 'oil_gas_steam',
-    name: 'Oil, Gas, Steam',
-  },
-  communications: {
-    id: 'communications',
-    name: 'Communications, Cable, Conduit',
-    color: '#d3722e',
-  },
-  potable_water: {
-    id: 'potable_water',
-    name: 'Potable Water',
-  },
-  reclaimed_water: {
-    id: 'reclaimed_water',
-    name: 'Reclaimed Water',
-  },
-  sewers_drains: {
-    id: 'sewers_drains',
-    name: 'Sewers, Drains',
-    color: '#31913a',
-  },
-  reference: {
-    id: 'reference',
-    name: 'Reference',
-    color: '#808080',
-  },
-  tickets: {
-    id: 'tickets',
-    name: 'Tickets',
-  },
-};
 
 export class LayersDialog extends React.Component<Props> {
   static contextType = AppContext;

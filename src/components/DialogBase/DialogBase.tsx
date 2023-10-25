@@ -1,5 +1,5 @@
-import * as Dialog from '@radix-ui/react-dialog';
 import React, { ReactNode } from 'react';
+import * as Dialog from '@radix-ui/react-dialog';
 
 import './DialogBase.scss';
 

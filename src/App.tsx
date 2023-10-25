@@ -1,11 +1,11 @@
 import React from 'react';
-import '@styles/main.scss';
-import { MenuBar, Map } from '@components';
-import { FacilityOperator, Layer, Report } from '@types';
+import { Map, MenuBar } from '@components';
 import { AppContext, AppContextType, DEFAULT_CONTEXT_VALUE } from '@context';
+import { FacilityOperator, Layer, Report } from '@types';
 
-import dummyReport from './dummyData/dummyReport.json';
 import dummyFO from './dummyData/dummyFO.json';
+
+import '@styles/main.scss';
 
 interface Props {}
 
@@ -39,21 +39,20 @@ class App extends React.Component<Props, AppContextType> {
     });
     this.setState({ layers });
   };
-  updateLayers() {
-    if (this.state.report) {
-    }
-  }
   async fetchReport() {
-    // For now just use a fake report
-    const report = dummyReport as Report;
-    const layers: Layer[] = Object.entries(report.summary_stats).map(([id, _]) => ({
+    const response = await fetch(
+      `http://localhost:5173/api/tickets/${this.state.ticketNumber}/report.json`,
+    );
+    const report = (await response.json()) as Report;
+    const layers: Layer[] = Object.entries(report.summary_stats).map(([id]) => ({
       id,
       visible: true,
     }));
-    this.setState({ report, layers });
+    console.log('report', report);
+    this.setState({ layers, report });
   }
   async fetchFacilityOperators() {
-    // For now just use a fake report
+    // For now just use a fake FO report until a service exists
     const facilityOperators = dummyFO as FacilityOperator[];
     this.setState({ facilityOperators });
   }

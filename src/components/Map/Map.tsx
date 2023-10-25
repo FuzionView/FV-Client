@@ -1,11 +1,12 @@
 import React from 'react';
-import Leaflet from 'leaflet';
-import proj4 from 'proj4';
-import { debounce } from 'lodash';
-
-import './Map.scss';
 import { AppContext } from '@context';
 import { BBox, LayerStack, Report } from '@types';
+import { FeatureCollection } from 'geojson';
+import Leaflet from 'leaflet';
+import { debounce } from 'lodash';
+import proj4 from 'proj4';
+
+import './Map.scss';
 
 interface Props {
   layers: LayerStack;
@@ -17,8 +18,6 @@ interface State {
     width: string;
     height: string;
   };
-  // eslint-disable-next-line  -- TODO: type this
-  features: any;
 }
 
 export class Map extends React.Component<Props, State> {
@@ -29,23 +28,30 @@ export class Map extends React.Component<Props, State> {
   state: State = {
     style: {
       // placeholder values that will get updated on render
-      width: '500px',
       height: '500px',
+      width: '500px',
     },
-    features: {},
-  };
-  basemaps = {
-    osm: Leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }),
   };
   bbox: {
     epsg4326?: BBox;
     epsg3857?: BBox;
   } = {};
+  features: FeatureCollection | null = null;
 
-  wms: L.TileLayer | null = null;
+  // map layers
+  basemaps = {
+    osm: Leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      maxZoom: 19,
+    }),
+  };
+  featureLayers: Record<string, Leaflet.GeoJSON | null> = {
+    lines: null,
+    points: null,
+    polygons: null,
+  };
+
+  // wms: L.TileLayer | null = null;
 
   handleWindowResize = () => {
     const mapWrapper = document.querySelector('.map-wrapper');
@@ -53,8 +59,8 @@ export class Map extends React.Component<Props, State> {
     this.setState(
       {
         style: {
-          width: `${mapWrapper?.clientWidth}px`,
           height: `${mapWrapper?.clientHeight}px`,
+          width: `${mapWrapper?.clientWidth}px`,
         },
       },
       () => {
@@ -85,12 +91,15 @@ export class Map extends React.Component<Props, State> {
     // if the report changes, update the bounding box and fetch WFS features
     if (prevProps.report !== this.props.report) {
       this.updateBBox();
-      this.fetchFeatures().then((resp) => console.log('features', resp));
+      this.fetchFeatures().then((features) => {
+        this.features = features;
+        console.log('features', features);
+        this.createFeatureLayers();
+      });
     }
 
-    // if the layers change, update which WMS layers are visible in the map
+    // if the layers change, update which feature layers are visible in the map
     if (prevProps.layers !== this.props.layers) {
-      // this.updateLayers();
     }
   }
 
@@ -127,6 +136,7 @@ export class Map extends React.Component<Props, State> {
     this.map?.fitBounds(this.bbox.epsg4326);
   }
 
+  /** @deprecated - old WMS function */
   updateLayers() {
     if (!this.map) return;
     if (this.wms) this.map.removeLayer(this.wms);
@@ -143,10 +153,10 @@ export class Map extends React.Component<Props, State> {
     this.wms = Leaflet.tileLayer.wms(
       `https://uumpt.sharedgeo.net/tickets/${this.context.ticketNumber}/wms?`,
       {
-        layers: ['tickets', ...layers].join(','),
         crs: Leaflet.CRS.EPSG4326,
-        transparent: true,
         format: 'image/png',
+        layers: ['tickets', ...layers].join(','),
+        transparent: true,
       },
     );
 
@@ -159,21 +169,43 @@ export class Map extends React.Component<Props, State> {
     // ms:features_points
     // ms:features_polygons
     // ms:features_lines
-    // set bbox to just be the bounding box of the report + maybe a small buffer?
     const options = {
-      srsname: 'EPSG:3857',
-      outputFormat: 'application/json',
-      service: 'WFS',
-      version: '1.1.0',
-      request: 'GetFeature',
-      typename: 'ms:features_points',
       bbox: [...this.bbox.epsg3857, 'EPSG:3857'].join(','),
+      outputFormat: 'application/json',
+      request: 'GetFeature',
+      service: 'WFS',
+      srsname: 'EPSG:3857',
+      typename: 'ms:features_points',
+      version: '1.1.0',
     };
 
+    // TODO: get all types
     const response = await fetch(
-      `https://uumpt.sharedgeo.net/maps/uumpt.map?${new URLSearchParams(options)}`,
+      `http://localhost:5173/api/maps/uumpt.map?${new URLSearchParams(options)}`,
     );
-    return response;
+    const json = await response.json();
+    return json;
+  }
+
+  createFeatureLayers() {
+    if (!this.features || !this.map) return;
+
+    const geojsonMarkerOptions = {
+      color: '#000',
+      fillColor: '#ff7800',
+      fillOpacity: 0.8,
+      opacity: 1,
+      radius: 8,
+      weight: 1,
+    };
+
+    // TODO: go through all types
+    this.featureLayers.points = Leaflet.geoJSON(this.features, {
+      pointToLayer: function (_, latlng) {
+        return Leaflet.circleMarker(latlng, geojsonMarkerOptions);
+      },
+    });
+    this.featureLayers.points.addTo(this.map);
   }
 
   render() {

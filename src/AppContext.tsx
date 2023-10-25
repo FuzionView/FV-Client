@@ -9,10 +9,10 @@ export interface AppContextType {
 }
 
 export const DEFAULT_CONTEXT_VALUE: AppContextType = {
-  ticketNumber: null,
+  facilityOperators: [],
   layers: [],
   report: null,
-  facilityOperators: [],
+  ticketNumber: null,
 };
 
 export const AppContext = React.createContext(DEFAULT_CONTEXT_VALUE);
