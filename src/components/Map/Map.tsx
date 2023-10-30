@@ -1,6 +1,6 @@
 import React from 'react';
 import { AppContext } from '@context';
-import { BBox, LayerStack, Report } from '@types';
+import { BBox, LayerStack, MUMPFeature, Report } from '@types';
 import { FeatureCollection } from 'geojson';
 import L from 'leaflet';
 import { debounce } from 'lodash';
@@ -27,8 +27,7 @@ const MINNESOTA_BBOX: [[number, number], [number, number]] = [
   [49.384686592055914, -89.4903653503535],
 ];
 
-// TODO: type feature better
-const createFeaturePopup = (feature: { properties: Record<string, string> }) => `
+const createFeaturePopup = (feature: MUMPFeature) => `
   <dl>
     <dt>Dataset: </dt><dd>${feature.properties.dataset_name}</dd>
     <dt>Feature Class: </dt><dd>${feature.properties.feature_class_name}</dd>
@@ -39,6 +38,20 @@ const createFeaturePopup = (feature: { properties: Record<string, string> }) => 
     <dt>Updated At: </dt><dd>${feature.properties.updated_at}</dd>
   </dl>
 `;
+
+const getFeaturesByFeatureClass = (features: MUMPFeature[]): Record<string, MUMPFeature[]> =>
+  features.reduce(
+    (prev, feature) => {
+      const { feature_class } = feature.properties;
+      if (!prev[feature_class]) {
+        prev[feature_class] = [feature];
+      } else {
+        prev[feature_class].push(feature);
+      }
+      return prev;
+    },
+    {} as Record<string, MUMPFeature[]>,
+  );
 
 export class Map extends React.Component<Props, State> {
   static contextType = AppContext;
@@ -65,11 +78,7 @@ export class Map extends React.Component<Props, State> {
       maxZoom: 19,
     }),
   };
-  featureLayers: Record<string, L.GeoJSON | null> = {
-    lines: null,
-    points: null,
-    polygons: null,
-  };
+  featureLayers: Record<string, L.GeoJSON> = {};
 
   wms: L.TileLayer | null = null;
 
@@ -122,7 +131,7 @@ export class Map extends React.Component<Props, State> {
 
     // if the layers change, update which feature layers are visible in the map
     if (prevProps.layers !== this.props.layers) {
-      // TODO
+      this.updateFeatureLayerVisibility();
     }
   }
 
@@ -201,12 +210,16 @@ export class Map extends React.Component<Props, State> {
   // Maybe this should grab all points, lines, polygons and then separate them by feature type
   // then create a layer for each one keyed on ID
   createFeatureLayers() {
-    if (!this.features || !this.map) return;
+    if (!this.features) return;
 
-    // remove old layers
-    if (this.featureLayers.points) this.map.removeLayer(this.featureLayers.points);
-    if (this.featureLayers.lines) this.map.removeLayer(this.featureLayers.lines);
-    if (this.featureLayers.polygons) this.map.removeLayer(this.featureLayers.polygons);
+    // features are fetched by geometry type, we're going to separate them
+    // based on their feature class
+    const allFeatures = [
+      ...this.features[0].features,
+      ...this.features[1].features,
+      ...this.features[2].features,
+    ] as MUMPFeature[];
+    const featuresByFeatureClass = getFeaturesByFeatureClass(allFeatures);
 
     const DEFAULT_POINT_STYLE = {
       color: '#000',
@@ -216,25 +229,49 @@ export class Map extends React.Component<Props, State> {
       weight: 1,
     };
 
-    this.featureLayers.points = L.geoJSON(this.features[0] as any, {
-      pointToLayer: function (feature, latlng) {
-        const marker = L.circleMarker(latlng, {
-          ...DEFAULT_POINT_STYLE,
-          fillColor: feature.properties.color_hex || '#eeeeee',
-        }).bindPopup(createFeaturePopup(feature));
-        return marker;
-      },
-    }).addTo(this.map);
-    this.featureLayers.polygons = L.geoJSON(this.features[1] as any).addTo(this.map);
-    this.featureLayers.lines = L.geoJSON(this.features[2] as any, {
-      onEachFeature: (feature, layer) => {
-        layer.bindPopup(createFeaturePopup(feature));
-      },
-      style: (feature) => ({
-        color: feature?.properties.color_hex || '#000',
-      }),
-    }).addTo(this.map);
+    Object.entries(featuresByFeatureClass).forEach(([layerId, features]) => {
+      this.featureLayers[layerId] = L.geoJSON(features, {
+        onEachFeature: (feature, layer) => layer.bindPopup(createFeaturePopup(feature)),
+        pointToLayer: (feature, latlng) =>
+          L.circleMarker(latlng, {
+            ...DEFAULT_POINT_STYLE,
+            fillColor: feature.properties.color_hex || '#eeeeee',
+          }),
+        style: (feature) => {
+          if (!feature) return {};
+          const { geometry, properties } = feature;
+          const { color_hex } = properties;
+
+          if (geometry.type === 'Point')
+            return {
+              ...DEFAULT_POINT_STYLE,
+              fillColor: color_hex || '#eeeeee',
+            };
+
+          return {
+            color: color_hex || '#eeeeee',
+          };
+        },
+      });
+    });
+
+    this.updateFeatureLayerVisibility();
   }
+
+  updateFeatureLayerVisibility = () => {
+    if (!this.map) return;
+    const map = this.map;
+
+    // remove old layers
+    Object.values(this.featureLayers).forEach((layer) => map.removeLayer(layer));
+
+    // add only layers that are visible
+    Object.entries(this.featureLayers).forEach(([layerId, layer]) => {
+      if (this.props.layers.find((l) => l.id === layerId)?.visible) {
+        layer.addTo(map);
+      }
+    });
+  };
 
   render() {
     return (

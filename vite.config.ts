@@ -8,6 +8,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@components': path.resolve(__dirname, './src/components'),
+      '@constants': path.resolve(__dirname, './src/constants'),
       '@context': path.resolve(__dirname, './src/AppContext'),
       '@modules': path.resolve(__dirname, './node_modules'),
       '@styles': path.resolve(__dirname, './src/styles'),

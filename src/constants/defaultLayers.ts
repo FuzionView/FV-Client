@@ -42,8 +42,8 @@ export const DEFAULT_LAYERS = {
     id: 'survey',
     name: 'Survey',
   },
-  tickets: {
-    id: 'tickets',
-    name: 'Tickets',
-  },
+  // tickets: {
+  //   id: 'tickets',
+  //   name: 'Tickets',
+  // },
 };

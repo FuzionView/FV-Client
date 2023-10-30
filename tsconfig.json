@@ -23,10 +23,11 @@
     /* Custom */
     "paths": {
       "@components": ["./src/components"],
-      "@types": ["./src/types"],
-      "@styles": ["./src/styles"],
+      "@constants": ["./src/constants"],
+      "@context": ["./src/AppContext"],
       "@modules": ["./node_modules"],
-      "@context": ["./src/AppContext"]
+      "@styles": ["./src/styles"],
+      "@types": ["./src/types"]
     }
   },
   "include": [".eslintrc.cjs", "src"],
