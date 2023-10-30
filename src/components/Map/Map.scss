@@ -7,3 +7,11 @@
   background-color: #eee;
   width: 100%;
 }
+
+.leaflet-popup-content {
+  dl {
+    dt {
+      font-weight: bold;
+    }
+  }
+}

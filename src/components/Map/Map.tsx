@@ -2,9 +2,11 @@ import React from 'react';
 import { AppContext } from '@context';
 import { BBox, LayerStack, Report } from '@types';
 import { FeatureCollection } from 'geojson';
-import Leaflet from 'leaflet';
+import L from 'leaflet';
 import { debounce } from 'lodash';
 import proj4 from 'proj4';
+
+import 'proj4leaflet';
 
 import './Map.scss';
 
@@ -20,11 +22,29 @@ interface State {
   };
 }
 
+const MINNESOTA_BBOX: [[number, number], [number, number]] = [
+  [43.49926865177651, -97.23965108111081],
+  [49.384686592055914, -89.4903653503535],
+];
+
+// TODO: type feature better
+const createFeaturePopup = (feature: { properties: Record<string, string> }) => `
+  <dl>
+    <dt>Dataset: </dt><dd>${feature.properties.dataset_name}</dd>
+    <dt>Feature Class: </dt><dd>${feature.properties.feature_class_name}</dd>
+    <dt>Material: </dt><dd>${feature.properties.material}</dd>
+    <dt>Owner: </dt><dd>${feature.properties.owner_name}</dd>
+    <dt>Status: (OCC) </dt><dd>${feature.properties.status}</dd>
+    <dt>Ticket No: </dt><dd>${feature.properties.ticket_no}</dd>
+    <dt>Updated At: </dt><dd>${feature.properties.updated_at}</dd>
+  </dl>
+`;
+
 export class Map extends React.Component<Props, State> {
   static contextType = AppContext;
   declare context: React.ContextType<typeof AppContext>;
 
-  map: Leaflet.Map | null = null;
+  map: L.Map | null = null;
   state: State = {
     style: {
       // placeholder values that will get updated on render
@@ -36,22 +56,22 @@ export class Map extends React.Component<Props, State> {
     epsg4326?: BBox;
     epsg3857?: BBox;
   } = {};
-  features: FeatureCollection | null = null;
+  features: FeatureCollection[] | null = null;
 
   // map layers
   basemaps = {
-    osm: Leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       maxZoom: 19,
     }),
   };
-  featureLayers: Record<string, Leaflet.GeoJSON | null> = {
+  featureLayers: Record<string, L.GeoJSON | null> = {
     lines: null,
     points: null,
     polygons: null,
   };
 
-  // wms: L.TileLayer | null = null;
+  wms: L.TileLayer | null = null;
 
   handleWindowResize = () => {
     const mapWrapper = document.querySelector('.map-wrapper');
@@ -79,8 +99,8 @@ export class Map extends React.Component<Props, State> {
     if (!this.map) {
       this.handleWindowResize();
 
-      this.map = Leaflet.map('map');
-      this.map.setView([48.7861613, -122.4536192], 13);
+      this.map = L.map('map');
+      this.map.fitBounds(MINNESOTA_BBOX);
       this.basemaps.osm.addTo(this.map);
     }
 
@@ -88,18 +108,21 @@ export class Map extends React.Component<Props, State> {
   }
 
   componentDidUpdate(prevProps: Props) {
-    // if the report changes, update the bounding box and fetch WFS features
+    // if the report changes, it means the ticket has updated - update the
+    // bounding box and fetch new features
     if (prevProps.report !== this.props.report) {
       this.updateBBox();
       this.fetchFeatures().then((features) => {
         this.features = features;
-        console.log('features', features);
+
+        this.getWMSLayer();
         this.createFeatureLayers();
       });
     }
 
     // if the layers change, update which feature layers are visible in the map
     if (prevProps.layers !== this.props.layers) {
+      // TODO
     }
   }
 
@@ -113,49 +136,33 @@ export class Map extends React.Component<Props, State> {
 
     const coordinates = map_bbox.replace(/BBOX=/g, '').split('%2C').map(Number);
 
-    const bottomLeft = proj4('EPSG:3857', 'EPSG:4326', [coordinates[0], coordinates[1]]) as [
-      number,
-      number,
-    ];
-    const topRight = proj4('EPSG:3857', 'EPSG:4326', [coordinates[2], coordinates[3]]) as [
-      number,
-      number,
-    ];
+    const bottomLeft = proj4('EPSG:3857', 'EPSG:4326', [coordinates[0], coordinates[1]]);
+    const topRight = proj4('EPSG:3857', 'EPSG:4326', [coordinates[2], coordinates[3]]);
 
     this.bbox.epsg3857 = [
       [coordinates[0], coordinates[1]],
       [coordinates[2], coordinates[3]],
     ];
-    // use lat,lng order instead of x,y
+    // Save lat/lng since Leaflet expects it for `fitBounds`. Also, use lat,lng
+    // order instead of x,y
     this.bbox.epsg4326 = [
       [bottomLeft[1], bottomLeft[0]],
       [topRight[1], topRight[0]],
     ];
 
-    console.log(this.bbox);
     this.map?.fitBounds(this.bbox.epsg4326);
   }
 
-  /** @deprecated - old WMS function */
-  updateLayers() {
+  getWMSLayer() {
     if (!this.map) return;
     if (this.wms) this.map.removeLayer(this.wms);
 
-    const layers = this.props.layers
-      .map(({ id, visible }) => {
-        if (visible) {
-          return id;
-        }
-        return false;
-      })
-      .filter(Boolean);
-
-    this.wms = Leaflet.tileLayer.wms(
+    this.wms = L.tileLayer.wms(
       `https://uumpt.sharedgeo.net/tickets/${this.context.ticketNumber}/wms?`,
       {
-        crs: Leaflet.CRS.EPSG4326,
+        crs: L.CRS.EPSG4326,
         format: 'image/png',
-        layers: ['tickets', ...layers].join(','),
+        layers: ['tickets', 'reference'].join(','),
         transparent: true,
       },
     );
@@ -163,49 +170,70 @@ export class Map extends React.Component<Props, State> {
     this.map.addLayer(this.wms);
   }
 
-  async fetchFeatures() {
-    if (!this.bbox.epsg3857) return;
-    // TODO: Get lines, polygons
-    // ms:features_points
-    // ms:features_polygons
-    // ms:features_lines
-    const options = {
+  async fetchFeatures(): Promise<FeatureCollection[] | null> {
+    if (!this.bbox.epsg3857) return Promise.resolve(null);
+
+    const BASE_OPTIONS = {
       bbox: [...this.bbox.epsg3857, 'EPSG:3857'].join(','),
       outputFormat: 'application/json',
       request: 'GetFeature',
       service: 'WFS',
-      srsname: 'EPSG:3857',
-      typename: 'ms:features_points',
+      srsname: 'EPSG:4326',
       version: '1.1.0',
     };
 
-    // TODO: get all types
-    const response = await fetch(
-      `http://localhost:5173/api/maps/uumpt.map?${new URLSearchParams(options)}`,
+    const requests = ['ms:features_points', 'ms:features_polygons', 'ms:features_lines'].map(
+      (typename) => {
+        const options = {
+          ...BASE_OPTIONS,
+          typename,
+        };
+        return fetch(`http://localhost:5173/api/maps/uumpt.map?${new URLSearchParams(options)}`);
+      },
     );
-    const json = await response.json();
-    return json;
+
+    const responses = await Promise.all(requests);
+    const featureCollections = await Promise.all(responses.map((resp) => resp.json()));
+
+    return featureCollections as FeatureCollection[];
   }
 
+  // Maybe this should grab all points, lines, polygons and then separate them by feature type
+  // then create a layer for each one keyed on ID
   createFeatureLayers() {
     if (!this.features || !this.map) return;
 
-    const geojsonMarkerOptions = {
+    // remove old layers
+    if (this.featureLayers.points) this.map.removeLayer(this.featureLayers.points);
+    if (this.featureLayers.lines) this.map.removeLayer(this.featureLayers.lines);
+    if (this.featureLayers.polygons) this.map.removeLayer(this.featureLayers.polygons);
+
+    const DEFAULT_POINT_STYLE = {
       color: '#000',
-      fillColor: '#ff7800',
       fillOpacity: 0.8,
       opacity: 1,
       radius: 8,
       weight: 1,
     };
 
-    // TODO: go through all types
-    this.featureLayers.points = Leaflet.geoJSON(this.features, {
-      pointToLayer: function (_, latlng) {
-        return Leaflet.circleMarker(latlng, geojsonMarkerOptions);
+    this.featureLayers.points = L.geoJSON(this.features[0] as any, {
+      pointToLayer: function (feature, latlng) {
+        const marker = L.circleMarker(latlng, {
+          ...DEFAULT_POINT_STYLE,
+          fillColor: feature.properties.color_hex || '#eeeeee',
+        }).bindPopup(createFeaturePopup(feature));
+        return marker;
       },
-    });
-    this.featureLayers.points.addTo(this.map);
+    }).addTo(this.map);
+    this.featureLayers.polygons = L.geoJSON(this.features[1] as any).addTo(this.map);
+    this.featureLayers.lines = L.geoJSON(this.features[2] as any, {
+      onEachFeature: (feature, layer) => {
+        layer.bindPopup(createFeaturePopup(feature));
+      },
+      style: (feature) => ({
+        color: feature?.properties.color_hex || '#000',
+      }),
+    }).addTo(this.map);
   }
 
   render() {
