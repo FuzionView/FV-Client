@@ -15,10 +15,12 @@ export class MenuBar extends React.Component<Props> {
   render() {
     return (
       <div className="menu-bar">
-        <div>Ticket #{this.context.ticketNumber}</div>
+        <div className="menu-bar-title">Ticket #{this.context.ticketNumber}</div>
         <div className="spacer" />
-        <TicketDialog />
-        <LayersDialog onToggleLayer={this.props.onToggleLayer} />
+        <div className="menu-bar-buttons">
+          <TicketDialog />
+          <LayersDialog onToggleLayer={this.props.onToggleLayer} />
+        </div>
       </div>
     );
   }

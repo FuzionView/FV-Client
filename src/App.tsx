@@ -60,8 +60,8 @@ class App extends React.Component<Props, AppContextType> {
     return (
       <AppContext.Provider value={this.state}>
         <div className="app-container">
-          <MenuBar onToggleLayer={this.onToggleLayer} />
           <Map layers={this.state.layers} report={this.state.report} />
+          <MenuBar onToggleLayer={this.onToggleLayer} />
         </div>
       </AppContext.Provider>
     );

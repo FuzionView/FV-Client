@@ -1,3 +1,5 @@
+@import '../../styles/constants.scss';
+
 .map-wrapper {
   flex: 1;
   overflow: hidden;
@@ -9,8 +11,9 @@
 }
 
 .leaflet-popup-content {
-  dl {
-    dt {
+  font-family: $font-family;
+  table {
+    td:first-child {
       font-weight: bold;
     }
   }

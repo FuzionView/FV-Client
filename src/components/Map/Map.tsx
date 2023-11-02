@@ -76,7 +76,14 @@ export class Map extends React.Component<Props, State> {
     if (!this.map) {
       this.handleWindowResize();
 
-      this.map = L.map('map');
+      this.map = L.map('map', {
+        zoomControl: false,
+      });
+      L.control
+        .zoom({
+          position: 'bottomleft',
+        })
+        .addTo(this.map);
       this.map.fitBounds(MINNESOTA_BBOX);
       this.basemaps.osm.addTo(this.map);
     }

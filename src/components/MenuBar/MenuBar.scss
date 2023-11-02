@@ -1,31 +1,58 @@
 @import '@styles/constants.scss';
 
 .menu-bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  // sit on top of map, which has z-index 400
+  z-index: 401;
+
+  // allow user to click behind div to use map
+  pointer-events: none;
+
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  align-items: center;
-  padding: 0 8px;
+  align-items: flex-start;
+  padding: 16px;
   font-size: $font-size-1;
+
+  .menu-bar-title {
+    background-color: white;
+    padding: 8px;
+    line-height: 1;
+    filter: drop-shadow(#b1b1b1 3px 3px 3px);
+  }
+
+  .menu-bar-buttons {
+    // re-establish pointer events for buttons
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    filter: drop-shadow(#b1b1b1 3px 3px 3px);
+
+    button {
+      padding: 0;
+      display: flex;
+      border: 0px;
+      background: white;
+      padding: 8px;
+
+      &:hover {
+        cursor: pointer;
+      }
+
+      i,
+      .material-symbols-outlined {
+        padding: 0;
+        font-size: $font-size-0;
+      }
+    }
+  }
 
   .spacer {
     flex: 1;
-  }
-
-  button {
-    padding: 0;
-    display: flex;
-    border: 0px;
-    background: transparent;
-
-    &:hover {
-      cursor: pointer;
-    }
-
-    i,
-    .material-symbols-outlined {
-      padding: 0;
-      font-size: $font-size-1;
-    }
   }
 }
