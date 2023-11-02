@@ -57,3 +57,5 @@ export interface MUMPFeatureProperties {
 }
 
 export type MUMPFeature = Feature<Geometry, MUMPFeatureProperties>;
+
+export type FeaturesByFeatureClass = Record<string, MUMPFeature[]>;

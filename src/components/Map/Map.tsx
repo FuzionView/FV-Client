@@ -1,12 +1,12 @@
 import React from 'react';
 import { AppContext } from '@context';
-import { BBox, LayerStack, MUMPFeature, Report } from '@types';
+import { BBox, FeaturesByFeatureClass, LayerStack, MUMPFeature, Report } from '@types';
 import { FeatureCollection } from 'geojson';
 import L from 'leaflet';
 import { debounce } from 'lodash';
 import proj4 from 'proj4';
 
-import 'proj4leaflet';
+import { getFeatureLayers, getFeaturesByFeatureClass, MINNESOTA_BBOX } from './utils';
 
 import './Map.scss';
 
@@ -21,37 +21,6 @@ interface State {
     height: string;
   };
 }
-
-const MINNESOTA_BBOX: [[number, number], [number, number]] = [
-  [43.49926865177651, -97.23965108111081],
-  [49.384686592055914, -89.4903653503535],
-];
-
-const createFeaturePopup = (feature: MUMPFeature) => `
-  <dl>
-    <dt>Dataset: </dt><dd>${feature.properties.dataset_name}</dd>
-    <dt>Feature Class: </dt><dd>${feature.properties.feature_class_name}</dd>
-    <dt>Material: </dt><dd>${feature.properties.material}</dd>
-    <dt>Owner: </dt><dd>${feature.properties.owner_name}</dd>
-    <dt>Status: (OCC) </dt><dd>${feature.properties.status}</dd>
-    <dt>Ticket No: </dt><dd>${feature.properties.ticket_no}</dd>
-    <dt>Updated At: </dt><dd>${feature.properties.updated_at}</dd>
-  </dl>
-`;
-
-const getFeaturesByFeatureClass = (features: MUMPFeature[]): Record<string, MUMPFeature[]> =>
-  features.reduce(
-    (prev, feature) => {
-      const { feature_class } = feature.properties;
-      if (!prev[feature_class]) {
-        prev[feature_class] = [feature];
-      } else {
-        prev[feature_class].push(feature);
-      }
-      return prev;
-    },
-    {} as Record<string, MUMPFeature[]>,
-  );
 
 export class Map extends React.Component<Props, State> {
   static contextType = AppContext;
@@ -69,7 +38,6 @@ export class Map extends React.Component<Props, State> {
     epsg4326?: BBox;
     epsg3857?: BBox;
   } = {};
-  features: FeatureCollection[] | null = null;
 
   // map layers
   basemaps = {
@@ -78,8 +46,8 @@ export class Map extends React.Component<Props, State> {
       maxZoom: 19,
     }),
   };
+  features: Promise<FeaturesByFeatureClass | null> = Promise.resolve(null);
   featureLayers: Record<string, L.GeoJSON> = {};
-
   wms: L.TileLayer | null = null;
 
   handleWindowResize = () => {
@@ -121,12 +89,8 @@ export class Map extends React.Component<Props, State> {
     // bounding box and fetch new features
     if (prevProps.report !== this.props.report) {
       this.updateBBox();
-      this.fetchFeatures().then((features) => {
-        this.features = features;
-
-        this.getWMSLayer();
-        this.createFeatureLayers();
-      });
+      this.features = this.fetchFeatures();
+      this.addWMSLayer();
     }
 
     // if the layers change, update which feature layers are visible in the map
@@ -162,7 +126,7 @@ export class Map extends React.Component<Props, State> {
     this.map?.fitBounds(this.bbox.epsg4326);
   }
 
-  getWMSLayer() {
+  addWMSLayer() {
     if (!this.map) return;
     if (this.wms) this.map.removeLayer(this.wms);
 
@@ -179,7 +143,7 @@ export class Map extends React.Component<Props, State> {
     this.map.addLayer(this.wms);
   }
 
-  async fetchFeatures(): Promise<FeatureCollection[] | null> {
+  async fetchFeatures(): Promise<FeaturesByFeatureClass | null> {
     if (!this.bbox.epsg3857) return Promise.resolve(null);
 
     const BASE_OPTIONS = {
@@ -202,74 +166,44 @@ export class Map extends React.Component<Props, State> {
     );
 
     const responses = await Promise.all(requests);
-    const featureCollections = await Promise.all(responses.map((resp) => resp.json()));
-
-    return featureCollections as FeatureCollection[];
-  }
-
-  // Maybe this should grab all points, lines, polygons and then separate them by feature type
-  // then create a layer for each one keyed on ID
-  createFeatureLayers() {
-    if (!this.features) return;
+    const featureCollections = (await Promise.all(responses.map((resp) => resp.json()))) as [
+      FeatureCollection,
+      FeatureCollection,
+      FeatureCollection,
+    ];
 
     // features are fetched by geometry type, we're going to separate them
     // based on their feature class
-    const allFeatures = [
-      ...this.features[0].features,
-      ...this.features[1].features,
-      ...this.features[2].features,
-    ] as MUMPFeature[];
-    const featuresByFeatureClass = getFeaturesByFeatureClass(allFeatures);
+    const featuresByFeatureClass = getFeaturesByFeatureClass([
+      ...featureCollections[0].features,
+      ...featureCollections[1].features,
+      ...featureCollections[2].features,
+    ] as MUMPFeature[]);
 
-    const DEFAULT_POINT_STYLE = {
-      color: '#000',
-      fillOpacity: 0.8,
-      opacity: 1,
-      radius: 8,
-      weight: 1,
-    };
+    // Build Leaflet layers for each feature class
+    this.featureLayers = getFeatureLayers(featuresByFeatureClass);
 
-    Object.entries(featuresByFeatureClass).forEach(([layerId, features]) => {
-      this.featureLayers[layerId] = L.geoJSON(features, {
-        onEachFeature: (feature, layer) => layer.bindPopup(createFeaturePopup(feature)),
-        pointToLayer: (feature, latlng) =>
-          L.circleMarker(latlng, {
-            ...DEFAULT_POINT_STYLE,
-            fillColor: feature.properties.color_hex || '#eeeeee',
-          }),
-        style: (feature) => {
-          if (!feature) return {};
-          const { geometry, properties } = feature;
-          const { color_hex } = properties;
-
-          if (geometry.type === 'Point')
-            return {
-              ...DEFAULT_POINT_STYLE,
-              fillColor: color_hex || '#eeeeee',
-            };
-
-          return {
-            color: color_hex || '#eeeeee',
-          };
-        },
-      });
-    });
-
-    this.updateFeatureLayerVisibility();
+    return featuresByFeatureClass;
   }
 
+  forEachFeatureLayer = (callback: (layerId: string, layer: L.GeoJSON) => void) =>
+    Object.entries(this.featureLayers).forEach(([layerId, layer]) => callback(layerId, layer));
+
   updateFeatureLayerVisibility = () => {
-    if (!this.map) return;
-    const map = this.map;
+    this.forEachFeatureLayer((_, layer) => this.map?.removeLayer(layer));
 
-    // remove old layers
-    Object.values(this.featureLayers).forEach((layer) => map.removeLayer(layer));
+    // on first load make sure features are done fetching before trying to add /
+    // remove layers
+    this.features.then((features) => {
+      if (!features || !this.map) return;
 
-    // add only layers that are visible
-    Object.entries(this.featureLayers).forEach(([layerId, layer]) => {
-      if (this.props.layers.find((l) => l.id === layerId)?.visible) {
-        layer.addTo(map);
-      }
+      // add only layers that are visible
+      this.forEachFeatureLayer((layerId, layer) => {
+        const visible = this.props.layers.find((l) => l.id === layerId)?.visible;
+        if (visible) {
+          layer.addTo(this.map!);
+        }
+      });
     });
   };
 
