@@ -6,17 +6,29 @@ export const MINNESOTA_BBOX: [[number, number], [number, number]] = [
   [49.384686592055914, -89.4903653503535],
 ];
 
+// export const createFeaturePopup = (feature: MUMPFeature) => `
+//     <dl>
+//       <dt>Dataset: </dt><dd>${feature.properties.dataset_name}</dd>
+//       <dt>Feature Class: </dt><dd>${feature.properties.feature_class_name}</dd>
+//       <dt>Material: </dt><dd>${feature.properties.material}</dd>
+//       <dt>Owner: </dt><dd>${feature.properties.owner_name}</dd>
+//       <dt>Status (OCC): </dt><dd>${feature.properties.status}</dd>
+//       <dt>Ticket No: </dt><dd>${feature.properties.ticket_no}</dd>
+//       <dt>Updated At: </dt><dd>${feature.properties.updated_at}</dd>
+//     </dl>
+//   `;
+
 export const createFeaturePopup = (feature: MUMPFeature) => `
-    <dl>
-      <dt>Dataset: </dt><dd>${feature.properties.dataset_name}</dd>
-      <dt>Feature Class: </dt><dd>${feature.properties.feature_class_name}</dd>
-      <dt>Material: </dt><dd>${feature.properties.material}</dd>
-      <dt>Owner: </dt><dd>${feature.properties.owner_name}</dd>
-      <dt>Status (OCC): </dt><dd>${feature.properties.status}</dd>
-      <dt>Ticket No: </dt><dd>${feature.properties.ticket_no}</dd>
-      <dt>Updated At: </dt><dd>${feature.properties.updated_at}</dd>
-    </dl>
-  `;
+        <table>
+            <tr><td>Dataset: </td><td>${feature.properties.dataset_name}</td></tr>
+            <tr><td>Feature Class: </td><td>${feature.properties.feature_class_name}</td></tr>
+            <tr><td>Material: </td><td>${feature.properties.material}</td></tr>
+            <tr><td>Owner: </td><td>${feature.properties.owner_name}</td></tr>
+            <tr><td>Status (OCC): </td><td>${feature.properties.status}</td></tr>
+            <tr><td>Ticket No: </td><td>${feature.properties.ticket_no}</td></tr>
+            <tr><td>Updated At: </td><td>${feature.properties.updated_at}</td></tr>
+        </table>
+    `;
 
 export const getFeaturesByFeatureClass = (features: MUMPFeature[]): Record<string, MUMPFeature[]> =>
   features.reduce(

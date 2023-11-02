@@ -90,7 +90,7 @@ export class Map extends React.Component<Props, State> {
     if (prevProps.report !== this.props.report) {
       this.updateBBox();
       this.features = this.fetchFeatures();
-      this.addWMSLayer();
+      this.updateWMSLayer();
     }
 
     // if the layers change, update which feature layers are visible in the map
@@ -126,7 +126,7 @@ export class Map extends React.Component<Props, State> {
     this.map?.fitBounds(this.bbox.epsg4326);
   }
 
-  addWMSLayer() {
+  updateWMSLayer() {
     if (!this.map) return;
     if (this.wms) this.map.removeLayer(this.wms);
 
