@@ -142,12 +142,31 @@ export class Map extends React.Component<Props, State> {
       {
         crs: L.CRS.EPSG4326,
         format: 'image/png',
-        layers: ['tickets', 'reference'].join(','),
+        layers: ['tickets'].join(','),
         transparent: true,
       },
     );
 
     this.map.addLayer(this.wms);
+  }
+
+  /** TODO */
+  async fetchTicketGeom() {
+    if (!this.bbox.epsg3857) return Promise.resolve(null);
+
+    const options = {
+      bbox: [...this.bbox.epsg3857, 'EPSG:3857'].join(','),
+      outputFormat: 'application/json',
+      request: 'GetFeature',
+      service: 'WFS',
+      srsname: 'EPSG:4326',
+      version: '1.1.0',
+      typename: 'ms:tickets-real',
+    };
+
+    const request = fetch(
+      `http://localhost:5173/api/maps/uumpt.map?${new URLSearchParams(options)}`,
+    );
   }
 
   async fetchFeatures(): Promise<FeaturesByFeatureClass | null> {

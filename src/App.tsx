@@ -48,7 +48,6 @@ class App extends React.Component<Props, AppContextType> {
       id,
       visible: true,
     }));
-    console.log('report', report);
     this.setState({ layers, report });
   }
   async fetchFacilityOperators() {

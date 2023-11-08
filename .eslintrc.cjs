@@ -15,6 +15,9 @@ module.exports = {
         sourceType: 'script',
       },
     },
+    {
+      files: ['/scripts/*.cjs'],
+    },
   ],
   parser: '@typescript-eslint/parser',
   parserOptions: {

@@ -30,6 +30,9 @@ export const createFeaturePopup = (feature: MUMPFeature) => `
         </table>
     `;
 
+/**
+ * Takes a list of features and organizes them by feature class
+ */
 export const getFeaturesByFeatureClass = (features: MUMPFeature[]): Record<string, MUMPFeature[]> =>
   features.reduce(
     (prev, feature) => {
@@ -52,12 +55,23 @@ export const DEFAULT_POINT_STYLE = {
   weight: 1,
 };
 
+/**
+ * Takes features organized by feature class and turns them into leaflet layers
+ * with appropriate styling
+ * @param featuresByFeatureClass - an object where keys are feature class IDs
+ * and values are an array of features corresponding to that feature class
+ * @returns an object whose keys are feature class IDs and values are Leaflet
+ * GeoJSON layers
+ */
 export const getFeatureLayers = (featuresByFeatureClass: FeaturesByFeatureClass) =>
   Object.entries(featuresByFeatureClass).reduce(
     (prev, featureClass) => {
       const [layerId, features] = featureClass;
       prev[layerId] = L.geoJSON(features, {
-        onEachFeature: (feature, layer) => layer.bindPopup(createFeaturePopup(feature)),
+        onEachFeature: (feature, layer) =>
+          layer.bindPopup(createFeaturePopup(feature), {
+            maxWidth: 500,
+          }),
         pointToLayer: (_, latlng) => L.circleMarker(latlng),
         style: (feature) => {
           if (!feature) return {};
