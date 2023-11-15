@@ -9,9 +9,11 @@ cp -r dist/. "temp/versions/v$NODE_VERSION"
 cd temp 
 git add -A
 git commit -m "$NODE_VERSION"
-## Todo, git push here
 
-## Then remove temp dir / prompt to remove temp dir 
+## this will prompt for your username and password
+git push 
+
+# Then remove temp dir / prompt to remove temp dir 
 read -p "Remove temp dir? y/n " -n 1 -r
 echo    
 if [[ $REPLY =~ ^[Yy]$ ]]
