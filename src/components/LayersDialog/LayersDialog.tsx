@@ -1,13 +1,13 @@
 import React from 'react';
-import { MenuBase } from '@components';
-import { DEFAULT_LAYERS } from '@constants';
+import { DialogBase } from '@components';
 import { AppContext } from '@context';
-import { Owner, ReportLayer, ReportLayerId } from '@types';
+import { Owner, ReportLayer, LayerId, BasemapID } from '@types';
 
 import './LayersDialog.scss';
 
 interface Props {
-  onToggleLayer: (id: string) => void;
+  onToggleLayer: (id: LayerId) => void;
+  onToggleBasemap: (id: BasemapID) => void;
 }
 
 const getNumFeaturesForOwner = (owner: Owner) =>
@@ -20,62 +20,78 @@ export class LayersDialog extends React.Component<Props> {
   static contextType = AppContext;
   declare context: React.ContextType<typeof AppContext>;
 
-  get unusedLayers() {
-    const unusedLayers: Record<string, any> = {
-      ...DEFAULT_LAYERS,
-    };
-    this.context.layers.forEach((l) => {
-      delete unusedLayers[l.id as string];
-    });
-    return Object.values(unusedLayers);
-  }
-
   get trigger() {
     return <i className="fg-layer-stack" />;
   }
-  get content() {
+  get featureLayers() {
     return (
-      <div className="description">
-        <ul>
-          {this.context.layers.map(({ id, visible }) => {
-            const layerDetails = this.context.report?.summary_stats[id as ReportLayerId];
-            if (!layerDetails) return null;
+      <ul>
+        {Object.values(this.context.layers).map((layer) => {
+          const { visible, color, name, id, owners } = layer;
 
-            // calculate number of features for all owners and datasets
-            const numFeatures = getNumFeaturesForLayer(layerDetails);
+          // calculate number of features for all owners and datasets
+          const numFeatures = getNumFeaturesForLayer(layer);
+          const disabled = numFeatures === 0;
+          const onClick = () => {
+            if (!disabled) {
+              this.props.onToggleLayer(id);
+            }
+          };
 
-            return (
-              <li key={id} onClick={() => this.props.onToggleLayer(id)} data-visible={visible}>
-                <div className="report-type-header">
-                  <i className="fg-circle" style={{ color: layerDetails.color }} />
-                  {layerDetails.name}
-                  <span className="pill">{numFeatures}</span>
-                </div>
+          return (
+            <li key={id} onClick={onClick} data-visible={visible} data-disabled={disabled}>
+              <div className="layer-name">
+                <i className="fg-circle" style={{ color }} />
+                {name}
+                <span className="pill">{numFeatures}</span>
+              </div>
+              {!!owners.length && (
                 <ul>
-                  {layerDetails.owners?.map((owner) => (
+                  {owners?.map((owner) => (
                     <li key={owner.name}>
-                      <div className="owner-type-header">
+                      <div className="owner-name">
                         <span className="spacer"></span>
-                        {owner.name}
-                        <span className="pill">{getNumFeaturesForOwner(owner)}</span>
+                        {owner.name} ({getNumFeaturesForOwner(owner)})
                       </div>
                     </li>
                   ))}
                 </ul>
-              </li>
-            );
-          })}
-          {this.unusedLayers.map((l) => (
-            <li key={l.id} data-visible={false}>
-              <div className="report-type-header">
-                <i className="fg-circle" style={{ color: l.color ?? '#DDDDDD' }} />
-                {l.name}
-                <span className="pill">0</span>
-              </div>
+              )}
             </li>
-          ))}
-        </ul>
-      </div>
+          );
+        })}
+      </ul>
+    );
+  }
+  get basemaps() {
+    return (
+      <ul>
+        {Object.values(this.context.basemaps).map((basemap) => {
+          const { id, name, visible } = basemap;
+          const onClick = () => this.props.onToggleBasemap(id);
+          return (
+            <li
+              key={id}
+              data-visible={visible}
+              data-disabled={false}
+              className="basemap-name"
+              onClick={onClick}
+            >
+              {name}
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
+  get content() {
+    return (
+      <>
+        <h3>Feature Layers</h3>
+        {this.featureLayers}
+        <h3>Basemaps</h3>
+        {this.basemaps}
+      </>
     );
   }
   get title() {
@@ -88,7 +104,7 @@ export class LayersDialog extends React.Component<Props> {
   }
   render() {
     return (
-      <MenuBase
+      <DialogBase
         className={'layers-dialog'}
         title={this.title}
         trigger={this.trigger}

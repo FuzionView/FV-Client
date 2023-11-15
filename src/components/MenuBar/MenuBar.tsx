@@ -3,9 +3,11 @@ import { LayersDialog, TicketDialog } from '@components';
 import { AppContext } from '@context';
 
 import './MenuBar.scss';
+import { BasemapID, LayerId } from '@types';
 
 interface Props {
-  onToggleLayer: (id: string) => void;
+  onToggleLayer: (id: LayerId) => void;
+  onToggleBasemap: (id: BasemapID) => void;
 }
 
 export class MenuBar extends React.Component<Props> {
@@ -19,7 +21,10 @@ export class MenuBar extends React.Component<Props> {
         <div className="spacer" />
         <div className="menu-bar-buttons">
           <TicketDialog />
-          <LayersDialog onToggleLayer={this.props.onToggleLayer} />
+          <LayersDialog
+            onToggleLayer={this.props.onToggleLayer}
+            onToggleBasemap={this.props.onToggleBasemap}
+          />
         </div>
       </div>
     );

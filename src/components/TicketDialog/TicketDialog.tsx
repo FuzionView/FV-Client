@@ -1,5 +1,5 @@
 import React from 'react';
-import { MenuBase } from '@components';
+import { DialogBase } from '@components';
 import { AppContext } from '@context';
 
 import './TicketDialog.scss';
@@ -16,7 +16,7 @@ export class TicketDialog extends React.Component<Props> {
   get facilityOperatorTable() {
     return (
       <div className="fo-table">
-        <h3>Facility Operators Notified</h3>
+        <h4>Facility Operators Notified</h4>
         <table>
           <thead>
             <tr>
@@ -56,19 +56,19 @@ export class TicketDialog extends React.Component<Props> {
         <input type="hidden" name="ticketNumber" value={String(this.context.ticketNumber)} />
         <input type="hidden" name="db" value="mn" />
         <input type="hidden" name="Search" value="Search" />
-        <h3 className="get-ticket-button">
+        <div className="get-ticket-button">
           <span className="material-symbols-outlined">quick_reference_all</span>
           <input type="submit" value="View GSOC Ticket" />
-        </h3>
+        </div>
       </form>
     );
   }
   get content() {
     return (
-      <div className="description">
+      <>
         {this.gsocTicketForm}
         {this.facilityOperatorTable}
-      </div>
+      </>
     );
   }
   get title() {
@@ -81,7 +81,7 @@ export class TicketDialog extends React.Component<Props> {
   }
   render() {
     return (
-      <MenuBase
+      <DialogBase
         className={'ticket-dialog'}
         title={this.title}
         trigger={this.trigger}

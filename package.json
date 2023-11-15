@@ -14,13 +14,16 @@
   "dependencies": {
     "@radix-ui/react-dialog": "^1.0.4",
     "@turf/turf": "^6.5.0",
+    "buffer": "^6.0.3",
     "font-gis": "^1.0.5",
     "leaflet": "^1.9.4",
     "lodash": "^4.17.21",
     "proj4": "^2.9.0",
     "proj4leaflet": "^1.0.2",
     "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "react-dom": "^18.2.0",
+    "reproject": "^1.2.7",
+    "wkx": "^0.5.0"
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.12",
@@ -51,6 +54,7 @@
     "prettier": "^3.0.3",
     "sass": "^1.67.0",
     "typescript": "^5.2.2",
-    "vite": "^4.4.5"
+    "vite": "^4.4.5",
+    "vite-plugin-node-polyfills": "^0.16.0"
   }
 }

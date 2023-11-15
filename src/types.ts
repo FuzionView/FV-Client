@@ -1,29 +1,36 @@
-import { Feature, Geometry } from 'geojson';
+import { Feature, FeatureCollection, Geometry, Polygon } from 'geojson';
 
 export interface Layer {
-  id: string;
+  id: LayerId;
   visible: boolean;
+  color: string;
+  name: string;
+  owners: Owner[];
 }
+// TODO: update this list if we get ID info about oil_gas / potable water /
+// reclaimed water
+export type LayerId =
+  | 'comm_cable_conduit'
+  | 'electric'
+  | 'reference'
+  | 'sewers_drains'
+  | 'survey'
+  | 'oil_gas_steam'
+  | 'potable_water'
+  | 'reclaimed_water';
 
-export type LayerStack = Layer[];
-
-// TODO: update this list
-export type ReportLayerId = 'comm_cable_conduit' | 'electric' | 'reference' | 'sewers_drains';
+export type LayerStack = Record<LayerId, Layer>;
 
 export interface Owner {
   datasets: { name: string; num_features: number }[];
   name: string;
 }
 
-export interface ReportLayer {
-  color: string;
-  name: string;
-  owners: Owner[];
-}
+export type ReportLayer = Pick<Layer, 'color' | 'owners' | 'name'>;
 
 export interface Report {
   map_bbox: string;
-  summary_stats: Record<ReportLayerId, ReportLayer>;
+  summary_stats: Record<LayerId, ReportLayer>;
   ticket_number: string;
 }
 
@@ -59,3 +66,24 @@ export interface MUMPFeatureProperties {
 export type MUMPFeature = Feature<Geometry, MUMPFeatureProperties>;
 
 export type FeaturesByFeatureClass = Record<string, MUMPFeature[]>;
+
+export type TicketFeature = FeatureCollection<
+  Polygon,
+  {
+    id: string;
+    ticket_no: string;
+    buffered_geom: string;
+    publish_date: string;
+    purge_date: string;
+    is_latest: string;
+    created_at: string;
+  }
+>;
+
+export type BasemapID = 'osm' | 'aerial';
+export interface Basemap {
+  id: BasemapID;
+  name: string;
+  visible: boolean;
+}
+export type BasemapStack = Record<BasemapID, Basemap>;

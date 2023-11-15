@@ -1,25 +1,26 @@
 .layers-dialog {
   ul {
-    font-size: var(--font-size-3);
+    font-size: var(--font-size-4);
     list-style-type: none;
 
-    &:hover {
-      cursor: pointer;
-    }
-
-    li[data-visible='false'] {
+    li[data-visible='false'],
+    li[data-disabled='true'] {
       opacity: 0.4;
     }
 
-    .report-type-header,
-    .owner-type-header {
+    li[data-disabled='false']:hover {
+      cursor: pointer;
+    }
+
+    .layer-name,
+    .owner-name {
       display: flex;
       gap: 16px;
       align-items: center;
     }
 
     > li > ul {
-      font-size: var(--font-size-4);
+      font-size: var(--font-size-5);
       list-style-type: none;
     }
   }

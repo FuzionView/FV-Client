@@ -19,9 +19,15 @@
     left: 16px;
     top: 16px;
     right: 16px;
+    bottom: 16px;
     background: white;
     z-index: 10000;
     padding: 16px;
+    overflow: scroll;
+  }
+
+  &.description {
+    padding: 0 0 0 16px;
   }
 
   &.close-button {
@@ -44,10 +50,11 @@
   }
 
   &.title {
-    font-size: $font-size-1;
+    font-size: $font-size-2;
     display: flex;
     align-items: center;
     gap: 16px;
+    padding: 0 0 16px 0;
 
     i,
     .material-symbols-outlined {

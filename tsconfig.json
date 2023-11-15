@@ -27,7 +27,8 @@
       "@context": ["./src/AppContext"],
       "@modules": ["./node_modules"],
       "@styles": ["./src/styles"],
-      "@types": ["./src/types"]
+      "@types": ["./src/types"],
+      "@utils": ["./src/utils"]
     }
   },
   "include": [".eslintrc.cjs", "src"],

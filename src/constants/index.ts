@@ -1,1 +1,2 @@
-export * from './defaultLayers';
+export * from './layers';
+export * from './basemaps';

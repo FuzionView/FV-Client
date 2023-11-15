@@ -10,7 +10,7 @@ interface Props {
   content: ReactNode;
 }
 
-export class MenuBase extends React.Component<Props> {
+export class DialogBase extends React.Component<Props> {
   get className() {
     return this.props.className;
   }
@@ -18,14 +18,12 @@ export class MenuBase extends React.Component<Props> {
     const { trigger, title, content } = this.props;
     return (
       <Dialog.Root>
-        <Dialog.Trigger className={`${this.className} dialog trigger`}>
-          {trigger}
-        </Dialog.Trigger>
+        <Dialog.Trigger className={`${this.className} dialog trigger`}>{trigger}</Dialog.Trigger>
         <Dialog.Portal>
           <Dialog.Overlay className={`${this.className} dialog overlay`} />
           <Dialog.Content className={`${this.className} dialog content`}>
             <div className={`${this.className} dialog title`}>{title}</div>
-            {content}
+            <div className="dialog description">{content}</div>
             <Dialog.Close className={`${this.className} dialog close-button`}>
               <span className="material-symbols-outlined">close</span>
             </Dialog.Close>
