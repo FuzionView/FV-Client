@@ -23,7 +23,9 @@ export class DialogBase extends React.Component<Props> {
           <Dialog.Overlay className={`${this.className} dialog overlay`} />
           <Dialog.Content className={`${this.className} dialog content`}>
             <div className={`${this.className} dialog title`}>{title}</div>
-            <div className="dialog description">{content}</div>
+            <div className={`${this.className} dialog description-wrapper`}>
+              <div className={`${this.className} dialog description`}>{content}</div>
+            </div>
             <Dialog.Close className={`${this.className} dialog close-button`}>
               <span className="material-symbols-outlined">close</span>
             </Dialog.Close>

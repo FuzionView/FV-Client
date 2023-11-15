@@ -17,7 +17,10 @@ export class MenuBar extends React.Component<Props> {
   render() {
     return (
       <div className="menu-bar">
-        <div className="menu-bar-title">Ticket #{this.context.ticketNumber}</div>
+        <div className="menu-bar-title">
+          <div className="title-label">Ticket #</div>
+          <div className="title-number">{this.context.ticketNumber}</div>
+        </div>
         <div className="spacer" />
         <div className="menu-bar-buttons">
           <TicketDialog />
