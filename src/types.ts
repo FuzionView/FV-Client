@@ -87,3 +87,11 @@ export interface Basemap {
   visible: boolean;
 }
 export type BasemapStack = Record<BasemapID, Basemap>;
+
+export interface Message {
+  id: string;
+  className?: string;
+  intent?: 'info' | 'error' | 'warning' | 'loading';
+  title: string;
+  content: React.ReactNode | string;
+}

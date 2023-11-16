@@ -1,22 +1,11 @@
-import { FeaturesByFeatureClass, MUMPFeature } from '@types';
+import { FeaturesByFeatureClass, MUMPFeature, TicketFeature } from '@types';
+import { Polygon } from 'geojson';
 import L from 'leaflet';
 
 export const MINNESOTA_BBOX: [[number, number], [number, number]] = [
   [43.49926865177651, -97.23965108111081],
   [49.384686592055914, -89.4903653503535],
 ];
-
-// export const createFeaturePopup = (feature: MUMPFeature) => `
-//     <dl>
-//       <dt>Dataset: </dt><dd>${feature.properties.dataset_name}</dd>
-//       <dt>Feature Class: </dt><dd>${feature.properties.feature_class_name}</dd>
-//       <dt>Material: </dt><dd>${feature.properties.material}</dd>
-//       <dt>Owner: </dt><dd>${feature.properties.owner_name}</dd>
-//       <dt>Status (OCC): </dt><dd>${feature.properties.status}</dd>
-//       <dt>Ticket No: </dt><dd>${feature.properties.ticket_no}</dd>
-//       <dt>Updated At: </dt><dd>${feature.properties.updated_at}</dd>
-//     </dl>
-//   `;
 
 export const createFeaturePopup = (feature: MUMPFeature) => `
         <table>
@@ -93,3 +82,26 @@ export const getFeatureLayers = (featuresByFeatureClass: FeaturesByFeatureClass)
     },
     {} as Record<string, L.GeoJSON>,
   );
+
+export const getTicketLayer = (ticketGeom: TicketFeature) => {
+  return L.geoJSON(ticketGeom, {
+    style: () => {
+      return {
+        color: '#000000',
+        fill: false,
+      };
+    },
+  });
+};
+
+export const getBufferLayer = (bufferGeom: Polygon) => {
+  return L.geoJSON(bufferGeom, {
+    style: () => {
+      return {
+        color: '#000000',
+        fill: false,
+        dashArray: '5 10',
+      };
+    },
+  });
+};

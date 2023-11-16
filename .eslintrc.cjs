@@ -3,7 +3,11 @@ module.exports = {
     browser: true,
     es2021: true,
   },
-  extends: ['eslint:recommended', 'plugin:@typescript-eslint/recommended'],
+  extends: [
+    'eslint:recommended',
+    'plugin:@typescript-eslint/recommended',
+    'plugin:react/recommended',
+  ],
   // ignore this file
   overrides: [
     {
@@ -15,16 +19,16 @@ module.exports = {
         sourceType: 'script',
       },
     },
-    {
-      files: ['/scripts/*.cjs'],
-    },
   ],
   parser: '@typescript-eslint/parser',
   parserOptions: {
+    ecmaFeatures: {
+      jsx: true,
+    },
     ecmaVersion: 'latest',
     sourceType: 'module',
   },
-  plugins: ['@typescript-eslint', 'sort-keys-fix', 'simple-import-sort'],
+  plugins: ['@typescript-eslint', 'sort-keys-fix', 'simple-import-sort', 'react'],
   root: true,
   rules: {
     'arrow-body-style': ['error', 'as-needed'],
@@ -49,5 +53,10 @@ module.exports = {
       },
     ],
     'sort-keys-fix/sort-keys-fix': 'error',
+  },
+  settings: {
+    react: {
+      version: 'detect',
+    },
   },
 };

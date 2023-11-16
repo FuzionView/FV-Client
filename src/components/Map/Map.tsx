@@ -1,21 +1,27 @@
 import React from 'react';
 import { AppContext } from '@context';
 import {
+  BasemapID,
+  BasemapStack,
   BBox,
   LayerId,
   LayerStack,
   MUMPFeature,
   Report,
   TicketFeature,
-  BasemapID,
-  BasemapStack,
 } from '@types';
 import { FeatureCollection, Polygon } from 'geojson';
 import L from 'leaflet';
 import { debounce } from 'lodash';
 import proj4 from 'proj4';
 
-import { getFeatureLayers, getFeaturesByFeatureClass, MINNESOTA_BBOX } from './utils';
+import {
+  getBufferLayer,
+  getFeatureLayers,
+  getFeaturesByFeatureClass,
+  getTicketLayer,
+  MINNESOTA_BBOX,
+} from './utils';
 
 import './Map.scss';
 
@@ -54,15 +60,15 @@ export class Map extends React.Component<Props, State> {
 
   // map layers
   basemaps: Record<BasemapID, L.Layer> = {
-    osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      maxZoom: 19,
-    }),
     aerial: L.tileLayer.wms(`http://localhost:5173/api/maps/demo/wms?`, {
       crs: L.CRS.EPSG4326,
       format: 'image/png',
       layers: 'mncomp',
       transparent: true,
+    }),
+    osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      maxZoom: 19,
     }),
   };
   featureLayers: Partial<Record<LayerId, L.GeoJSON>> = {};
@@ -116,7 +122,9 @@ export class Map extends React.Component<Props, State> {
     // bounding box and fetch new features
     if (prevProps.report !== this.props.report) {
       this.updateBBox();
-      this.updateWMSLayer();
+      // WMS version of ticket + ticket boundary, commenting out for the moment
+      // to test vector version
+      // this.updateWMSLayer();
     }
 
     if (prevProps.features !== this.props.features) {
@@ -238,13 +246,7 @@ export class Map extends React.Component<Props, State> {
 
     if (!this.props.ticketGeom) return;
 
-    const ticketLayer = L.geoJSON(this.props.ticketGeom, {
-      style: () => {
-        return {
-          color: '#000000',
-        };
-      },
-    });
+    const ticketLayer = getTicketLayer(this.props.ticketGeom);
 
     this.map?.addLayer(ticketLayer);
   };
@@ -256,15 +258,9 @@ export class Map extends React.Component<Props, State> {
 
     if (!this.props.bufferGeom) return;
 
-    const ticketLayer = L.geoJSON(this.props.bufferGeom, {
-      style: () => {
-        return {
-          color: '#000000',
-        };
-      },
-    });
+    const bufferLayer = getBufferLayer(this.props.bufferGeom);
 
-    this.map?.addLayer(ticketLayer);
+    this.map?.addLayer(bufferLayer);
   };
 
   forEachFeatureLayer = (callback: (layerId: LayerId, layer: L.GeoJSON) => void) =>

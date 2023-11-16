@@ -1,7 +1,7 @@
 import React from 'react';
-import { BasemapStack, FacilityOperator, LayerStack, Report, TicketFeature } from '@types';
-import { FeatureCollection, Polygon } from 'geojson';
 import { BASEMAPS, LAYERS } from '@constants';
+import { BasemapStack, FacilityOperator, LayerStack, Message, Report, TicketFeature } from '@types';
+import { FeatureCollection, Polygon } from 'geojson';
 
 export interface AppContextType {
   ticketNumber: number | null;
@@ -12,18 +12,19 @@ export interface AppContextType {
   features: [FeatureCollection, FeatureCollection, FeatureCollection] | null;
   ticketGeom: TicketFeature | null;
   bufferGeom: Polygon | null;
+  messages: Message[];
 }
 
 export const DEFAULT_CONTEXT_VALUE: AppContextType = {
-  facilityOperators: [],
-  // TODO: this should default to DEFAULT_LAYERS
-  layers: { ...LAYERS },
   basemaps: { ...BASEMAPS },
-  report: null,
-  ticketNumber: null,
-  features: null,
-  ticketGeom: null,
   bufferGeom: null,
+  facilityOperators: [],
+  features: null,
+  layers: { ...LAYERS },
+  messages: [],
+  report: null,
+  ticketGeom: null,
+  ticketNumber: null,
 };
 
 export const AppContext = React.createContext(DEFAULT_CONTEXT_VALUE);

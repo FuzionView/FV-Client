@@ -1,21 +1,19 @@
 import React from 'react';
-import { Map, MenuBar } from '@components';
+import { Map, MenuBar, Toast } from '@components';
 import { AppContext, AppContextType, DEFAULT_CONTEXT_VALUE } from '@context';
+import { buffer } from '@turf/turf';
 import type {
   BasemapID,
   FacilityOperator,
   LayerId,
   LayerStack,
+  Message,
   Report,
   TicketFeature,
 } from '@types';
 import { mergeLayers } from '@utils';
-
-import { Buffer } from 'buffer';
-// @ts-ignore - no types for this project
-import { reproject } from 'reproject';
-import wkx from 'wkx';
-import type { FeatureCollection, Polygon } from 'geojson';
+import type { FeatureCollection } from 'geojson';
+import { uniqueId } from 'lodash';
 
 import dummyFO from './dummyData/dummyFO.json';
 
@@ -32,6 +30,9 @@ class App extends React.Component<Props, AppContextType> {
       const queryParam = this.queryParams.get('ticketNumber');
       const ticketNumber = queryParam ? Number(queryParam) : null;
       this.setState({ ticketNumber });
+      if (ticketNumber === null) {
+        this.addMessage({ content: 'No ticket number specified', intent: 'error', title: 'Error' });
+      }
     }
   }
   componentDidUpdate(_: Props, prevState: AppContextType) {
@@ -68,6 +69,14 @@ class App extends React.Component<Props, AppContextType> {
 
     this.setState({ basemaps });
   };
+  addMessage = (message: Omit<Message, 'id'>) => {
+    const messageWithId = {
+      ...message,
+      id: uniqueId(),
+    };
+    const messages = [...this.state.messages, messageWithId];
+    this.setState({ messages });
+  };
   async fetchReport() {
     try {
       const response = await fetch(
@@ -87,6 +96,7 @@ class App extends React.Component<Props, AppContextType> {
       return report;
     } catch (e) {
       console.error('Could not fetch report', e);
+      this.addMessage({ content: 'Could not fetch report', intent: 'error', title: 'Error' });
 
       return null;
     }
@@ -101,12 +111,12 @@ class App extends React.Component<Props, AppContextType> {
     const bbox = [...rawBbox, 'EPSG:3857'].join(',');
 
     const BASE_OPTIONS = {
+      bbox,
       outputFormat: 'application/json',
       request: 'GetFeature',
       service: 'WFS',
       srsname: 'EPSG:4326',
       version: '1.1.0',
-      bbox,
     };
 
     const requests = ['ms:features_points', 'ms:features_polygons', 'ms:features_lines'].map(
@@ -142,8 +152,8 @@ class App extends React.Component<Props, AppContextType> {
       request: 'GetFeature',
       service: 'WFS',
       srsname: 'EPSG:4326',
-      version: '1.1.0',
       typename: 'ms:tickets-real',
+      version: '1.1.0',
     };
 
     const request = await fetch(
@@ -153,19 +163,10 @@ class App extends React.Component<Props, AppContextType> {
     );
     const ticketGeom = (await request.json()) as TicketFeature;
 
-    // grab buffered ticket geom WKB from ticket feature and convert to a
-    // geojson Polygon feature
-    const bufferWKB = ticketGeom.features[0].properties.buffered_geom;
-    const bufferBuffer = Buffer.from(bufferWKB, 'hex'); // a Buffer that holds a buffer :P
-    const bufferGeom = wkx.Geometry.parse(bufferBuffer).toGeoJSON() as Polygon;
-    const bufferGeom4326 = reproject(bufferGeom, 'EPSG:3857', 'EPSG:4326');
+    // TEMP: using turf to generate a buffer instead since the wkb is not converting properly
+    const bufferGeom = buffer(ticketGeom, 100, { units: 'feet' });
 
-    // TODO: for some reason this is not reprojecting correctly, but once I get
-    // it figured out add it to the app state
-    console.log('EPSG:3857', bufferGeom);
-    console.log('EPSG:4326', bufferGeom4326);
-
-    this.setState({ ticketGeom });
+    this.setState({ bufferGeom, ticketGeom });
   }
   render() {
     return (
@@ -180,6 +181,7 @@ class App extends React.Component<Props, AppContextType> {
             bufferGeom={this.state.bufferGeom}
           />
           <MenuBar onToggleLayer={this.onToggleLayer} onToggleBasemap={this.onToggleBasemap} />
+          <Toast messages={this.state.messages} />
         </div>
       </AppContext.Provider>
     );
