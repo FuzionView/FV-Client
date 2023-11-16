@@ -1,6 +1,7 @@
 import React from 'react';
 import { Map, MenuBar, Toast } from '@components';
 import { AppContext, AppContextType, DEFAULT_CONTEXT_VALUE } from '@context';
+// @ts-expect-error - we don't have types for this but it's fine
 import { buffer } from '@turf/turf';
 import type {
   BasemapID,
