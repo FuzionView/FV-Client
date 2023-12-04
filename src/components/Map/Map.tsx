@@ -110,6 +110,11 @@ export class Map extends React.Component<Props, State> {
           position: 'bottomleft',
         })
         .addTo(this.map);
+      L.control
+        .scale({
+          position: 'bottomright',
+        })
+        .addTo(this.map);
       this.map.fitBounds(MINNESOTA_BBOX);
       this.basemaps.osm.addTo(this.map);
     }

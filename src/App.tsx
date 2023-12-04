@@ -12,7 +12,7 @@ import type {
   Report,
   TicketFeature,
 } from '@types';
-import { mergeLayers } from '@utils';
+import { mergeLayers, RequestCache } from '@utils';
 import type { FeatureCollection } from 'geojson';
 import { uniqueId } from 'lodash';
 
@@ -25,13 +25,17 @@ interface Props {}
 class App extends React.Component<Props, AppContextType> {
   state: AppContextType = { ...DEFAULT_CONTEXT_VALUE };
   queryParams = new URLSearchParams(window.location.search);
+  cache?: RequestCache;
 
   componentDidMount(): void {
     if (this.state.ticketNumber === null) {
       const queryParam = this.queryParams.get('ticketNumber');
       const ticketNumber = queryParam ? Number(queryParam) : null;
-      this.setState({ ticketNumber });
-      if (ticketNumber === null) {
+
+      if (ticketNumber) {
+        this.cache = new RequestCache(ticketNumber);
+        this.setState({ ticketNumber });
+      } else {
         this.addMessage({ content: 'No ticket number specified', intent: 'error', title: 'Error' });
       }
     }
@@ -80,10 +84,7 @@ class App extends React.Component<Props, AppContextType> {
   };
   async fetchReport() {
     try {
-      const response = await fetch(
-        `http://localhost:5173/api/tickets/${this.state.ticketNumber}/report.json`,
-      );
-      const report = (await response.json()) as Report;
+      const report = await this.cache?.fetchReport();
 
       if (!report || !report.summary_stats) {
         throw new Error('Report was empty');
@@ -96,7 +97,7 @@ class App extends React.Component<Props, AppContextType> {
 
       return report;
     } catch (e) {
-      console.error('Could not fetch report', e);
+      console.error('Could not fetch report - ', e);
       this.addMessage({ content: 'Could not fetch report', intent: 'error', title: 'Error' });
 
       return null;
@@ -126,16 +127,12 @@ class App extends React.Component<Props, AppContextType> {
           ...BASE_OPTIONS,
           typename,
         };
-        return fetch(
-          `http://localhost:5173/api/tickets/${this.state.ticketNumber}/wms?${new URLSearchParams(
-            options,
-          )}`,
-        );
+        return this.cache?.fetchWMSFeatures(options);
       },
     );
 
     const responses = await Promise.all(requests);
-    const featureCollections = (await Promise.all(responses.map((resp) => resp.json()))) as [
+    const featureCollections = (await Promise.all(responses)) as [
       FeatureCollection,
       FeatureCollection,
       FeatureCollection,
@@ -157,12 +154,7 @@ class App extends React.Component<Props, AppContextType> {
       version: '1.1.0',
     };
 
-    const request = await fetch(
-      `http://localhost:5173/api/tickets/${this.state.ticketNumber}/wms?${new URLSearchParams(
-        options,
-      )}`,
-    );
-    const ticketGeom = (await request.json()) as TicketFeature;
+    const ticketGeom = (await this.cache?.fetchWMSFeatures(options)) as TicketFeature;
 
     // TEMP: using turf to generate a buffer instead since the wkb is not converting properly
     const bufferGeom = buffer(ticketGeom, 100, { units: 'feet' });

@@ -1,0 +1,26 @@
+@import '@styles/constants.scss';
+
+.button {
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  &:hover {
+    cursor: pointer;
+  }
+
+  &[data-size='lg'] {
+    font-size: $font-size-3;
+  }
+  &[data-size='md'] {
+    font-size: $font-size-4;
+  }
+  &[data-size='sm'] {
+    font-size: $font-size-5;
+  }
+
+  .material-symbols-outlined {
+    font-size: inherit;
+  }
+}

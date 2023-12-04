@@ -1,5 +1,5 @@
 import React from 'react';
-import { DialogBase } from '@components';
+import { Button, DialogBase } from '@components';
 import { AppContext } from '@context';
 
 import './TicketDialog.scss';
@@ -10,6 +10,9 @@ export class TicketDialog extends React.Component<Props> {
   static contextType = AppContext;
   declare context: React.ContextType<typeof AppContext>;
 
+  getTicketForm() {
+    (document.getElementById('#gsoc-form') as HTMLFormElement)?.submit();
+  }
   get trigger() {
     return <span className="material-symbols-outlined">info</span>;
   }
@@ -52,14 +55,14 @@ export class TicketDialog extends React.Component<Props> {
         target="_blank"
         action="https://www.searchandstatus.com/morecApp/servlet/SearchAndStatus"
         method="post"
+        id="gsoc-form"
       >
         <input type="hidden" name="ticketNumber" value={String(this.context.ticketNumber)} />
         <input type="hidden" name="db" value="mn" />
         <input type="hidden" name="Search" value="Search" />
-        <div className="get-ticket-button">
-          <span className="material-symbols-outlined">quick_reference_all</span>
-          <input type="submit" value="View GSOC Ticket" />
-        </div>
+        <Button iconName="quick_reference_all" onClick={this.getTicketForm}>
+          View GSOC Ticket
+        </Button>
       </form>
     );
   }

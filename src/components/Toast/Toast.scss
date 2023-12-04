@@ -18,6 +18,8 @@
   }
   &.root {
     background-color: white;
+    filter: $default-drop-shadow;
+    padding: 16px;
 
     &[data-intent='error'] {
       background-color: $lightRed;
@@ -26,9 +28,6 @@
     &[data-intent='warning'] {
       background-color: $lightOrange;
     }
-
-    filter: $default-drop-shadow;
-    padding: 16px;
 
     &[data-state='open'] {
       animation: slideIn 150ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -48,6 +47,8 @@
     }
   }
   &.top-row {
+    color: inherit;
+
     .title {
       font-weight: bold;
       display: flex;
@@ -55,6 +56,7 @@
       gap: 8px;
     }
     .close {
+      color: inherit;
       position: absolute;
       top: 8px;
       right: 8px;
