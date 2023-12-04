@@ -6,11 +6,16 @@ npm run build
 git clone https://github.com/FuzionView/FV-client-demo.git temp
 mkdir "temp/versions/v$NODE_VERSION"
 cp -r dist/. "temp/versions/v$NODE_VERSION"
+
+# update index.html file with new version
+node scripts/updateVersionList.js --version "$NODE_VERSION" 
+
+# Get ready to commit 
 cd temp 
 git add -A
-git commit -m "$NODE_VERSION"
+git commit -m "v$NODE_VERSION"
 
-## this will prompt for your username and password
+# this will prompt for your username and password
 git push 
 
 # Then remove temp dir / prompt to remove temp dir 
