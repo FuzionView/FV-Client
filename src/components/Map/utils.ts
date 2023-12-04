@@ -83,25 +83,17 @@ export const getFeatureLayers = (featuresByFeatureClass: FeaturesByFeatureClass)
     {} as Record<string, L.GeoJSON>,
   );
 
-export const getTicketLayer = (ticketGeom: TicketFeature) => {
-  return L.geoJSON(ticketGeom, {
-    style: () => {
-      return {
+export const getTicketLayer = (ticketGeom: TicketFeature) => L.geoJSON(ticketGeom, {
+    style: () => ({
         color: '#000000',
         fill: false,
-      };
-    },
+      }),
   });
-};
 
-export const getBufferLayer = (bufferGeom: Polygon) => {
-  return L.geoJSON(bufferGeom, {
-    style: () => {
-      return {
+export const getBufferLayer = (bufferGeom: Polygon) => L.geoJSON(bufferGeom, {
+    style: () => ({
         color: '#000000',
-        fill: false,
         dashArray: '5 10',
-      };
-    },
+        fill: false,
+      }),
   });
-};

@@ -1,7 +1,7 @@
 import React from 'react';
 import { DialogBase } from '@components';
 import { AppContext } from '@context';
-import { Owner, ReportLayer, LayerId, BasemapID } from '@types';
+import { BasemapID,LayerId, Owner, ReportLayer } from '@types';
 
 import './LayersDialog.scss';
 

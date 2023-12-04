@@ -1,2 +1,2 @@
-export * from './layers';
 export * from './basemaps';
+export * from './layers';

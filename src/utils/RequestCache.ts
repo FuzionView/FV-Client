@@ -14,6 +14,7 @@ export class RequestCache {
   }
 
   // TODO: need some way to bail out from saving to cache if response is invalid
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async attemptFetchFromCache<ResponseType extends Record<string, any>>(
     endpoint: string,
   ): Promise<ResponseType> {
