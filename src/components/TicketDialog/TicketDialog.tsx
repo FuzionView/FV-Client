@@ -68,10 +68,10 @@ export class TicketDialog extends React.Component<Props> {
   }
   get content() {
     return (
-      <>
+      <div className="flex-container">
         {this.gsocTicketForm}
         {this.facilityOperatorTable}
-      </>
+      </div>
     );
   }
   get title() {

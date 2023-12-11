@@ -15,31 +15,27 @@ export const LAYERS: LayerStack = {
     owners: [],
     visible: false,
   },
-  // still need ID and color info for these three
-oil_gas_steam: {
-    color: '#dddddd',
+  oil_gas_steam: {
+    color: '#f8ef00',
     id: 'oil_gas_steam',
     name: 'Oil, Gas, Steam',
     owners: [],
     visible: false,
   },
-  
-potable_water: {
-    color: '#dddddd',
+  potable_water: {
+    color: '#116cb3',
     id: 'potable_water',
     name: 'Potable Water',
     owners: [],
     visible: false,
   },
-  
-reclaimed_water: {
-    color: '#dddddd',
+  reclaimed_water: {
+    color: '#96457d',
     id: 'reclaimed_water',
     name: 'Reclaimed Water',
     owners: [],
     visible: false,
   },
-  
   reference: {
     color: '#808080',
     id: 'reference',

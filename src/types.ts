@@ -7,8 +7,7 @@ export interface Layer {
   name: string;
   owners: Owner[];
 }
-// TODO: update this list if we get ID info about oil_gas / potable water /
-// reclaimed water
+// TODO: verify that all of these match API
 export type LayerId =
   | 'comm_cable_conduit'
   | 'electric'

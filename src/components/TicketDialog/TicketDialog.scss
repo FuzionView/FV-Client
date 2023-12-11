@@ -1,4 +1,10 @@
 .ticket-dialog {
+  .flex-container {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
   form {
     display: inline-block;
 
@@ -15,9 +21,12 @@
   }
 
   .fo-table {
+    width: 100%;
+    overflow-x: scroll;
     table {
       text-align: left;
       border-spacing: 0;
+      min-width: 1000px;
 
       thead tr th {
         border-bottom: 1px solid var(--grey-text-color);
@@ -28,7 +37,7 @@
       th,
       td {
         text-align: left;
-        padding: 4px 12px 4px 0;
+        padding: 4px 8px 4px 0;
         vertical-align: top;
       }
     }

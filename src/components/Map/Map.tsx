@@ -60,7 +60,7 @@ export class Map extends React.Component<Props, State> {
 
   // map layers
   basemaps: Record<BasemapID, L.Layer> = {
-    aerial: L.tileLayer.wms(`http://localhost:5173/api/maps/demo/wms?`, {
+    aerial: L.tileLayer.wms(`api/maps/demo/wms?`, {
       crs: L.CRS.EPSG4326,
       format: 'image/png',
       layers: 'mncomp',
