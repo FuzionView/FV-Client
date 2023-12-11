@@ -4,6 +4,8 @@ rm -rf temp
 mkdir temp
 npm run build 
 git clone https://github.com/FuzionView/FV-client-demo.git temp
+# remove dir if it already exists, like if we're re-doing the deploy to make changes
+rm -rf "temp/versions/v$NODE_VERSION"
 mkdir "temp/versions/v$NODE_VERSION"
 cp -r dist/. "temp/versions/v$NODE_VERSION"
 
