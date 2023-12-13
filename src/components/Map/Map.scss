@@ -22,27 +22,66 @@
   }
 }
 
-// SVG features in the map - points, polygons, lines for feature layers
-.fv-feature {
-  &.fv-point {
-    filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5));
-    &:hover {
+// Styles for the OSM basemap
+.basemap-osm {
+  // map vector features
+  .fv-feature {
+    &.fv-point {
+      stroke: #000;
+      filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5));
+
+      &:hover {
+        filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
+      }
+    }
+    &.fv-line {
+      filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5));
+
+      &:hover {
+        filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
+      }
+    }
+    &.fv-ticket {
+      stroke: #000;
+      stroke-opacity: 0.6;
+    }
+    &.fv-buffer {
+      stroke: #000;
+      stroke-opacity: 0.6;
+      fill: #000;
+      fill-opacity: 0.1;
+    }
+  }
+}
+
+// Styles for the aerial imagery basemap
+.basemap-aerial {
+  // map vector features
+  .fv-feature {
+    &.fv-point {
+      stroke: #000;
+      filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.8));
+
+      &:hover {
+        filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
+      }
+    }
+    &.fv-line {
       filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
+
+      &:hover {
+        filter: drop-shadow(4px 4px 4px rgba(0, 0, 0, 1));
+      }
     }
-  }
-  &.fv-line {
-    filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5));
-    &:hover {
-      filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
+    &.fv-ticket {
+      stroke: #000;
+      stroke-opacity: 1;
     }
-  }
-  &.fv-polygon {
-  }
-  &.fv-ticket {
-    &:hover {
-      cursor: initial;
+    &.fv-buffer {
+      stroke: #000;
+      stroke-opacity: 1;
+      fill: #fff;
+      fill-opacity: 0.4;
     }
-  }
-  &.fv-buffer {
   }
 }

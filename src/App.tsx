@@ -166,9 +166,11 @@ class App extends React.Component<Props, AppContextType> {
     this.setState({ bufferGeom, ticketGeom });
   }
   render() {
+    const currentBasemap = Object.values(this.state.basemaps).find((b) => b.visible);
+    const className = ['app-container', `basemap-${currentBasemap?.id ?? 'none'}`].join(' ');
     return (
       <AppContext.Provider value={this.state}>
-        <div className="app-container">
+        <div className={className}>
           <Map
             layers={this.state.layers}
             basemaps={this.state.basemaps}

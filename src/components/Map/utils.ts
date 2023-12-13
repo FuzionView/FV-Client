@@ -36,6 +36,7 @@ export const getFeaturesByFeatureClass = (features: MUMPFeature[]): Record<strin
     {} as Record<string, MUMPFeature[]>,
   );
 
+/** Some of these styles will be overridden by CSS depending on what basemap is turned on */
 export const DEFAULT_POINT_STYLE = {
   className: 'fv-feature fv-point',
   color: '#000',
@@ -45,11 +46,13 @@ export const DEFAULT_POINT_STYLE = {
   weight: 2,
 };
 
+/** Some of these styles will be overridden by CSS depending on what basemap is turned on */
 export const DEFAULT_LINE_STYLE = {
   className: 'fv-feature fv-line',
   weight: 5,
 };
 
+/** Some of these styles will be overridden by CSS depending on what basemap is turned on */
 export const DEFAULT_POLYGON_STYLE = {
   className: 'fv-feature fv-polygon',
 };
@@ -90,9 +93,8 @@ export const getTicketLayer = (ticketGeom: TicketFeature) =>
   L.geoJSON(ticketGeom, {
     style: () => ({
       className: 'fv-feature fv-ticket',
-      color: '#000000',
       fill: false,
-      opacity: 0.6,
+      interactive: false,
       weight: 5,
     }),
   });
@@ -101,10 +103,9 @@ export const getBufferLayer = (bufferGeom: Polygon) =>
   L.geoJSON(bufferGeom, {
     style: () => ({
       className: 'fv-feature fv-buffer',
-      color: '#000000',
       dashArray: '5 10',
-      fill: false,
-      opacity: 0.6,
+      fill: true,
+      interactive: false,
       weight: 3,
     }),
   });
