@@ -87,7 +87,7 @@ class App extends React.Component<Props, AppContextType> {
       const report = await this.cache?.fetchReport();
 
       if (!report || !report.summary_stats) {
-        throw new Error('Report was empty');
+        throw new Error('report_empty');
       }
 
       // Merge summary stat layers into default layers
@@ -97,8 +97,12 @@ class App extends React.Component<Props, AppContextType> {
 
       return report;
     } catch (e) {
-      console.error('Could not fetch report - ', e);
-      this.addMessage({ content: 'Could not fetch report', intent: 'error', title: 'Error' });
+      if (e instanceof Error && e.message === 'report_empty') {
+        this.addMessage({ content: 'No Data', intent: 'warning', title: 'Warning' });
+      } else {
+        console.error('Could not fetch report - ', e);
+        this.addMessage({ content: 'Could not fetch report', intent: 'error', title: 'Error' });
+      }
 
       return null;
     }
