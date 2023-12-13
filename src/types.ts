@@ -11,12 +11,12 @@ export interface Layer {
 export type LayerId =
   | 'comm_cable_conduit'
   | 'electric'
-  | 'reference'
-  | 'sewers_drains'
-  | 'survey'
   | 'oil_gas_steam'
   | 'potable_water'
-  | 'reclaimed_water';
+  | 'reclaimed_water'
+  | 'reference'
+  | 'sewers_drains'
+  | 'survey';
 
 export type LayerStack = Record<LayerId, Layer>;
 
