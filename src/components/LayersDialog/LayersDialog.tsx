@@ -1,7 +1,7 @@
 import React from 'react';
 import { DialogBase } from '@components';
 import { AppContext } from '@context';
-import { BasemapID,LayerId, Owner, ReportLayer } from '@types';
+import { BasemapID, LayerId, Owner, ReportLayer } from '@types';
 
 import './LayersDialog.scss';
 
@@ -25,12 +25,12 @@ export class LayersDialog extends React.Component<Props> {
   }
   get featureLayers() {
     return (
-      <ul>
+      <div className="layer-list">
         {Object.values(this.context.layers).map((layer) => {
           const { visible, color, name, id, owners } = layer;
 
           // calculate number of features for all owners and datasets
-          const numFeatures = getNumFeaturesForLayer(layer);
+          const numFeatures = getNumFeaturesForLayer(layer) || 'no data';
           const disabled = numFeatures === 0;
           const onClick = () => {
             if (!disabled) {
@@ -39,49 +39,52 @@ export class LayersDialog extends React.Component<Props> {
           };
 
           return (
-            <li key={id} onClick={onClick} data-visible={visible} data-disabled={disabled}>
+            <div
+              key={id}
+              onClick={onClick}
+              data-visible={visible}
+              data-disabled={disabled}
+              className="list-item"
+            >
               <div className="layer-name">
                 <i className="fg-circle" style={{ color }} />
                 {name}
                 <span className="pill">{numFeatures}</span>
               </div>
-              {!!owners.length && (
-                <ul>
-                  {owners?.map((owner) => (
-                    <li key={owner.name}>
-                      <div className="owner-name">
-                        <span className="spacer"></span>
-                        {owner.name} ({getNumFeaturesForOwner(owner)})
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
+              {!!owners.length &&
+                owners?.map((owner) => (
+                  <div className="owner-name" key={owner.name}>
+                    {owner.name}
+                  </div>
+                ))}
+            </div>
           );
         })}
-      </ul>
+      </div>
     );
   }
   get basemaps() {
     return (
-      <ul>
+      <div className="basemap-list">
         {Object.values(this.context.basemaps).map((basemap) => {
           const { id, name, visible } = basemap;
           const onClick = () => this.props.onToggleBasemap(id);
           return (
-            <li
+            <div
               key={id}
               data-visible={visible}
               data-disabled={false}
-              className="basemap-name"
+              className="list-item"
               onClick={onClick}
             >
-              {name}
-            </li>
+              <div className="basemap-name">
+                <i className="fg-layer-landcover" />
+                {name}
+              </div>
+            </div>
           );
         })}
-      </ul>
+      </div>
     );
   }
   get content() {

@@ -89,9 +89,9 @@ small,
 }
 
 .pill {
-  background-color: var(--grey-text-color);
-  font-size: 0.8em;
-  line-height: 0.8em;
+  background-color: $mediumGrey;
+  font-size: 0.7em;
+  line-height: 0.7em;
   border-radius: 12px;
-  padding: 4px 8px;
+  padding: 0.3em 0.7em;
 }

@@ -1,29 +1,41 @@
 .layers-dialog {
-  ul {
-    font-size: var(--font-size-4);
-    list-style-type: none;
+  .layer-list,
+  .basemap-list {
     padding: 0px 8px;
     margin: 0px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
 
-    li[data-visible='false'],
-    li[data-disabled='true'] {
+  .list-item {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--font-size-4);
+
+    &[data-visible='false'],
+    &[data-disabled='true'] {
       opacity: 0.4;
     }
-
-    li[data-disabled='false']:hover {
+    &[data-disabled='false']:hover {
       cursor: pointer;
     }
+  }
 
-    .layer-name,
-    .owner-name {
-      display: flex;
-      gap: 16px;
-      align-items: center;
-    }
+  .layer-name,
+  .basemap-name {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
 
-    > li > ul {
-      font-size: var(--font-size-5);
-      list-style-type: none;
-    }
+  .owner-name {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: var(--font-size-5);
+    opacity: 0.8;
+    padding-left: 50px;
+    line-height: 1;
   }
 }

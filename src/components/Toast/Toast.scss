@@ -24,14 +24,17 @@ $half-padding: 8px;
     filter: $default-drop-shadow;
     padding: $viewport-padding;
 
+    /** Intents */
     &[data-intent='error'] {
       background-color: $lightRed;
       color: $lightGrey;
     }
     &[data-intent='warning'] {
       background-color: $lightOrange;
+      color: $lightGrey;
     }
 
+    /** Animations / Transitions */
     &[data-state='open'] {
       animation: slideIn 150ms cubic-bezier(0.16, 1, 0.3, 1);
     }
