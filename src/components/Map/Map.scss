@@ -21,3 +21,28 @@
     }
   }
 }
+
+// SVG features in the map - points, polygons, lines for feature layers
+.fv-feature {
+  &.fv-point {
+    filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5));
+    &:hover {
+      filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
+    }
+  }
+  &.fv-line {
+    filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5));
+    &:hover {
+      filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
+    }
+  }
+  &.fv-polygon {
+  }
+  &.fv-ticket {
+    &:hover {
+      cursor: initial;
+    }
+  }
+  &.fv-buffer {
+  }
+}

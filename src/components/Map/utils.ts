@@ -1,4 +1,4 @@
-import { FeaturesByFeatureClass, MUMPFeature, TicketFeature } from '@types';
+import { MUMPFeature, TicketFeature } from '@types';
 import { Polygon } from 'geojson';
 import L from 'leaflet';
 
@@ -37,63 +37,74 @@ export const getFeaturesByFeatureClass = (features: MUMPFeature[]): Record<strin
   );
 
 export const DEFAULT_POINT_STYLE = {
+  className: 'fv-feature fv-point',
   color: '#000',
-  fillOpacity: 0.8,
+  fillOpacity: 1,
   opacity: 1,
-  radius: 8,
-  weight: 1,
+  radius: 12,
+  weight: 2,
 };
 
-/**
- * Takes features organized by feature class and turns them into leaflet layers
- * with appropriate styling
- * @param featuresByFeatureClass - an object where keys are feature class IDs
- * and values are an array of features corresponding to that feature class
- * @returns an object whose keys are feature class IDs and values are Leaflet
- * GeoJSON layers
- */
-export const getFeatureLayers = (featuresByFeatureClass: FeaturesByFeatureClass) =>
-  Object.entries(featuresByFeatureClass).reduce(
-    (prev, featureClass) => {
-      const [layerId, features] = featureClass;
-      prev[layerId] = L.geoJSON(features, {
-        onEachFeature: (feature, layer) =>
-          layer.bindPopup(createFeaturePopup(feature), {
-            maxWidth: 500,
-          }),
-        pointToLayer: (_, latlng) => L.circleMarker(latlng),
-        style: (feature) => {
-          if (!feature) return {};
-          const { geometry, properties } = feature;
-          const { color_hex } = properties;
+export const DEFAULT_LINE_STYLE = {
+  className: 'fv-feature fv-line',
+  weight: 5,
+};
 
-          if (geometry.type === 'Point')
-            return {
-              ...DEFAULT_POINT_STYLE,
-              fillColor: color_hex || '#eeeeee',
-            };
+export const DEFAULT_POLYGON_STYLE = {
+  className: 'fv-feature fv-polygon',
+};
 
-          return {
-            color: color_hex || '#eeeeee',
-          };
-        },
-      });
-      return prev;
-    },
-    {} as Record<string, L.GeoJSON>,
-  );
+export const FEATURE_LAYER_STYLE = {
+  onEachFeature: (feature, layer) =>
+    layer.bindPopup(createFeaturePopup(feature), {
+      maxWidth: 500,
+    }),
+  pointToLayer: (_, latlng) => L.circleMarker(latlng),
+  style: (feature) => {
+    if (!feature) return {};
+    const { geometry, properties } = feature;
+    const { color_hex } = properties;
 
-export const getTicketLayer = (ticketGeom: TicketFeature) => L.geoJSON(ticketGeom, {
+    if (geometry.type === 'Point') {
+      return {
+        ...DEFAULT_POINT_STYLE,
+        fillColor: color_hex || '#eeeeee',
+      };
+    }
+
+    if (geometry.type === 'LineString' || geometry.type === 'MultiLineString') {
+      return {
+        ...DEFAULT_LINE_STYLE,
+        color: color_hex || '#eeeeee',
+      };
+    }
+
+    return {
+      ...DEFAULT_POLYGON_STYLE,
+      color: color_hex || '#eeeeee',
+    };
+  },
+} as L.GeoJSONOptions;
+
+export const getTicketLayer = (ticketGeom: TicketFeature) =>
+  L.geoJSON(ticketGeom, {
     style: () => ({
-        color: '#000000',
-        fill: false,
-      }),
+      className: 'fv-feature fv-ticket',
+      color: '#000000',
+      fill: false,
+      opacity: 0.6,
+      weight: 5,
+    }),
   });
 
-export const getBufferLayer = (bufferGeom: Polygon) => L.geoJSON(bufferGeom, {
+export const getBufferLayer = (bufferGeom: Polygon) =>
+  L.geoJSON(bufferGeom, {
     style: () => ({
-        color: '#000000',
-        dashArray: '5 10',
-        fill: false,
-      }),
+      className: 'fv-feature fv-buffer',
+      color: '#000000',
+      dashArray: '5 10',
+      fill: false,
+      opacity: 0.6,
+      weight: 3,
+    }),
   });

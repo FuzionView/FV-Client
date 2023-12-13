@@ -1,5 +1,7 @@
 import React from 'react';
 import { AppContext } from '@context';
+// @ts-expect-error turf typings don't work for some reason
+import { featureCollection } from '@turf/helpers';
 import {
   BasemapID,
   BasemapStack,
@@ -16,8 +18,8 @@ import { debounce } from 'lodash';
 import proj4 from 'proj4';
 
 import {
+  FEATURE_LAYER_STYLE,
   getBufferLayer,
-  getFeatureLayers,
   getFeaturesByFeatureClass,
   getTicketLayer,
   MINNESOTA_BBOX,
@@ -60,7 +62,7 @@ export class Map extends React.Component<Props, State> {
 
   // map layers
   basemaps: Record<BasemapID, L.Layer> = {
-    aerial: L.tileLayer.wms(`api/maps/demo/wms?`, {
+    aerial: L.tileLayer.wms(`api/maps/demo/wms/wms_proxy.map?`, {
       crs: L.CRS.EPSG4326,
       format: 'image/png',
       layers: 'mncomp',
@@ -71,10 +73,21 @@ export class Map extends React.Component<Props, State> {
       maxZoom: 19,
     }),
   };
-  featureLayers: Partial<Record<LayerId, L.GeoJSON>> = {};
-  ticketLayer: L.GeoJSON | null = null;
-  bufferLayer: L.GeoJSON | null = null;
-  wms: L.TileLayer | null = null;
+  featureLayers: Record<LayerId, L.GeoJSON> = {
+    comm_cable_conduit: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
+    electric: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
+    oil_gas_steam: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
+    potable_water: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
+    reclaimed_water: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
+    reference: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
+    sewers_drains: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
+    survey: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
+  };
+  ticketLayer: L.GeoJSON = L.geoJSON(undefined, FEATURE_LAYER_STYLE);
+  bufferLayer: L.GeoJSON = L.geoJSON(undefined, FEATURE_LAYER_STYLE);
+
+  /** Master layer control */
+  layerControl = L.layerGroup();
 
   handleWindowResize = () => {
     const mapWrapper = document.querySelector('.map-wrapper');
@@ -116,7 +129,7 @@ export class Map extends React.Component<Props, State> {
         })
         .addTo(this.map);
       this.map.fitBounds(MINNESOTA_BBOX);
-      this.basemaps.osm.addTo(this.map);
+      this.rebuildLayerGroup();
     }
 
     window.addEventListener('resize', this.debouncedResize);
@@ -127,18 +140,14 @@ export class Map extends React.Component<Props, State> {
     // bounding box and fetch new features
     if (prevProps.report !== this.props.report) {
       this.updateBBox();
-      // WMS version of ticket + ticket boundary, commenting out for the moment
-      // to test vector version
-      // this.updateWMSLayer();
     }
 
     if (prevProps.features !== this.props.features) {
       this.createFeatureLayers();
     }
 
-    // if the layers change, update which feature layers are visible in the map
     if (prevProps.layers !== this.props.layers) {
-      this.updateFeatureLayerVisibility();
+      this.rebuildLayerGroup();
     }
 
     if (prevProps.ticketGeom !== this.props.ticketGeom) {
@@ -150,19 +159,7 @@ export class Map extends React.Component<Props, State> {
     }
 
     if (prevProps.basemaps !== this.props.basemaps) {
-      if (!this.map) return;
-
-      // remove old basemap
-      const prevBasemap = Object.values(prevProps.basemaps).find((b) => b.visible === true);
-      if (prevBasemap) {
-        this.map?.removeLayer(this.basemaps[prevBasemap.id]);
-      }
-
-      // add new basemap
-      const nextBasemap = Object.values(prevProps.basemaps).find((b) => b.visible === true);
-      if (nextBasemap) {
-        this.basemaps[nextBasemap.id].addTo(this.map);
-      }
+      this.rebuildLayerGroup();
     }
   }
 
@@ -193,42 +190,17 @@ export class Map extends React.Component<Props, State> {
     this.map?.fitBounds(this.bbox.epsg4326);
   }
 
-  updateWMSLayer() {
-    if (!this.map) return;
-    if (this.wms) this.map.removeLayer(this.wms);
-
-    this.wms = L.tileLayer.wms(
-      `https://uumpt.sharedgeo.net/tickets/${this.context.ticketNumber}/wms?`,
-      {
-        crs: L.CRS.EPSG4326,
-        format: 'image/png',
-        layers: 'tickets',
-        transparent: true,
-      },
-    );
-
-    this.map.addLayer(this.wms);
-  }
-
   updateBasemap() {
     if (!this.map) return;
 
-    // remove all basemaps from map
-    Object.values(this.basemaps).forEach((basemapLayer) => {
-      this.map?.removeLayer(basemapLayer);
-    });
-
-    // re-add visible basemap
-    const nextBasemap = Object.values(this.props.basemaps).find((b) => b.visible);
-    if (nextBasemap) {
-      this.basemaps[nextBasemap.id].addTo(this.map);
-    }
+    this.rebuildLayerGroup();
   }
 
   createFeatureLayers = () => {
     if (!this.props.features) return;
 
-    this.forEachFeatureLayer((_, layer) => this.map?.removeLayer(layer));
+    // clear data from layer
+    this.forEachFeatureLayer((_, layer) => layer.clearLayers());
 
     // features are fetched by geometry type, we're going to separate them
     // based on their feature class
@@ -238,50 +210,66 @@ export class Map extends React.Component<Props, State> {
       ...this.props.features[2].features,
     ] as MUMPFeature[]);
 
-    // Build Leaflet layers for each feature class
-    this.featureLayers = getFeatureLayers(featuresByFeatureClass);
+    // Add data to their respective layers
+    Object.entries(featuresByFeatureClass).forEach(([layerId, features]) => {
+      const fc = featureCollection(features) as FeatureCollection;
+      this.featureLayers[layerId as LayerId].addData(fc);
+    });
 
-    this.updateFeatureLayerVisibility();
+    this.rebuildLayerGroup();
   };
 
   createTicketLayer = () => {
-    if (this.ticketLayer) {
-      this.map?.removeLayer(this.ticketLayer);
-    }
-
     if (!this.props.ticketGeom) return;
 
-    const ticketLayer = getTicketLayer(this.props.ticketGeom);
+    this.ticketLayer = getTicketLayer(this.props.ticketGeom);
 
-    this.map?.addLayer(ticketLayer);
+    this.rebuildLayerGroup();
   };
 
   createBufferLayer = () => {
-    if (this.bufferLayer) {
-      this.map?.removeLayer(this.bufferLayer);
-    }
-
     if (!this.props.bufferGeom) return;
 
-    const bufferLayer = getBufferLayer(this.props.bufferGeom);
+    this.bufferLayer = getBufferLayer(this.props.bufferGeom);
 
-    this.map?.addLayer(bufferLayer);
+    this.rebuildLayerGroup();
   };
 
   forEachFeatureLayer = (callback: (layerId: LayerId, layer: L.GeoJSON) => void) =>
-    Object.entries(this.featureLayers).forEach(([layerId, layer]) =>
-      callback(layerId as LayerId, layer),
-    );
+    Object.entries(this.featureLayers).forEach(([layerId, layer]) => {
+      if (layer) {
+        callback(layerId as LayerId, layer);
+      }
+    });
 
-  updateFeatureLayerVisibility = () => {
+  /** Rebuilds the layer group that manages layer ordering and visibility */
+  rebuildLayerGroup = () => {
+    if (!this.map) return;
+
+    this.map.removeLayer(this.layerControl);
+
+    // get visible basemap
+    const newBasemap = Object.values(this.props.basemaps).find((b) => b.visible);
+    const basemap = newBasemap ? this.basemaps[newBasemap.id] : L.geoJson();
+
+    // get visible feature layers
+    const featureLayers: L.GeoJSON[] = [];
     this.forEachFeatureLayer((layerId, layer) => {
       const visible = this.props.layers[layerId].visible;
       if (visible) {
-        layer.addTo(this.map!);
-      } else {
-        this.map?.removeLayer(layer);
+        featureLayers.push(layer);
       }
     });
+
+    const orderedLayers = [basemap, this.bufferLayer, this.ticketLayer, ...featureLayers];
+
+    // Add all layers to layer group
+    this.layerControl = L.layerGroup(orderedLayers);
+    this.layerControl.addTo(this.map);
+
+    // enforce layer ordering (since LayerGroup doesn't respect order)
+    // @ts-expect-error bringToFront does exist on Layer
+    orderedLayers.forEach((l) => l.bringToFront());
   };
 
   render() {
