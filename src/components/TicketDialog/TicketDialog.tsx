@@ -10,7 +10,7 @@ export class TicketDialog extends React.Component<Props> {
   static contextType = AppContext;
   declare context: React.ContextType<typeof AppContext>;
 
-  getTicketForm() {
+  submitTicketForm() {
     (document.getElementById('#gsoc-form') as HTMLFormElement)?.submit();
   }
   get trigger() {
@@ -60,7 +60,7 @@ export class TicketDialog extends React.Component<Props> {
         <input type="hidden" name="ticketNumber" value={String(this.context.ticketNumber)} />
         <input type="hidden" name="db" value="mn" />
         <input type="hidden" name="Search" value="Search" />
-        <Button iconName="quick_reference_all" onClick={this.getTicketForm}>
+        <Button iconName="quick_reference_all" onClick={this.submitTicketForm}>
           View GSOC Ticket
         </Button>
       </form>
