@@ -22,14 +22,7 @@
     background-color: white;
     padding: 8px;
     line-height: 1;
-
-    // different drop shadows for different basemaps
-    .basemap-osm & {
-      filter: drop-shadow(#b1b1b1 3px 3px 3px);
-    }
-    .basemap-aerial & {
-      filter: drop-shadow(#000 3px 3px 3px);
-    }
+    border: 2px solid rgba(0, 0, 0, 0.2);
 
     .title-label {
       font-size: $font-size-5;
@@ -43,20 +36,13 @@
     flex-direction: column;
     gap: 16px;
 
-    // different drop shadows for different basemaps
-    .basemap-osm & {
-      filter: drop-shadow(#b1b1b1 3px 3px 3px);
-    }
-    .basemap-aerial & {
-      filter: drop-shadow(#000 3px 3px 3px);
-    }
-
     button {
       padding: 0;
       display: flex;
       border: 0px;
       background: white;
       padding: 8px;
+      border: 2px solid rgba(0, 0, 0, 0.2);
 
       &:hover {
         cursor: pointer;

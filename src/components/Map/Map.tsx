@@ -8,6 +8,7 @@ import {
   BBox,
   LayerId,
   LayerStack,
+  Message,
   MUMPFeature,
   Report,
   TicketFeature,
@@ -17,6 +18,7 @@ import L from 'leaflet';
 import { debounce } from 'lodash';
 import proj4 from 'proj4';
 
+import { LocatorControl } from './controls';
 import {
   FEATURE_LAYER_STYLE,
   getBufferLayer,
@@ -34,6 +36,7 @@ interface Props {
   features: [FeatureCollection, FeatureCollection, FeatureCollection] | null;
   ticketGeom: TicketFeature | null;
   bufferGeom: Polygon | null;
+  addMessage: (message: Omit<Message, 'id'>) => void;
 }
 
 interface State {
@@ -66,11 +69,12 @@ export class Map extends React.Component<Props, State> {
       crs: L.CRS.EPSG4326,
       format: 'image/png',
       layers: 'mncomp',
+      maxZoom: 25,
       transparent: true,
     }),
     osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      maxZoom: 19,
+      maxZoom: 25,
     }),
   };
   featureLayers: Record<LayerId, L.GeoJSON> = {
@@ -128,6 +132,13 @@ export class Map extends React.Component<Props, State> {
           position: 'bottomright',
         })
         .addTo(this.map);
+      const locatorControl = new LocatorControl(
+        { position: 'bottomleft' },
+        {
+          onLocateError: this.onLocateError,
+        },
+      );
+      locatorControl.addTo(this.map);
       this.map.fitBounds(MINNESOTA_BBOX);
       this.rebuildLayerGroup();
     }
@@ -270,6 +281,14 @@ export class Map extends React.Component<Props, State> {
     // enforce layer ordering (since LayerGroup doesn't respect order)
     // @ts-expect-error bringToFront does exist on Layer
     orderedLayers.forEach((l) => l.bringToFront());
+  };
+
+  onLocateError = () => {
+    this.props.addMessage({
+      content: 'We could not find your location.',
+      intent: 'error',
+      title: 'Location Error',
+    });
   };
 
   render() {

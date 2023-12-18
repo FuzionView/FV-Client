@@ -178,6 +178,7 @@ class App extends React.Component<Props, AppContextType> {
             features={this.state.features}
             ticketGeom={this.state.ticketGeom}
             bufferGeom={this.state.bufferGeom}
+            addMessage={this.addMessage}
           />
           <MenuBar onToggleLayer={this.onToggleLayer} onToggleBasemap={this.onToggleBasemap} />
           <Toast messages={this.state.messages} />

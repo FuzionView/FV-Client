@@ -36,7 +36,8 @@ export const getFeaturesByFeatureClass = (features: MUMPFeature[]): Record<strin
     {} as Record<string, MUMPFeature[]>,
   );
 
-/** Some of these styles will be overridden by CSS depending on what basemap is turned on */
+/** Some of these styles will be overridden by CSS depending on what basemap is
+ * turned on */
 export const DEFAULT_POINT_STYLE = {
   className: 'fv-feature fv-point',
   color: '#000',
@@ -46,13 +47,15 @@ export const DEFAULT_POINT_STYLE = {
   weight: 2,
 };
 
-/** Some of these styles will be overridden by CSS depending on what basemap is turned on */
+/** Some of these styles will be overridden by CSS depending on what basemap is
+ * turned on */
 export const DEFAULT_LINE_STYLE = {
   className: 'fv-feature fv-line',
   weight: 5,
 };
 
-/** Some of these styles will be overridden by CSS depending on what basemap is turned on */
+/** Some of these styles will be overridden by CSS depending on what basemap is
+ * turned on */
 export const DEFAULT_POLYGON_STYLE = {
   className: 'fv-feature fv-polygon',
 };
