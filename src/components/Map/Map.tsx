@@ -18,7 +18,12 @@ import L from 'leaflet';
 import { debounce } from 'lodash';
 import proj4 from 'proj4';
 
-import { LocatorControl } from './controls';
+import {
+  LocatorComponent,
+  LocatorControl,
+  ZoomToTicketComponent,
+  ZoomToTicketControl,
+} from './controls';
 import {
   FEATURE_LAYER_STYLE,
   getBufferLayer,
@@ -44,6 +49,10 @@ interface State {
     width: string;
     height: string;
   };
+  bbox?: {
+    epsg4326?: BBox;
+    epsg3857?: BBox;
+  };
 }
 
 export class Map extends React.Component<Props, State> {
@@ -52,16 +61,13 @@ export class Map extends React.Component<Props, State> {
 
   map: L.Map | null = null;
   state: State = {
+    bbox: undefined,
     style: {
       // placeholder values that will get updated on render
       height: '500px',
       width: '500px',
     },
   };
-  bbox: {
-    epsg4326?: BBox;
-    epsg3857?: BBox;
-  } = {};
 
   // map layers
   basemaps: Record<BasemapID, L.Layer> = {
@@ -122,28 +128,33 @@ export class Map extends React.Component<Props, State> {
       this.map = L.map('map', {
         zoomControl: false,
       });
-      L.control
-        .zoom({
-          position: 'bottomleft',
-        })
-        .addTo(this.map);
-      L.control
-        .scale({
-          position: 'bottomright',
-        })
-        .addTo(this.map);
-      const locatorControl = new LocatorControl(
-        { position: 'bottomleft' },
-        {
-          onLocateError: this.onLocateError,
-        },
-      );
-      locatorControl.addTo(this.map);
+
+      this.addMapControls();
       this.map.fitBounds(MINNESOTA_BBOX);
       this.rebuildLayerGroup();
     }
 
     window.addEventListener('resize', this.debouncedResize);
+  }
+
+  addMapControls() {
+    if (!this.map) return;
+
+    L.control
+      .zoom({
+        position: 'bottomleft',
+      })
+      .addTo(this.map);
+
+    L.control
+      .scale({
+        position: 'bottomright',
+      })
+      .addTo(this.map);
+
+    new LocatorControl({ position: 'bottomleft' }).addTo(this.map);
+
+    new ZoomToTicketControl({ position: 'bottomleft' }).addTo(this.map);
   }
 
   componentDidUpdate(prevProps: Props) {
@@ -176,7 +187,7 @@ export class Map extends React.Component<Props, State> {
 
   updateBBox() {
     if (this.props.report === null) {
-      this.bbox = {};
+      this.setState({ bbox: undefined });
       return;
     }
 
@@ -187,18 +198,26 @@ export class Map extends React.Component<Props, State> {
     const bottomLeft = proj4('EPSG:3857', 'EPSG:4326', [coordinates[0], coordinates[1]]);
     const topRight = proj4('EPSG:3857', 'EPSG:4326', [coordinates[2], coordinates[3]]);
 
-    this.bbox.epsg3857 = [
+    const epsg3857 = [
       [coordinates[0], coordinates[1]],
       [coordinates[2], coordinates[3]],
-    ];
+    ] as BBox;
+
     // Save lat/lng since Leaflet expects it for `fitBounds`. Also, use lat,lng
     // order instead of x,y
-    this.bbox.epsg4326 = [
+    const epsg4326 = [
       [bottomLeft[1], bottomLeft[0]],
       [topRight[1], topRight[0]],
-    ];
+    ] as BBox;
 
-    this.map?.fitBounds(this.bbox.epsg4326);
+    this.setState({
+      bbox: {
+        epsg3857,
+        epsg4326,
+      },
+    });
+
+    this.map?.fitBounds(epsg4326);
   }
 
   updateBasemap() {
@@ -283,19 +302,19 @@ export class Map extends React.Component<Props, State> {
     orderedLayers.forEach((l) => l.bringToFront());
   };
 
-  onLocateError = () => {
-    this.props.addMessage({
-      content: 'We could not find your location.',
-      intent: 'error',
-      title: 'Location Error',
-    });
-  };
-
   render() {
     return (
-      <div className="map-wrapper">
-        <div id="map" style={this.state.style} />
-      </div>
+      <>
+        <div className="map-wrapper">
+          <div id="map" style={this.state.style} />
+        </div>
+        <LocatorComponent map={this.map} addMessage={this.props.addMessage} />
+        <ZoomToTicketComponent
+          map={this.map}
+          addMessage={this.props.addMessage}
+          bbox={this.state.bbox?.epsg4326}
+        />
+      </>
     );
   }
 }

@@ -1,0 +1,30 @@
+import React from 'react';
+import { createPortal } from 'react-dom';
+import { BBox, Message } from '@types';
+import L from 'leaflet';
+
+interface Props {
+  map: L.Map | null;
+  addMessage: (message: Omit<Message, 'id'>) => void;
+  bbox?: BBox;
+}
+
+interface State {}
+
+export class ZoomToTicketComponent extends React.Component<Props, State> {
+  state = {};
+  onClick = () => {
+    if (this.props.map && this.props.bbox) {
+      this.props.map?.fitBounds(this.props.bbox);
+    }
+  };
+  renderContent() {
+    const iconClass = ['fg-search-feature'].join(' ');
+    return <i className={iconClass} onClick={this.onClick} />;
+  }
+  // render control via portal into component controlled by leaflet
+  render() {
+    const zoomToTicketControl = document.querySelector('.zoom-to-ticket-control');
+    return zoomToTicketControl ? createPortal(this.renderContent(), zoomToTicketControl) : null;
+  }
+}
