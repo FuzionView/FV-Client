@@ -1,4 +1,7 @@
 #!/bin/bash
+
+# Before beginning, increment the version number in package.json
+
 NODE_VERSION=$(node -p -e "require('./package.json').version")
 rm -rf temp
 mkdir temp
