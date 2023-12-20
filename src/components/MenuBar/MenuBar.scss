@@ -34,14 +34,12 @@
     pointer-events: auto;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 8px;
 
     button {
-      padding: 0;
       display: flex;
-      border: 0px;
       background: white;
-      padding: 8px;
+      padding: 4px;
       border: 2px solid rgba(0, 0, 0, 0.2);
 
       &:hover {

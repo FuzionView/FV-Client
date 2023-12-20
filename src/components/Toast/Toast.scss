@@ -4,6 +4,9 @@ $viewport-padding: 16px;
 $half-padding: 8px;
 
 .toast {
+  &.root {
+    position: relative;
+  }
   &.viewport {
     position: fixed;
     bottom: 0;

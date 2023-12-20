@@ -1,3 +1,5 @@
+@import '@styles/constants.scss';
+
 .ticket-dialog {
   .flex-container {
     display: flex;
@@ -21,24 +23,50 @@
   }
 
   .fo-table {
+    padding: 16px 0 0 0;
     width: 100%;
     overflow-x: scroll;
+
+    .fo-table-title {
+      font-size: $font-size-4;
+    }
+
     table {
       text-align: left;
       border-spacing: 0;
       min-width: 1000px;
 
+      thead {
+        background-color: $mediumGrey;
+      }
+
       thead tr th {
         border-bottom: 1px solid var(--grey-text-color);
-      }
-      th {
+        padding: 0 4px;
         font-weight: bold;
+        vertical-align: bottom;
       }
+
       th,
       td {
         text-align: left;
-        padding: 4px 8px 4px 0;
+        padding: 4px 8px 4px 4px;
         vertical-align: top;
+      }
+
+      tbody tr:nth-child(odd) {
+        background-color: $lightGrey;
+      }
+    }
+  }
+}
+
+@media all and (max-width: 900px) {
+  .ticket-dialog {
+    .fo-table {
+      .fo-table-title {
+        font-size: $font-size-5;
+        font-weight: bold;
       }
     }
   }

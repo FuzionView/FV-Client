@@ -107,8 +107,8 @@ class App extends React.Component<Props, AppContextType> {
       return null;
     }
   }
+  // For now just use a fake FO report until a service exists
   async fetchFacilityOperators() {
-    // For now just use a fake FO report until a service exists
     const facilityOperators = dummyFO as FacilityOperator[];
     this.setState({ facilityOperators });
   }
@@ -165,6 +165,7 @@ class App extends React.Component<Props, AppContextType> {
 
     this.setState({ bufferGeom, ticketGeom });
   }
+  downloadFeatures() {}
   render() {
     const currentBasemap = Object.values(this.state.basemaps).find((b) => b.visible);
     const className = ['app-container', `basemap-${currentBasemap?.id ?? 'none'}`].join(' ');

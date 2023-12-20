@@ -1,8 +1,8 @@
 .layers-dialog {
   .layer-list,
   .basemap-list {
-    padding: 0px 8px;
-    margin: 0px;
+    padding: 0 0 0 8px;
+    margin: 0 0 8px 0;
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -37,5 +37,25 @@
     opacity: 0.8;
     padding-left: 50px;
     line-height: 1;
+  }
+}
+
+@media all and (max-width: 900px) {
+  .layers-dialog {
+    .list-item {
+      font-size: var(--font-size-5);
+      line-height: 1.2;
+    }
+    .layer-name,
+    .basemap-name {
+      gap: 16px;
+    }
+    .owner-name {
+      font-size: var(--font-size-6);
+    }
+    .layer-group {
+      font-size: var(--font-size-4);
+      line-height: 2;
+    }
   }
 }

@@ -30,7 +30,7 @@ export class LayersDialog extends React.Component<Props> {
           const { visible, color, name, id, owners } = layer;
 
           // calculate number of features for all owners and datasets
-          const numFeatures = getNumFeaturesForLayer(layer) || 'no data';
+          const numFeatures = getNumFeaturesForLayer(layer);
           const disabled = numFeatures === 0;
           const onClick = () => {
             if (!disabled) {
@@ -49,7 +49,7 @@ export class LayersDialog extends React.Component<Props> {
               <div className="layer-name">
                 <i className="fg-circle" style={{ color }} />
                 {name}
-                <span className="pill">{numFeatures}</span>
+                <span className="pill">{numFeatures || 'no data'}</span>
               </div>
               {!!owners.length &&
                 owners?.map((owner) => (
@@ -90,9 +90,9 @@ export class LayersDialog extends React.Component<Props> {
   get content() {
     return (
       <>
-        <h3>Feature Layers</h3>
+        <div className="layer-group">Feature Layers</div>
         {this.featureLayers}
-        <h3>Basemaps</h3>
+        <div className="layer-group">Basemaps</div>
         {this.basemaps}
       </>
     );

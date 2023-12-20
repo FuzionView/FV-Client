@@ -1,5 +1,6 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
+import { Tooltip } from '@components';
 import { BBox, Message } from '@types';
 import L from 'leaflet';
 
@@ -20,7 +21,11 @@ export class ZoomToTicketComponent extends React.Component<Props, State> {
   };
   renderContent() {
     const iconClass = ['fg-search-feature'].join(' ');
-    return <i className={iconClass} onClick={this.onClick} />;
+    return (
+      <Tooltip contents={'Zoom to ticket boundary'} side={'right'}>
+        <i className={iconClass} onClick={this.onClick} />
+      </Tooltip>
+    );
   }
   // render control via portal into component controlled by leaflet
   render() {

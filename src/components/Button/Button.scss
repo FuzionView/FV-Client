@@ -1,13 +1,16 @@
 @import '@styles/constants.scss';
 
 .button {
-  padding: 8px;
+  background: white;
+  border: 2px solid rgba(0, 0, 0, 0.2);
+  padding: 4px 8px;
   display: flex;
   align-items: center;
   gap: 8px;
 
   &:hover {
     cursor: pointer;
+    background: $lightGrey;
   }
 
   &[data-size='lg'] {

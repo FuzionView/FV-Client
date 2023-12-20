@@ -87,8 +87,10 @@
 }
 
 .leaflet-control {
+  font-family: $font-family;
+
+  // all custom controls (Locator, ZoomToTicket, etc)
   &.custom-control {
-    padding: 5px;
     background-color: white;
     border: 2px solid rgba(0, 0, 0, 0.2);
 
@@ -100,7 +102,7 @@
     }
 
     i {
-      margin: 0;
+      padding: 5px;
       font-size: 20px;
       height: 20px;
       width: 20px;
@@ -125,6 +127,13 @@
       animation-duration: 2000ms;
       animation-iteration-count: infinite;
       animation-timing-function: linear;
+    }
+  }
+
+  &.leaflet-control-scale {
+    .leaflet-control-scale-line {
+      background-color: white;
+      border: 2px solid rgba(0, 0, 0, 0.2);
     }
   }
 }

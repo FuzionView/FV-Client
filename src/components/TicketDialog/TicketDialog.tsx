@@ -19,7 +19,7 @@ export class TicketDialog extends React.Component<Props> {
   get facilityOperatorTable() {
     return (
       <div className="fo-table">
-        <h4>Facility Operators Notified</h4>
+        <div className="fo-table-title">Facility Operators Notified</div>
         <table>
           <thead>
             <tr>
