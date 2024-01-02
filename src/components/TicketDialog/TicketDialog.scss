@@ -5,6 +5,32 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    gap: 16px;
+  }
+
+  table {
+    text-align: left;
+    border-spacing: 0;
+    caption {
+      font-size: $font-size-4;
+      text-align: left;
+    }
+    thead {
+      background-color: $mediumGrey;
+      tr th {
+        border-bottom: 1px solid var(--grey-text-color);
+        font-weight: bold;
+        vertical-align: bottom;
+      }
+    }
+    th,
+    td {
+      text-align: left;
+      padding: 4px 8px 4px 4px;
+    }
+    tbody tr:nth-child(odd) {
+      background-color: $lightGrey;
+    }
   }
 
   form {
@@ -23,51 +49,25 @@
   }
 
   .fo-table {
-    padding: 16px 0 0 0;
     width: 100%;
     overflow-x: scroll;
 
-    .fo-table-title {
-      font-size: $font-size-4;
-    }
-
     table {
-      text-align: left;
-      border-spacing: 0;
       min-width: 1000px;
+    }
+  }
 
-      thead {
-        background-color: $mediumGrey;
-      }
-
-      thead tr th {
-        border-bottom: 1px solid var(--grey-text-color);
-        padding: 0 4px;
-        font-weight: bold;
-        vertical-align: bottom;
-      }
-
-      th,
-      td {
-        text-align: left;
-        padding: 4px 8px 4px 4px;
-        vertical-align: top;
-      }
-
-      tbody tr:nth-child(odd) {
-        background-color: $lightGrey;
-      }
+  .ticket-metadata {
+    tbody tr td:first-child {
+      font-weight: bold;
     }
   }
 }
 
 @media all and (max-width: 900px) {
   .ticket-dialog {
-    .fo-table {
-      .fo-table-title {
-        font-size: $font-size-5;
-        font-weight: bold;
-      }
+    caption {
+      font-size: $font-size-5;
     }
   }
 }

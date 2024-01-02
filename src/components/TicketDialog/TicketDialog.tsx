@@ -19,8 +19,8 @@ export class TicketDialog extends React.Component<Props> {
   get facilityOperatorTable() {
     return (
       <div className="fo-table">
-        <div className="fo-table-title">Facility Operators Notified</div>
         <table>
+          <caption>Facility Operators Notified</caption>
           <thead>
             <tr>
               <th>District</th>
@@ -66,10 +66,41 @@ export class TicketDialog extends React.Component<Props> {
       </form>
     );
   }
+  // TEMP: placeholder until endpoint exists
+  get ticketMetadata() {
+    return (
+      <table className={'ticket-metadata'}>
+        <caption>Ticket Information</caption>
+        <tbody>
+          <tr>
+            <td>Ticket Number</td>
+            <td>{this.context.ticketNumber}</td>
+          </tr>
+          <tr>
+            <td>Original Call Date</td>
+            <td>12/15/23 11:18 am</td>
+          </tr>
+          <tr>
+            <td>Work to Begin Date</td>
+            <td>12/19/23 11:30 am</td>
+          </tr>
+          <tr>
+            <td>Expiration Date</td>
+            <td>01/02/24 11:30 am</td>
+          </tr>
+          <tr>
+            <td>Type</td>
+            <td>Call</td>
+          </tr>
+        </tbody>
+      </table>
+    );
+  }
   get content() {
     return (
       <div className="flex-container">
         {this.gsocTicketForm}
+        {this.ticketMetadata}
         {this.facilityOperatorTable}
       </div>
     );
