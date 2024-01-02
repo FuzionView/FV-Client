@@ -61,10 +61,25 @@ export const DEFAULT_POLYGON_STYLE = {
 };
 
 export const FEATURE_LAYER_STYLE = {
-  onEachFeature: (feature, layer) =>
+  onEachFeature: (feature, layer: L.Path) => {
     layer.bindPopup(createFeaturePopup(feature), {
       maxWidth: 500,
-    }),
+    });
+    layer.on('popupopen', () => {
+      // Leaflet doesn't allow dynamically updating classnames with builtin
+      // methods, so modify SVG claslist directly
+      // @ts-expect-error _path exists
+      const svg = layer._path as SVGElement;
+      svg.classList.add('popup-open');
+    });
+    layer.on('popupclose', () => {
+      // Leaflet doesn't allow dynamically updating classnames with builtin
+      // methods, so modify SVG claslist directly
+      // @ts-expect-error _path exists
+      const svg = layer._path as SVGElement;
+      svg.classList.remove('popup-open');
+    });
+  },
   pointToLayer: (_, latlng) => L.circleMarker(latlng),
   style: (feature) => {
     if (!feature) return {};
