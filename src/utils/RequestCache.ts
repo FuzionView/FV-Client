@@ -15,6 +15,7 @@ const requestPrefix = hostnameIsLocal(window.location.hostname)
 export class RequestCache {
   cache?: Promise<Cache>;
   ticketNumber: number;
+
   constructor(ticketNumber: number) {
     this.ticketNumber = ticketNumber;
 

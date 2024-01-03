@@ -90,18 +90,10 @@ export class LayersDialog extends React.Component<Props> {
   get content() {
     return (
       <>
-        <div className="layer-group">Feature Layers</div>
+        <div className="section-title">Feature Layers</div>
         {this.featureLayers}
-        <div className="layer-group">Basemaps</div>
+        <div className="section-title">Basemaps</div>
         {this.basemaps}
-      </>
-    );
-  }
-  get title() {
-    return (
-      <>
-        <i className="fg-layer-stack" />
-        Layers
       </>
     );
   }
@@ -109,7 +101,8 @@ export class LayersDialog extends React.Component<Props> {
     return (
       <DialogBase
         className={'layers-dialog'}
-        title={this.title}
+        icon={<i className="fg-layer-stack" />}
+        title={'Layers'}
         trigger={this.trigger}
         content={this.content}
       />

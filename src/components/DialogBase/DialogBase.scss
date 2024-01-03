@@ -25,6 +25,10 @@
     padding: 16px;
     display: flex;
     flex-direction: column;
+
+    .section-title {
+      font-size: $font-size-4;
+    }
   }
 
   &.description-wrapper {
@@ -85,6 +89,9 @@
       top: 8px;
       bottom: 8px;
       right: 8px;
+      .section-title {
+        font-size: $font-size-5;
+      }
     }
     &.description-wrapper {
       padding: 0 0 0 8px;

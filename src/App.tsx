@@ -165,7 +165,6 @@ class App extends React.Component<Props, AppContextType> {
 
     this.setState({ bufferGeom, ticketGeom });
   }
-  downloadFeatures() {}
   render() {
     const currentBasemap = Object.values(this.state.basemaps).find((b) => b.visible);
     const className = ['app-container', `basemap-${currentBasemap?.id ?? 'none'}`].join(' ');

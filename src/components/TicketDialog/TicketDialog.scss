@@ -62,11 +62,16 @@
       font-weight: bold;
     }
   }
+
+  .download-buttons {
+    display: flex;
+    gap: 8px;
+  }
 }
 
 @media all and (max-width: 900px) {
   .ticket-dialog {
-    caption {
+    table caption {
       font-size: $font-size-5;
     }
   }

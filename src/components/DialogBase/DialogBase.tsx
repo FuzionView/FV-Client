@@ -5,24 +5,31 @@ import './DialogBase.scss';
 
 interface Props {
   className: string;
+  icon?: ReactNode;
   title: ReactNode;
   trigger: ReactNode;
   content: ReactNode;
 }
 
 export class DialogBase extends React.Component<Props> {
+  defaultProps = {
+    icon: null,
+  };
   get className() {
     return this.props.className;
   }
   render() {
-    const { trigger, title, content } = this.props;
+    const { icon, trigger, title, content } = this.props;
     return (
       <Dialog.Root>
         <Dialog.Trigger className={`${this.className} dialog trigger`}>{trigger}</Dialog.Trigger>
         <Dialog.Portal>
           <Dialog.Overlay className={`${this.className} dialog overlay`} />
           <Dialog.Content className={`${this.className} dialog content`}>
-            <div className={`${this.className} dialog title`}>{title}</div>
+            <div className={`${this.className} dialog title`}>
+              {icon}
+              {title}
+            </div>
             <div className={`${this.className} dialog description-wrapper`}>
               <div className={`${this.className} dialog description`}>{content}</div>
             </div>
