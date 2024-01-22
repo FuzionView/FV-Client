@@ -12,7 +12,7 @@ interface Props {
 }
 
 export class DialogBase extends React.Component<Props> {
-  defaultProps = {
+  static defaultProps = {
     icon: null,
   };
   get className() {

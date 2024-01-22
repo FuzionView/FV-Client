@@ -19,7 +19,7 @@ $half-padding: 8px;
     max-width: calc(100vw - $viewport-padding * 2);
     margin: 0;
     list-style: none;
-    z-index: 2147483647;
+    z-index: $z-index-toast;
     outline: none;
   }
   &.root {

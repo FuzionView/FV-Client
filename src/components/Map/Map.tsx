@@ -13,6 +13,7 @@ import {
   Report,
   TicketFeature,
 } from '@types';
+import { getProxyPrefix } from '@utils';
 import { FeatureCollection, Polygon } from 'geojson';
 import L from 'leaflet';
 import { debounce } from 'lodash';
@@ -71,16 +72,19 @@ export class Map extends React.Component<Props, State> {
 
   // map layers
   basemaps: Record<BasemapID, L.Layer> = {
-    aerial: L.tileLayer.wms(`api/maps/demo/wms/wms_proxy.map?`, {
+    aerial: L.tileLayer.wms(`${getProxyPrefix()}/maps/demo/wms/wms_proxy.map?`, {
       crs: L.CRS.EPSG4326,
       format: 'image/png',
       layers: 'mncomp',
       maxZoom: 25,
       transparent: true,
     }),
-    osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    osm: L.tileLayer.wms(`${getProxyPrefix()}/maps/basemaps/osm-default.map?`, {
+      crs: L.CRS.EPSG4326,
+      format: 'image/png',
+      layers: 'default',
       maxZoom: 25,
+      transparent: true,
     }),
   };
   featureLayers: Record<LayerId, L.GeoJSON> = {

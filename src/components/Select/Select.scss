@@ -1,0 +1,44 @@
+@import '@styles/constants.scss';
+
+.select {
+  &.trigger {
+  }
+  &.content {
+    z-index: $z-index-select;
+    font-size: $font-size-5;
+    overflow: hidden;
+    background-color: white;
+    box-shadow:
+      0px 10px 38px -10px rgba(22, 23, 24, 0.35),
+      0px 10px 20px -15px rgba(22, 23, 24, 0.2);
+  }
+
+  &.group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 100px;
+
+    .label {
+      font-weight: bold;
+      padding: 2px 16px;
+    }
+    .option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      padding: 2px 16px 2px 24px;
+      cursor: pointer;
+
+      .indicator {
+        padding: 0;
+      }
+
+      &[data-highlighted] {
+        background-color: $lightBlue;
+        outline: none;
+      }
+    }
+  }
+}

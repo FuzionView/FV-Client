@@ -1,23 +1,37 @@
 import React from 'react';
-import { Button, DialogBase } from '@components';
+import { Button, DialogBase, Select } from '@components';
 import { AppContext } from '@context';
 import { getBboxFromReport } from '@utils';
 
+import { SelectOption } from '../Select/Select';
+
 import './TicketDialog.scss';
 
-interface Props {}
+const DOWNLOAD_FORMAT_OPTIONS: SelectOption[] = [
+  { label: 'GeoJSON', value: 'application/json' },
+  { label: 'Shapefile', value: 'SHAPEZIP' },
+];
 
 const BASE_DOWNLOAD_OPTIONS = {
-  outputFormat: 'application/shape-zip',
   request: 'GetFeature',
   service: 'WFS',
   srsname: 'EPSG:4326',
   version: '1.1.0',
 };
 
-export class TicketDialog extends React.Component<Props> {
+interface Props {}
+
+interface State {
+  downloadFormat: SelectOption['value'];
+}
+
+export class TicketDialog extends React.Component<Props, State> {
   static contextType = AppContext;
   declare context: React.ContextType<typeof AppContext>;
+
+  state = {
+    downloadFormat: DOWNLOAD_FORMAT_OPTIONS[0].value,
+  };
 
   submitTicketForm() {
     const form = document.getElementById('#gsoc-form') as HTMLFormElement;
@@ -33,11 +47,19 @@ export class TicketDialog extends React.Component<Props> {
     const options = {
       ...BASE_DOWNLOAD_OPTIONS,
       bbox,
+      outputFormat: this.state.downloadFormat,
       typename,
     };
     const queryString = new URLSearchParams(options);
 
     window.open(`https://uumpt.sharedgeo.net/tickets/${ticketNumber}/wms?${queryString}`);
+  };
+
+  onDownloadFormatChange = (value: string) => {
+    this.setState({
+      downloadFormat: value,
+    });
+    console.log(value);
   };
 
   downloadPoints = () => this.downloadData('ms:features_points');
@@ -137,6 +159,11 @@ export class TicketDialog extends React.Component<Props> {
       <div>
         <div className="section-title">Downloads</div>
         <div className="download-buttons">
+          <Select
+            options={DOWNLOAD_FORMAT_OPTIONS}
+            defaultValue={DOWNLOAD_FORMAT_OPTIONS[0]}
+            onChange={this.onDownloadFormatChange}
+          />
           <Button iconName="Download" onClick={this.downloadPoints}>
             Download Points
           </Button>

@@ -1,5 +1,7 @@
-@import url('https://fonts.googleapis.com/css?family=Fira+Sans:400');
+@import url('@styles/fonts/fira-sans.css');
+@import url('@styles/fonts/material-symbols-outlined.css');
 @import url('@modules/font-gis/css/font-gis.css');
+@import url('@modules/leaflet/dist/leaflet.css');
 @import 'constants.scss';
 
 :root {

@@ -5,8 +5,7 @@
   top: 0;
   right: 0;
   left: 0;
-  // sit on top of map, which has z-index 400
-  z-index: 401;
+  z-index: $z-index-menu-bar;
 
   // allow user to click behind div to use map
   pointer-events: none;

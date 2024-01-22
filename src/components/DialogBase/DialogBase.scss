@@ -11,7 +11,7 @@
     display: grid;
     place-items: center;
     overflow-y: auto;
-    z-index: 9999;
+    z-index: $z-index-modal-background;
   }
 
   &.content {
@@ -21,7 +21,7 @@
     right: 16px;
     bottom: 16px;
     background: white;
-    z-index: 10000;
+    z-index: $z-index-modal-foreground;
     padding: 16px;
     display: flex;
     flex-direction: column;

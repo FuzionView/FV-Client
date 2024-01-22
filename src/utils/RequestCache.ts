@@ -1,15 +1,7 @@
 import { Report } from '@types';
+import { getProxyPrefix } from '@utils';
 
-// For local development to avoid CORS errors, vite translates /api to "https://uumpt.sharedgeo.net/"
-const hostnameIsLocal = (hostname: string) => {
-  if (hostname === 'localhost') return true;
-  const localIP = new RegExp(/192\.168\..*/);
-  return localIP.test(hostname);
-};
-
-const requestPrefix = hostnameIsLocal(window.location.hostname)
-  ? '/api'
-  : 'https://uumpt.sharedgeo.net';
+const requestPrefix = getProxyPrefix();
 
 /** A class that tries to use cached responses for a given ticket if possible */
 export class RequestCache {
