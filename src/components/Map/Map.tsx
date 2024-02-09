@@ -78,6 +78,7 @@ export class Map extends React.Component<Props, State> {
       layers: 'mncomp',
       maxZoom: 25,
       transparent: true,
+      tileSize: 1024,
     }),
     osm: L.tileLayer.wms(`${getProxyPrefix()}/maps/basemaps/osm-default.map?`, {
       crs: L.CRS.EPSG4326,
@@ -85,6 +86,7 @@ export class Map extends React.Component<Props, State> {
       layers: 'default',
       maxZoom: 25,
       transparent: true,
+      tileSize: 1024,
     }),
   };
   featureLayers: Record<LayerId, L.GeoJSON> = {
