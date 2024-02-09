@@ -6,4 +6,4 @@ const hostnameIsLocal = (hostname: string) => {
   
 export const getProxyPrefix = () => hostnameIsLocal(window.location.hostname)
     ? '/api'
-    : 'https://uumpt.sharedgeo.net';
+    : '';
