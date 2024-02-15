@@ -19,20 +19,16 @@ export class RequestCache {
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  async fetchNewData<ResponseType extends Record<string, any>>(
-    endpoint: string,
-  ): Promise<ResponseType | null> {
+  async fetchNewData<ResponseType>(endpoint: string): Promise<ResponseType | null> {
     console.log('Fetching new data for ', endpoint);
     const response = await fetch(endpoint);
     const data = await response.json();
     return data ? data : null;
   }
 
-  // TODO: need some way to bail out from saving to cache if response is invalid
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  async attemptFetchFromCache<ResponseType extends Record<string, any>>(
+  async attemptFetchFromCache<ResponseType>(
     endpoint: string,
+    shouldSaveToCache: (data: ResponseType | null) => boolean,
   ): Promise<ResponseType | null> {
     const cache = await this.cache;
 
@@ -49,21 +45,24 @@ export class RequestCache {
 
     // Otherwise fetch new data and try to add it to the cache
     const newData = await this.fetchNewData<ResponseType>(endpoint);
-    if (newData && cache) cache.add(endpoint);
+    const shouldSave = shouldSaveToCache(newData);
+    if (cache && shouldSave) cache.add(endpoint);
 
     return newData;
   }
 
   async fetchReport() {
     const cachePath = `${requestPrefix}/tickets/${this.ticketNumber}/report.json`;
+    const shouldSaveToCache = (data: Report | null) => Boolean(data && data.summary_stats);
 
-    return this.attemptFetchFromCache<Report>(cachePath);
+    return this.attemptFetchFromCache<Report>(cachePath, shouldSaveToCache);
   }
 
   async fetchWMSFeatures(queryParams: Record<string, string>) {
     const queryString = new URLSearchParams(queryParams);
     const cachePath = `${requestPrefix}/tickets/${this.ticketNumber}/wms?${queryString}`;
+    const shouldSaveToCache = (data: unknown | null) => Boolean(data);
 
-    return this.attemptFetchFromCache(cachePath);
+    return this.attemptFetchFromCache(cachePath, shouldSaveToCache);
   }
 }
