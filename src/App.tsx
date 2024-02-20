@@ -1,4 +1,5 @@
 import React from 'react';
+import { useParams } from 'react-router-dom';
 import { Map, MenuBar, Toast } from '@components';
 import { AppContext, AppContextType, DEFAULT_CONTEXT_VALUE } from '@context';
 // @ts-expect-error - we don't have types for this but it's fine
@@ -20,24 +21,21 @@ import dummyFO from './dummyData/dummyFO.json';
 
 import '@styles/main.scss';
 
-interface Props {}
+interface Props {
+  ticketNumber: number | null;
+}
 
 class App extends React.Component<Props, AppContextType> {
   state: AppContextType = { ...DEFAULT_CONTEXT_VALUE };
-  queryParams = new URLSearchParams(window.location.search);
   cache?: RequestCache;
 
   componentDidMount(): void {
-    if (this.state.ticketNumber === null) {
-      const queryParam = this.queryParams.get('ticketNumber');
-      const ticketNumber = queryParam ? Number(queryParam) : null;
-
-      if (ticketNumber) {
-        this.cache = new RequestCache(ticketNumber);
-        this.setState({ ticketNumber });
-      } else {
-        this.addMessage({ content: 'No ticket number specified', intent: 'error', title: 'Error' });
-      }
+    const { ticketNumber } = this.props;
+    if (ticketNumber) {
+      this.cache = new RequestCache(ticketNumber);
+      this.setState({ ticketNumber });
+    } else {
+      this.addMessage({ content: 'No ticket number specified', intent: 'error', title: 'Error' });
     }
   }
   componentDidUpdate(_: Props, prevState: AppContextType) {
@@ -188,4 +186,23 @@ class App extends React.Component<Props, AppContextType> {
   }
 }
 
-export default App;
+const WithRouterParams = () => {
+  // Updated, react-router based ticketNumber
+  const { ticketNumber: newTicketNumber } = useParams();
+
+  // Legacy, query-string-provided ticketNumber (uumpt.com/?ticketId=12345)
+  const queryParams = new URLSearchParams(window.location.search);
+  const legacyTicketNumber = queryParams.get('ticketNumber');
+
+  let ticketNumber: number | null = null;
+
+  if (newTicketNumber) {
+    ticketNumber = Number(newTicketNumber);
+  } else if (legacyTicketNumber) {
+    ticketNumber = Number(legacyTicketNumber);
+  }
+
+  return <App ticketNumber={ticketNumber} />;
+};
+
+export default WithRouterParams;

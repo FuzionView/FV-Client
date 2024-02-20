@@ -26,6 +26,7 @@
       "@constants": ["./src/constants"],
       "@context": ["./src/AppContext"],
       "@modules": ["./node_modules"],
+      "@router": ["./src/router"],
       "@styles": ["./src/styles"],
       "@types": ["./src/types"],
       "@utils": ["./src/utils"]

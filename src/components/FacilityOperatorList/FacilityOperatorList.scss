@@ -1,0 +1,29 @@
+@import '@styles/constants.scss';
+
+.facility-operator-list {
+  .tickets-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    .ticket {
+      display: flex;
+      gap: 16px;
+      background-color: $lightGrey;
+      padding: 16px;
+      border-radius: 8px;
+
+      .ticket-properties {
+        display: flex;
+        gap: 8px;
+        .property-key {
+          font-weight: bold;
+        }
+      }
+    }
+  }
+
+  .spacer {
+    flex-grow: 1;
+  }
+}

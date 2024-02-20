@@ -21,6 +21,7 @@ export default ({ mode }) => {
         '@constants': path.resolve(__dirname, './src/constants'),
         '@context': path.resolve(__dirname, './src/AppContext'),
         '@modules': path.resolve(__dirname, './node_modules'),
+        '@router': path.resolve(__dirname, './src/router'),
         '@styles': path.resolve(__dirname, './src/styles'),
         '@types': path.resolve(__dirname, './src/types'),
         '@utils': path.resolve(__dirname, './src/utils'),
