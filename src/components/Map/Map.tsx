@@ -16,8 +16,11 @@ import {
 import { getProxyPrefix } from '@utils';
 import { FeatureCollection, Polygon } from 'geojson';
 import L from 'leaflet';
+import { tileLayerOffline } from 'leaflet.offline';
 import { debounce } from 'lodash';
 import proj4 from 'proj4';
+
+import 'leaflet.offline';
 
 import {
   LocatorComponent,
@@ -79,12 +82,19 @@ export class Map extends React.Component<Props, State> {
       maxZoom: 25,
       transparent: true,
     }),
-    osm: L.tileLayer.wms(`${getProxyPrefix()}/maps/basemaps/osm-default.map?`, {
-      crs: L.CRS.EPSG4326,
-      format: 'image/png',
-      layers: 'default',
-      maxZoom: 25,
-      transparent: true,
+    // Our server is incredibly slow and zooming into a ticket seems to make the
+    // server fail. Using OSM-hosted tiles until we have a better solution.
+    // osm: L.tileLayer.wms(`${getProxyPrefix()}/maps/basemaps/osm-default.map?`, {
+    //   crs: L.CRS.EPSG4326,
+    //   format: 'image/png',
+    //   layers: 'default',
+    //   maxZoom: 25,
+    //   transparent: true,
+    // }),
+    osm: tileLayerOffline('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution:
+        '&copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+      maxZoom: 19,
     }),
   };
   featureLayers: Record<LayerId, L.GeoJSON> = {
