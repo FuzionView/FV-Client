@@ -1,31 +1,45 @@
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import { nodePolyfills } from 'vite-plugin-node-polyfills';
 
 // https://vitejs.dev/config/
-export default defineConfig({
-  base: './',
-  plugins: [react(), nodePolyfills()],
-  resolve: {
-    alias: {
-      '@components': path.resolve(__dirname, './src/components'),
-      '@constants': path.resolve(__dirname, './src/constants'),
-      '@context': path.resolve(__dirname, './src/AppContext'),
-      '@modules': path.resolve(__dirname, './node_modules'),
-      '@styles': path.resolve(__dirname, './src/styles'),
-      '@types': path.resolve(__dirname, './src/types'),
-      '@utils': path.resolve(__dirname, './src/utils'),
-    },
-  },
-  server: {
-    proxy: {
-      '/api': {
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, ''),
-        secure: false,
-        target: 'https://uumpt.sharedgeo.net/',
+export default ({ mode }) => {
+  // Load app-level env vars to node-level env vars.
+  const { VITE_SHAREDGEO_SSO_USERNAME: SSO_USER = '', VITE_SHAREDGEO_SSO_PASSWORD: SSO_PASS = '' } =
+    {
+      ...process.env,
+      ...loadEnv(mode, process.cwd()),
+    };
+
+  return defineConfig({
+    base: './',
+    plugins: [react(), nodePolyfills()],
+    resolve: {
+      alias: {
+        '@components': path.resolve(__dirname, './src/components'),
+        '@constants': path.resolve(__dirname, './src/constants'),
+        '@context': path.resolve(__dirname, './src/AppContext'),
+        '@modules': path.resolve(__dirname, './node_modules'),
+        '@styles': path.resolve(__dirname, './src/styles'),
+        '@types': path.resolve(__dirname, './src/types'),
+        '@utils': path.resolve(__dirname, './src/utils'),
       },
     },
-  },
-});
+    server: {
+      proxy: {
+        '/api': {
+          changeOrigin: true,
+          configure: (proxy, options) => {
+            const username = SSO_USER;
+            const password = SSO_PASS;
+            options.auth = `${username}:${password}`;
+          },
+          rewrite: (path) => path.replace(/^\/api/, ''),
+          secure: false,
+          target: 'https://uumpt.sharedgeo.net/',
+        },
+      },
+    },
+  });
+};
