@@ -1,6 +1,5 @@
-import React from 'react';
 import { createBrowserRouter, redirect, RouteObject } from 'react-router-dom';
-import { FacilityOperators, Landing, TicketViewer } from '@pages';
+import { Admin, FacilityOperators, Landing, TicketViewer } from '@pages';
 
 const routes: RouteObject[] = [
   {
@@ -24,6 +23,10 @@ const routes: RouteObject[] = [
   {
     element: <FacilityOperators />,
     path: '/facility-operator/:facilityOperatorId',
+  },
+  {
+    element: <Admin />,
+    path: '/admin',
   },
 ];
 

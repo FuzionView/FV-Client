@@ -8,31 +8,6 @@
     gap: 16px;
   }
 
-  table {
-    text-align: left;
-    border-spacing: 0;
-    caption {
-      font-size: $font-size-4;
-      text-align: left;
-    }
-    thead {
-      background-color: $mediumGrey;
-      tr th {
-        border-bottom: 1px solid var(--grey-text-color);
-        font-weight: bold;
-        vertical-align: bottom;
-      }
-    }
-    th,
-    td {
-      text-align: left;
-      padding: 4px 8px 4px 4px;
-    }
-    tbody tr:nth-child(odd) {
-      background-color: $lightGrey;
-    }
-  }
-
   form {
     display: inline-block;
 

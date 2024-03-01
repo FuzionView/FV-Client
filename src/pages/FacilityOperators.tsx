@@ -25,7 +25,7 @@ interface Ticket {
 interface OwnerInfo {
   owner_id: string;
   owner_name: string;
-  tickets: Record<string, Ticket>;
+  tickets: Record<string, Ticket> | null;
 }
 
 interface Props {
@@ -40,7 +40,6 @@ const makePrettyDate = (dateString: string) =>
   new Date(dateString).toLocaleDateString('en-us', {
     day: 'numeric',
     month: 'short',
-    weekday: 'long',
     year: 'numeric',
   });
 
@@ -52,60 +51,67 @@ class BaseFacilityOperatorList extends React.Component<Props, State> {
   };
 
   componentDidMount() {
+    this.fetchTicketsForOwner();
+  }
+
+  async fetchTicketsForOwner() {
     const { facilityOperatorId } = this.props;
     if (facilityOperatorId) {
-      fetch(`${requestPrefix}/api/owners/1/status`, {
+      const response = await fetch(`${requestPrefix}/api/owners/${facilityOperatorId}/status`, {
         headers: {
           Accept: 'application/json',
         },
-      }).then((results) => {
-        results.json().then((ownerInfo) => {
-          this.setState({ ownerInfo });
-        });
       });
+      const ownerInfo = await response.json();
+      this.setState({ ownerInfo });
     }
   }
 
-  get ticketList() {
+  get ticketTable() {
     const { ownerInfo } = this.state;
     if (!ownerInfo) return null;
-    return Object.entries(ownerInfo.tickets).map(([ticket_no, ticket]) => {
-      const { created_at, publish_date, purge_date, ticket_type } = ticket;
-      return (
-        <div className="ticket" key={ticket_no}>
-          <div className="ticket-properties">
-            <div className="property-key">Ticket #</div>
-            <div className="property-value">{ticket_no}</div>
-          </div>
-          <div className="ticket-properties">
-            <div className="property-key">Created</div>
-            <div className="property-value">{makePrettyDate(created_at)}</div>
-          </div>
-          <div className="ticket-properties">
-            <div className="property-key">Published</div>
-            <div className="property-value">{makePrettyDate(publish_date)}</div>
-          </div>
-          <div className="ticket-properties">
-            <div className="property-key">Purge Date</div>
-            <div className="property-value">{makePrettyDate(purge_date)}</div>
-          </div>
-          <div className="ticket-properties">
-            <div className="property-key">Ticket Type</div>
-            <div className="property-value">{ticket_type}</div>
-          </div>
-          <div className="viewer-link">
-            <Link to={`../../ticket/${ticket_no}`}>See in Viewer</Link>
-          </div>
-        </div>
-      );
-    });
+
+    return (
+      <table>
+        <thead>
+          <tr>
+            <th>Ticket Number</th>
+            <th>Created</th>
+            <th>Published</th>
+            <th>Expires</th>
+            <th>Ticket Type</th>
+            <th>View in Map</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Object.entries(ownerInfo.tickets ?? {}).map(([ticket_no, ticket]) => {
+            const { created_at, publish_date, purge_date, ticket_type } = ticket;
+            return (
+              <tr key={ticket_no}>
+                <td>{ticket_no}</td>
+                <td>{makePrettyDate(created_at)}</td>
+                <td>{makePrettyDate(publish_date)}</td>
+                <td>{makePrettyDate(purge_date)}</td>
+                <td>{ticket_type}</td>
+                <td className="link-to-map">
+                  <Link to={`../../ticket/${ticket_no}`}>
+                    <i className="fg-map-share-alt" />
+                  </Link>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    );
   }
 
   render() {
     return (
-      <div className="facility-operator-list">
-        <div className="app-title">Ticket Listing</div>
-        <div className="tickets-list">{this.ticketList}</div>
+      <div className="facility-operators-page">
+        {this.state.ownerInfo?.owner_name && <h1>{this.state.ownerInfo.owner_name}</h1>}
+        <h2>Ticket Listing</h2>
+        {this.ticketTable}
       </div>
     );
   }
