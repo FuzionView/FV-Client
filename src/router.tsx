@@ -1,22 +1,29 @@
 import React from 'react';
-import { createBrowserRouter, RouteObject } from 'react-router-dom';
-import { FacilityOperatorList } from '@components';
-
-import App from './App';
+import { createBrowserRouter, redirect, RouteObject } from 'react-router-dom';
+import { FacilityOperators, Landing, TicketViewer } from '@pages';
 
 const routes: RouteObject[] = [
   {
-    children: [
-      {
-        path: '/tickets/:ticketNumber',
-      },
-    ],
-    element: <App />,
+    element: <Landing />,
+    loader: () => {
+      // Handles legacy format for specifying ticket and redirects to correct
+      // route
+      const queryParams = new URLSearchParams(window.location.search);
+      const legacyTicketNumber = queryParams.get('ticketNumber');
+      if (legacyTicketNumber) {
+        return redirect(`/ticket/${legacyTicketNumber}`);
+      }
+      return null;
+    },
     path: '/',
   },
   {
-    children: [{ element: <FacilityOperatorList />, path: ':facilityOperatorId' }],
-    path: '/facility-operator',
+    element: <TicketViewer />,
+    path: '/ticket/:ticketNumber',
+  },
+  {
+    element: <FacilityOperators />,
+    path: '/facility-operator/:facilityOperatorId',
   },
 ];
 

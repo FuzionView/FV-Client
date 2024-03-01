@@ -1,6 +1,6 @@
 import React from 'react';
 import { LayersDialog, TicketDialog } from '@components';
-import { AppContext } from '@context';
+import { TicketViewerContext } from '../../contexts/TicketViewerContext';
 import { BasemapID, LayerId } from '@types';
 
 import './MenuBar.scss';
@@ -11,8 +11,8 @@ interface Props {
 }
 
 export class MenuBar extends React.Component<Props> {
-  static contextType = AppContext;
-  declare context: React.ContextType<typeof AppContext>;
+  static contextType = TicketViewerContext;
+  declare context: React.ContextType<typeof TicketViewerContext>;
 
   render() {
     return (

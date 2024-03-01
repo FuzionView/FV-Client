@@ -1,5 +1,5 @@
 import React from 'react';
-import { AppContext } from '@context';
+import { TicketViewerContext } from '../../contexts/TicketViewerContext';
 // @ts-expect-error turf typings don't work for some reason
 import { featureCollection } from '@turf/helpers';
 import {
@@ -60,8 +60,8 @@ interface State {
 }
 
 export class Map extends React.Component<Props, State> {
-  static contextType = AppContext;
-  declare context: React.ContextType<typeof AppContext>;
+  static contextType = TicketViewerContext;
+  declare context: React.ContextType<typeof TicketViewerContext>;
 
   map: L.Map | null = null;
   state: State = {

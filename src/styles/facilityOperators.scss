@@ -8,9 +8,10 @@
 
     .ticket {
       display: flex;
-      gap: 16px;
+      flex-direction: column;
+      gap: 4px;
       background-color: $lightGrey;
-      padding: 16px;
+      padding: 8px;
       border-radius: 8px;
 
       .ticket-properties {

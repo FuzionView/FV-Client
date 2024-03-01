@@ -1,23 +1,18 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
 import { Map, MenuBar, Toast } from '@components';
-import { AppContext, AppContextType, DEFAULT_CONTEXT_VALUE } from '@context';
 // @ts-expect-error - we don't have types for this but it's fine
 import { buffer } from '@turf/turf';
-import type {
-  BasemapID,
-  FacilityOperator,
-  LayerId,
-  LayerStack,
-  Message,
-  Report,
-  TicketFeature,
-} from '@types';
-import { mergeLayers, RequestCache } from '@utils';
+import type { BasemapID, LayerId, LayerStack, Message, Report, TicketFeature } from '@types';
+import { getBboxFromReport, mergeLayers, RequestCache } from '@utils';
 import type { FeatureCollection } from 'geojson';
 import { uniqueId } from 'lodash';
 
-import dummyFO from './dummyData/dummyFO.json';
+import {
+  DEFAULT_CONTEXT_VALUE,
+  TicketViewerContext,
+  TicketViewerContextType,
+} from '../contexts/TicketViewerContext';
 
 import '@styles/main.scss';
 
@@ -25,8 +20,8 @@ interface Props {
   ticketNumber: number | null;
 }
 
-class App extends React.Component<Props, AppContextType> {
-  state: AppContextType = { ...DEFAULT_CONTEXT_VALUE };
+class BaseTicketViewer extends React.Component<Props, TicketViewerContextType> {
+  state: TicketViewerContextType = { ...DEFAULT_CONTEXT_VALUE };
   cache?: RequestCache;
 
   componentDidMount(): void {
@@ -38,7 +33,7 @@ class App extends React.Component<Props, AppContextType> {
       this.addMessage({ content: 'No ticket number specified', intent: 'error', title: 'Error' });
     }
   }
-  componentDidUpdate(_: Props, prevState: AppContextType) {
+  componentDidUpdate(_: Props, prevState: TicketViewerContextType) {
     if (this.state.ticketNumber === null) return;
     if (prevState.ticketNumber !== this.state.ticketNumber) {
       // get the report, if it exists then continue with next fetch requests
@@ -46,7 +41,6 @@ class App extends React.Component<Props, AppContextType> {
         if (report) {
           this.fetchFeatures(report);
           this.fetchTicketGeom(report);
-          this.fetchFacilityOperators();
         }
       });
     }
@@ -105,13 +99,8 @@ class App extends React.Component<Props, AppContextType> {
       return null;
     }
   }
-  // For now just use a fake FO report until a service exists
-  async fetchFacilityOperators() {
-    const facilityOperators = dummyFO as FacilityOperator[];
-    this.setState({ facilityOperators });
-  }
   async fetchFeatures(report: Report) {
-    const rawBbox = report.map_bbox.replace(/BBOX=/g, '').split('%2C').map(Number);
+    const rawBbox = getBboxFromReport(report);
     const bbox = [...rawBbox, 'EPSG:3857'].join(',');
 
     const BASE_OPTIONS = {
@@ -143,7 +132,7 @@ class App extends React.Component<Props, AppContextType> {
     this.setState({ features: featureCollections });
   }
   async fetchTicketGeom(report: Report) {
-    const rawBbox = report.map_bbox.replace(/BBOX=/g, '').split('%2C').map(Number);
+    const rawBbox = getBboxFromReport(report);
     const bbox = [...rawBbox, 'EPSG:3857'].join(',');
 
     const options = {
@@ -167,7 +156,7 @@ class App extends React.Component<Props, AppContextType> {
     const currentBasemap = Object.values(this.state.basemaps).find((b) => b.visible);
     const className = ['app-container', `basemap-${currentBasemap?.id ?? 'none'}`].join(' ');
     return (
-      <AppContext.Provider value={this.state}>
+      <TicketViewerContext.Provider value={this.state}>
         <div className={className}>
           <Map
             layers={this.state.layers}
@@ -181,28 +170,14 @@ class App extends React.Component<Props, AppContextType> {
           <MenuBar onToggleLayer={this.onToggleLayer} onToggleBasemap={this.onToggleBasemap} />
           <Toast messages={this.state.messages} />
         </div>
-      </AppContext.Provider>
+      </TicketViewerContext.Provider>
     );
   }
 }
 
-const WithRouterParams = () => {
-  // Updated, react-router based ticketNumber
-  const { ticketNumber: newTicketNumber } = useParams();
+export const TicketViewer = () => {
+  // Get ticket number from router
+  const { ticketNumber } = useParams();
 
-  // Legacy, query-string-provided ticketNumber (uumpt.com/?ticketId=12345)
-  const queryParams = new URLSearchParams(window.location.search);
-  const legacyTicketNumber = queryParams.get('ticketNumber');
-
-  let ticketNumber: number | null = null;
-
-  if (newTicketNumber) {
-    ticketNumber = Number(newTicketNumber);
-  } else if (legacyTicketNumber) {
-    ticketNumber = Number(legacyTicketNumber);
-  }
-
-  return <App ticketNumber={ticketNumber} />;
+  return <BaseTicketViewer ticketNumber={Number(ticketNumber)} />;
 };
-
-export default WithRouterParams;

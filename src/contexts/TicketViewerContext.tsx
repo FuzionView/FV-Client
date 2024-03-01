@@ -3,7 +3,7 @@ import { BASEMAPS, LAYERS } from '@constants';
 import { BasemapStack, FacilityOperator, LayerStack, Message, Report, TicketFeature } from '@types';
 import { FeatureCollection, Polygon } from 'geojson';
 
-export interface AppContextType {
+export interface TicketViewerContextType {
   ticketNumber: number | null;
   layers: LayerStack;
   basemaps: BasemapStack;
@@ -15,7 +15,7 @@ export interface AppContextType {
   messages: Message[];
 }
 
-export const DEFAULT_CONTEXT_VALUE: AppContextType = {
+export const DEFAULT_CONTEXT_VALUE: TicketViewerContextType = {
   basemaps: { ...BASEMAPS },
   bufferGeom: null,
   facilityOperators: [],
@@ -27,4 +27,4 @@ export const DEFAULT_CONTEXT_VALUE: AppContextType = {
   ticketNumber: null,
 };
 
-export const AppContext = React.createContext(DEFAULT_CONTEXT_VALUE);
+export const TicketViewerContext = React.createContext(DEFAULT_CONTEXT_VALUE);

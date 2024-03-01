@@ -1,8 +1,9 @@
 import React from 'react';
 import { Button, DialogBase, Select } from '@components';
-import { AppContext } from '@context';
+import { Report } from '@types';
 import { getBboxFromReport } from '@utils';
 
+import { TicketViewerContext } from '../../contexts/TicketViewerContext';
 import { SelectOption } from '../Select/Select';
 
 import './TicketDialog.scss';
@@ -19,6 +20,18 @@ const BASE_DOWNLOAD_OPTIONS = {
   version: '1.1.0',
 };
 
+const getNumFeaturesByOwner = (report: Report | null) =>
+  Object.values(report?.summary_stats ?? {}).reduce(
+    (prev, utilityInfo) => {
+      utilityInfo.owners.forEach((owner) => {
+        prev[owner.name] ??= 0;
+        prev[owner.name] += owner.datasets.reduce((total, d) => total + d.num_features, 0);
+      });
+      return prev;
+    },
+    {} as Record<string, number>,
+  );
+
 interface Props {}
 
 interface State {
@@ -26,8 +39,8 @@ interface State {
 }
 
 export class TicketDialog extends React.Component<Props, State> {
-  static contextType = AppContext;
-  declare context: React.ContextType<typeof AppContext>;
+  static contextType = TicketViewerContext;
+  declare context: React.ContextType<typeof TicketViewerContext>;
 
   state = {
     downloadFormat: DOWNLOAD_FORMAT_OPTIONS[0].value,
@@ -59,7 +72,6 @@ export class TicketDialog extends React.Component<Props, State> {
     this.setState({
       downloadFormat: value,
     });
-    console.log(value);
   };
 
   downloadPoints = () => this.downloadData('ms:features_points');
@@ -70,31 +82,23 @@ export class TicketDialog extends React.Component<Props, State> {
     return <span className="material-symbols-outlined">info</span>;
   }
   get facilityOperatorTable() {
+    const numFeaturesByOwner = getNumFeaturesByOwner(this.context.report);
+
     return (
       <div className="fo-table">
         <table>
-          <caption>Facility Operators Notified</caption>
+          <caption>Dataset Owners</caption>
           <thead>
             <tr>
-              <th>District</th>
-              <th>Company Name</th>
-              <th>Marking Concerns</th>
-              <th>Damage</th>
-              <th>Customer Service</th>
-              <th>Utility Types</th>
-              <th>Status</th>
+              <th>Owner Name</th>
+              <th>Number of Features</th>
             </tr>
           </thead>
           <tbody>
-            {this.context.facilityOperators.map((fo) => (
-              <tr key={`${fo.district}_${fo.company_name}`}>
-                <td>{fo.district}</td>
-                <td>{fo.company_name}</td>
-                <td>{fo.marking_concerns}</td>
-                <td>{fo.damage}</td>
-                <td>{fo.customer_service}</td>
-                <td>{fo.utility_types}</td>
-                <td>{fo.status}</td>
+            {Object.entries(numFeaturesByOwner).map(([name, numFeatures]) => (
+              <tr key={name}>
+                <td>{name}</td>
+                <td>{numFeatures}</td>
               </tr>
             ))}
           </tbody>

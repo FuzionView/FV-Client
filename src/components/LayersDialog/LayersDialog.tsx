@@ -1,7 +1,8 @@
 import React from 'react';
 import { DialogBase } from '@components';
-import { AppContext } from '@context';
 import { BasemapID, LayerId, Owner, ReportLayer } from '@types';
+
+import { TicketViewerContext } from '../../contexts/TicketViewerContext';
 
 import './LayersDialog.scss';
 
@@ -17,8 +18,8 @@ const getNumFeaturesForLayer = (layer: ReportLayer) =>
   layer.owners?.reduce((total, owner) => total + getNumFeaturesForOwner(owner), 0) ?? 0;
 
 export class LayersDialog extends React.Component<Props> {
-  static contextType = AppContext;
-  declare context: React.ContextType<typeof AppContext>;
+  static contextType = TicketViewerContext;
+  declare context: React.ContextType<typeof TicketViewerContext>;
 
   get trigger() {
     return <i className="fg-layer-stack" />;

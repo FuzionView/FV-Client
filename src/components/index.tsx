@@ -1,6 +1,5 @@
 export { Button } from './Button/Button';
 export { DialogBase } from './DialogBase/DialogBase';
-export { FacilityOperatorList } from './FacilityOperatorList/FacilityOperatorList';
 export { LayersDialog } from './LayersDialog/LayersDialog';
 export { Map } from './Map/Map';
 export { MenuBar } from './MenuBar/MenuBar';

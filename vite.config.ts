@@ -19,8 +19,9 @@ export default ({ mode }) => {
       alias: {
         '@components': path.resolve(__dirname, './src/components'),
         '@constants': path.resolve(__dirname, './src/constants'),
-        '@context': path.resolve(__dirname, './src/AppContext'),
+        '@contexts': path.resolve(__dirname, './src/contexts'),
         '@modules': path.resolve(__dirname, './node_modules'),
+        '@pages': path.resolve(__dirname, './src/pages'),
         '@router': path.resolve(__dirname, './src/router'),
         '@styles': path.resolve(__dirname, './src/styles'),
         '@types': path.resolve(__dirname, './src/types'),
