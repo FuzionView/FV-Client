@@ -1,4 +1,4 @@
-import { createBrowserRouter, redirect, RouteObject } from 'react-router-dom';
+import { createHashRouter, redirectDocument, RouteObject } from 'react-router-dom';
 import { Admin, FacilityOperators, Landing, NotFound, TicketViewer } from '@pages';
 
 export const getBaseName = (): string => {
@@ -20,13 +20,13 @@ export const getBaseName = (): string => {
 
   // router debug info
   console.log(`
---Router Debug--
-Github: ${isGithub}
-SharedGeo: ${isSharedGeo}
-Localhost: ${isLocal}
+    --Router Debug--
+    Github: ${isGithub}
+    SharedGeo: ${isSharedGeo}
+    Localhost: ${isLocal}
 
-Basename for Router: ${base}
-----------------
+    Basename for Router: ${base}
+    ----------------
   `);
 
   return base;
@@ -41,7 +41,7 @@ const routes: RouteObject[] = [
       const queryParams = new URLSearchParams(window.location.search);
       const legacyTicketNumber = queryParams.get('ticketNumber');
       if (legacyTicketNumber) {
-        return redirect(`/ticket/${legacyTicketNumber}`);
+        return redirectDocument(`${getBaseName()}#/ticket/${legacyTicketNumber}`);
       }
       return null;
     },
@@ -65,6 +65,4 @@ const routes: RouteObject[] = [
   },
 ];
 
-export const router = createBrowserRouter(routes, {
-  basename: getBaseName(),
-});
+export const router = createHashRouter(routes);

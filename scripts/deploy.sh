@@ -15,6 +15,8 @@ cp -r dist/. "temp/versions/v$NODE_VERSION"
 # update index.html file with new version
 node scripts/updateVersionList.js --version "$NODE_VERSION" 
 
+read -p "Make changes if necessary, press enter to continue"
+
 # Get ready to commit 
 cd temp 
 git add -A
