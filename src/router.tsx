@@ -1,5 +1,36 @@
 import { createBrowserRouter, redirect, RouteObject } from 'react-router-dom';
-import { Admin, FacilityOperators, Landing, TicketViewer } from '@pages';
+import { Admin, FacilityOperators, Landing, NotFound, TicketViewer } from '@pages';
+
+export const getBaseName = (): string => {
+  const { hostname, pathname } = window.location;
+  const isGithub = new RegExp(/fuzionview\.github\.io/g).test(hostname);
+  const isSharedGeo = new RegExp(/uumpt\.sharedgeo\.net/g).test(hostname);
+  const isLocal = new RegExp(/localhost/g).test(hostname);
+
+  let base = '/';
+  if (isSharedGeo) {
+    base = '/dist/';
+  }
+  if (isGithub) {
+    const match = pathname.match(/FV-client-demo\/versions\/v.*\//g);
+    if (match && match[0]) {
+      base = `/${match[0]}`;
+    }
+  }
+
+  // router debug info
+  console.log(`
+--Router Debug--
+Github: ${isGithub}
+SharedGeo: ${isSharedGeo}
+Localhost: ${isLocal}
+
+Basename for Router: ${base}
+----------------
+  `);
+
+  return base;
+};
 
 const routes: RouteObject[] = [
   {
@@ -28,6 +59,12 @@ const routes: RouteObject[] = [
     element: <Admin />,
     path: '/admin',
   },
+  {
+    element: <NotFound />,
+    path: '*',
+  },
 ];
 
-export const router = createBrowserRouter(routes);
+export const router = createBrowserRouter(routes, {
+  basename: getBaseName(),
+});
