@@ -32,6 +32,9 @@ module.exports = {
   root: true,
   rules: {
     'arrow-body-style': ['error', 'as-needed'],
+    // These next two rules are no longer needed with React 17
+    'react/jsx-uses-react': 'off',
+    'react/react-in-jsx-scope': 'off',
     'simple-import-sort/exports': 'error',
     'simple-import-sort/imports': [
       'error',
