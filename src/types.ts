@@ -31,6 +31,9 @@ export interface Report {
   map_bbox: string;
   summary_stats: Record<LayerId, ReportLayer>;
   ticket_number: string;
+  ticket_type: string;
+  ticket_type_color: string;
+  ticket_type_desc: string;
 }
 
 export interface FacilityOperator {

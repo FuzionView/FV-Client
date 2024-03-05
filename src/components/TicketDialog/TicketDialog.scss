@@ -23,16 +23,12 @@
     }
   }
 
+  .ticket-metadata-table,
   .fo-table {
-    width: 100%;
-    overflow-x: scroll;
-
-    table {
-      min-width: 1000px;
-    }
+    min-width: 500px;
   }
 
-  .ticket-metadata {
+  .ticket-metadata-table {
     tbody tr td:first-child {
       font-weight: bold;
     }

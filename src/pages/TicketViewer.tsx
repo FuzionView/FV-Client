@@ -100,6 +100,7 @@ class BaseTicketViewer extends React.Component<Props, TicketViewerContextType> {
     }
     if (report && !report.summary_stats) {
       this.addMessage({ content: 'No Data', intent: 'warning', title: 'Warning' });
+      this.setState({ report });
     }
     if (report && report.summary_stats) {
       const layers: LayerStack = mergeLayers(report.summary_stats);

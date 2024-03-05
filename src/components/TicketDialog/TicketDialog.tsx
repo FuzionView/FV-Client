@@ -89,8 +89,8 @@ export class TicketDialog extends React.Component<Props, State> {
     const numFeaturesByOwner = getNumFeaturesByOwner(this.context.report);
 
     return (
-      <div className="fo-table">
-        <table>
+      <section>
+        <table className="fo-table">
           <caption>Dataset Owners</caption>
           <thead>
             <tr>
@@ -107,13 +107,13 @@ export class TicketDialog extends React.Component<Props, State> {
             ))}
           </tbody>
         </table>
-      </div>
+      </section>
     );
   }
 
   get gsocTicketForm() {
     return (
-      <div>
+      <section>
         <div className="section-title">Links</div>
         <form
           target="_blank"
@@ -128,38 +128,28 @@ export class TicketDialog extends React.Component<Props, State> {
             View GSOC Ticket
           </Button>
         </form>
-      </div>
+      </section>
     );
   }
 
   // TEMP: placeholder until endpoint exists
   get ticketMetadata() {
     return (
-      <table className={'ticket-metadata'}>
-        <caption>Ticket Information</caption>
-        <tbody>
-          <tr>
-            <td>Ticket Number</td>
-            <td>{this.context.ticketNumber}</td>
-          </tr>
-          <tr>
-            <td>Original Call Date</td>
-            <td>12/15/23 11:18 am</td>
-          </tr>
-          <tr>
-            <td>Work to Begin Date</td>
-            <td>12/19/23 11:30 am</td>
-          </tr>
-          <tr>
-            <td>Expiration Date</td>
-            <td>01/02/24 11:30 am</td>
-          </tr>
-          <tr>
-            <td>Type</td>
-            <td>Call</td>
-          </tr>
-        </tbody>
-      </table>
+      <section>
+        <table className="ticket-metadata-table">
+          <caption>Ticket Information</caption>
+          <tbody>
+            <tr>
+              <td>Ticket Number</td>
+              <td>{this.context.ticketNumber}</td>
+            </tr>
+            <tr>
+              <td>Ticket Type</td>
+              <td>{this.context.report?.ticket_type}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
     );
   }
 
@@ -167,7 +157,7 @@ export class TicketDialog extends React.Component<Props, State> {
     if (!this.context.report) return null;
 
     return (
-      <div>
+      <section>
         <div className="section-title">Downloads</div>
         <div className="download-buttons">
           <Select
@@ -185,7 +175,7 @@ export class TicketDialog extends React.Component<Props, State> {
             Download Lines
           </Button>
         </div>
-      </div>
+      </section>
     );
   }
 
