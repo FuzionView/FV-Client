@@ -24,7 +24,12 @@ export class RequestCache {
 
   private async saveToCache(endpoint: string) {
     const cache = await this.cache;
-    cache?.add(endpoint);
+
+    try {
+      cache?.add(endpoint);
+    } catch (e) {
+      console.error('Error saving to cache');
+    }
   }
 
   private async getFromCache(endpoint: string) {
@@ -42,6 +47,6 @@ export class RequestCache {
         this.saveToCache(endpoint);
         return data;
       })
-      .catch(() => cachedResponse?.json());
+      .catch(() => cachedResponse?.json() ?? null);
   }
 }
