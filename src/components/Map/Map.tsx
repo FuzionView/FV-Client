@@ -1,13 +1,12 @@
 import React from 'react';
-import { TicketViewerContext } from '../../contexts/TicketViewerContext';
 // @ts-expect-error turf typings don't work for some reason
 import { featureCollection } from '@turf/helpers';
 import {
   BasemapID,
   BasemapStack,
-  BBox,
   LayerId,
   LayerStack,
+  LeafletBBox,
   Message,
   MUMPFeature,
   Report,
@@ -21,6 +20,8 @@ import { debounce } from 'lodash';
 import proj4 from 'proj4';
 
 import 'leaflet.offline';
+
+import { TicketViewerContext } from '../../contexts/TicketViewerContext';
 
 import {
   LocatorComponent,
@@ -42,7 +43,7 @@ interface Props {
   layers: LayerStack;
   basemaps: BasemapStack;
   report: Report | null;
-  features: [FeatureCollection, FeatureCollection, FeatureCollection] | null;
+  features: (FeatureCollection | null)[] | null;
   ticketGeom: TicketFeature | null;
   bufferGeom: Polygon | null;
   addMessage: (message: Omit<Message, 'id'>) => void;
@@ -54,16 +55,18 @@ interface State {
     height: string;
   };
   bbox?: {
-    epsg4326?: BBox;
-    epsg3857?: BBox;
+    epsg4326?: LeafletBBox;
+    epsg3857?: LeafletBBox;
   };
 }
 
 export class Map extends React.Component<Props, State> {
   static contextType = TicketViewerContext;
+
   declare context: React.ContextType<typeof TicketViewerContext>;
 
   map: L.Map | null = null;
+
   state: State = {
     bbox: undefined,
     style: {
@@ -97,6 +100,7 @@ export class Map extends React.Component<Props, State> {
       maxZoom: 19,
     }),
   };
+
   featureLayers: Record<LayerId, L.GeoJSON> = {
     comm_cable_conduit: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
     electric: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
@@ -107,7 +111,9 @@ export class Map extends React.Component<Props, State> {
     sewers_drains: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
     survey: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
   };
+
   ticketLayer: L.GeoJSON = L.geoJSON(undefined, FEATURE_LAYER_STYLE);
+
   bufferLayer: L.GeoJSON = L.geoJSON(undefined, FEATURE_LAYER_STYLE);
 
   /** Master layer control */
@@ -215,14 +221,14 @@ export class Map extends React.Component<Props, State> {
     const epsg3857 = [
       [coordinates[0], coordinates[1]],
       [coordinates[2], coordinates[3]],
-    ] as BBox;
+    ] as LeafletBBox;
 
     // Save lat/lng since Leaflet expects it for `fitBounds`. Also, use lat,lng
     // order instead of x,y
     const epsg4326 = [
       [bottomLeft[1], bottomLeft[0]],
       [topRight[1], topRight[0]],
-    ] as BBox;
+    ] as LeafletBBox;
 
     this.setState({
       bbox: {
@@ -249,9 +255,9 @@ export class Map extends React.Component<Props, State> {
     // features are fetched by geometry type, we're going to separate them
     // based on their feature class
     const featuresByFeatureClass = getFeaturesByFeatureClass([
-      ...this.props.features[0].features,
-      ...this.props.features[1].features,
-      ...this.props.features[2].features,
+      ...(this.props.features[0]?.features ?? []),
+      ...(this.props.features[1]?.features ?? []),
+      ...(this.props.features[2]?.features ?? []),
     ] as MUMPFeature[]);
 
     // Add data to their respective layers

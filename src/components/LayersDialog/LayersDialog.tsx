@@ -19,11 +19,13 @@ const getNumFeaturesForLayer = (layer: ReportLayer) =>
 
 export class LayersDialog extends React.Component<Props> {
   static contextType = TicketViewerContext;
+
   declare context: React.ContextType<typeof TicketViewerContext>;
 
   get trigger() {
     return <i className="fg-layer-stack" />;
   }
+
   get featureLayers() {
     return (
       <div className="layer-list">
@@ -64,6 +66,7 @@ export class LayersDialog extends React.Component<Props> {
       </div>
     );
   }
+
   get basemaps() {
     return (
       <div className="basemap-list">
@@ -88,6 +91,7 @@ export class LayersDialog extends React.Component<Props> {
       </div>
     );
   }
+
   get content() {
     return (
       <>
@@ -98,6 +102,7 @@ export class LayersDialog extends React.Component<Props> {
       </>
     );
   }
+
   render() {
     return (
       <DialogBase

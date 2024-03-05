@@ -9,7 +9,7 @@ export interface TicketViewerContextType {
   basemaps: BasemapStack;
   report: Report | null;
   facilityOperators: FacilityOperator[];
-  features: [FeatureCollection, FeatureCollection, FeatureCollection] | null;
+  features: (FeatureCollection | null)[] | null;
   ticketGeom: TicketFeature | null;
   bufferGeom: Polygon | null;
   messages: Message[];

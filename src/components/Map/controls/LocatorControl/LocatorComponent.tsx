@@ -17,16 +17,19 @@ export class LocatorComponent extends React.Component<Props, State> {
   state = {
     locationInProgress: false,
   };
+
   componentDidUpdate() {
     if (this.props.map) {
       this.props.map.on('locationfound', this.onLocationFound);
       this.props.map.on('locationerror', this.onLocationError);
     }
   }
+
   onClick = () => {
     this.setState({ locationInProgress: true });
     this.props.map?.locate({ maxZoom: 18, setView: true });
   };
+
   onLocationError = () => {
     this.setState({ locationInProgress: false });
     this.props.addMessage({
@@ -35,9 +38,11 @@ export class LocatorComponent extends React.Component<Props, State> {
       title: 'Location Error',
     });
   };
+
   onLocationFound = () => {
     this.setState({ locationInProgress: false });
   };
+
   renderContent() {
     const iconClass = ['fg-location-on', this.state.locationInProgress ? 'spin' : ''].join(' ');
     return (
@@ -46,6 +51,7 @@ export class LocatorComponent extends React.Component<Props, State> {
       </Tooltip>
     );
   }
+
   // render control via portal into component controlled by leaflet (see LocatorControl)
   render() {
     const locatorControl = document.querySelector('.locator-control');

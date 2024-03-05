@@ -32,6 +32,7 @@ module.exports = {
   root: true,
   rules: {
     'arrow-body-style': ['error', 'as-needed'],
+    'lines-between-class-members': 'error',
     // These next two rules are no longer needed with React 17
     'react/jsx-uses-react': 'off',
     'react/react-in-jsx-scope': 'off',

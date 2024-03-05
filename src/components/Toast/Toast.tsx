@@ -31,6 +31,7 @@ export class Toast extends React.Component<Props> {
       </T.Root>
     );
   };
+
   render() {
     return (
       <T.Provider swipeDirection="right">

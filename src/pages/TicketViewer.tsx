@@ -3,9 +3,16 @@ import { useParams } from 'react-router-dom';
 import { Map, MenuBar, Toast } from '@components';
 // @ts-expect-error - we don't have types for this but it's fine
 import { buffer } from '@turf/turf';
-import type { BasemapID, LayerId, LayerStack, Message, Report, TicketFeature } from '@types';
-import { getBboxFromReport, mergeLayers, RequestCache } from '@utils';
-import type { FeatureCollection } from 'geojson';
+import type { BasemapID, LayerId, LayerStack, Message, Report } from '@types';
+import {
+  fetchLines,
+  fetchPoints,
+  fetchPolygons,
+  fetchReport,
+  fetchTicketGeom,
+  mergeLayers,
+  RequestCache,
+} from '@utils';
 import { uniqueId } from 'lodash';
 
 import {
@@ -22,6 +29,7 @@ interface Props {
 
 class BaseTicketViewer extends React.Component<Props, TicketViewerContextType> {
   state: TicketViewerContextType = { ...DEFAULT_CONTEXT_VALUE };
+
   cache?: RequestCache;
 
   componentDidMount(): void {
@@ -33,6 +41,7 @@ class BaseTicketViewer extends React.Component<Props, TicketViewerContextType> {
       this.addMessage({ content: 'No ticket number specified', intent: 'error', title: 'Error' });
     }
   }
+
   componentDidUpdate(_: Props, prevState: TicketViewerContextType) {
     if (this.state.ticketNumber === null) return;
     if (prevState.ticketNumber !== this.state.ticketNumber) {
@@ -45,6 +54,7 @@ class BaseTicketViewer extends React.Component<Props, TicketViewerContextType> {
       });
     }
   }
+
   onToggleLayer = (id: LayerId) => {
     const layers = {
       ...this.state.layers,
@@ -55,6 +65,7 @@ class BaseTicketViewer extends React.Component<Props, TicketViewerContextType> {
     };
     this.setState({ layers });
   };
+
   onToggleBasemap = (id: string) => {
     const basemaps = {
       ...this.state.basemaps,
@@ -66,6 +77,7 @@ class BaseTicketViewer extends React.Component<Props, TicketViewerContextType> {
 
     this.setState({ basemaps });
   };
+
   addMessage = (message: Omit<Message, 'id'>) => {
     const messageWithId = {
       ...message,
@@ -74,84 +86,53 @@ class BaseTicketViewer extends React.Component<Props, TicketViewerContextType> {
     const messages = [...this.state.messages, messageWithId];
     this.setState({ messages });
   };
+
   async fetchReport() {
-    try {
-      const report = await this.cache?.fetchReport();
+    if (!this.state.ticketNumber || !this.cache) return null;
 
-      if (!report || !report.summary_stats) {
-        throw new Error('report_empty');
-      }
+    const report = await fetchReport(this.state.ticketNumber, this.cache);
 
-      // Merge summary stat layers into default layers
-      const layers: LayerStack = mergeLayers(report.summary_stats);
-
-      this.setState({ layers, report });
-
-      return report;
-    } catch (e) {
-      if (e instanceof Error && e.message === 'report_empty') {
-        this.addMessage({ content: 'No Data', intent: 'warning', title: 'Warning' });
-      } else {
-        console.error('Could not fetch report - ', e);
-        this.addMessage({ content: 'Could not fetch report', intent: 'error', title: 'Error' });
-      }
-
-      return null;
+    // Show some different error messages if report does not return, or if
+    // summary_stats is null (we know ticket exists but we don't have data or
+    // data is expired)
+    if (!report) {
+      this.addMessage({ content: 'Could not fetch report', intent: 'error', title: 'Error' });
     }
+    if (report && !report.summary_stats) {
+      this.addMessage({ content: 'No Data', intent: 'warning', title: 'Warning' });
+    }
+    if (report && report.summary_stats) {
+      const layers: LayerStack = mergeLayers(report.summary_stats);
+      this.setState({ layers, report });
+      return report;
+    }
+
+    return null;
   }
+
   async fetchFeatures(report: Report) {
-    const rawBbox = getBboxFromReport(report);
-    const bbox = [...rawBbox, 'EPSG:3857'].join(',');
+    if (!this.cache) return;
 
-    const BASE_OPTIONS = {
-      bbox,
-      outputFormat: 'application/json',
-      request: 'GetFeature',
-      service: 'WFS',
-      srsname: 'EPSG:4326',
-      version: '1.1.0',
-    };
+    const features = await Promise.all([
+      fetchPoints(report, this.cache),
+      fetchLines(report, this.cache),
+      fetchPolygons(report, this.cache),
+    ]);
 
-    const requests = ['ms:features_points', 'ms:features_polygons', 'ms:features_lines'].map(
-      (typename) => {
-        const options = {
-          ...BASE_OPTIONS,
-          typename,
-        };
-        return this.cache?.fetchWMSFeatures(options);
-      },
-    );
-
-    const responses = await Promise.all(requests);
-    const featureCollections = (await Promise.all(responses)) as [
-      FeatureCollection,
-      FeatureCollection,
-      FeatureCollection,
-    ];
-
-    this.setState({ features: featureCollections });
+    this.setState({ features });
   }
+
   async fetchTicketGeom(report: Report) {
-    const rawBbox = getBboxFromReport(report);
-    const bbox = [...rawBbox, 'EPSG:3857'].join(',');
+    if (!this.cache) return;
 
-    const options = {
-      bbox,
-      outputFormat: 'application/json',
-      request: 'GetFeature',
-      service: 'WFS',
-      srsname: 'EPSG:4326',
-      typename: 'ms:tickets-real',
-      version: '1.1.0',
-    };
-
-    const ticketGeom = (await this.cache?.fetchWMSFeatures(options)) as TicketFeature;
+    const ticketGeom = await fetchTicketGeom(report, this.cache);
 
     // TEMP: using turf to generate a buffer instead since the wkb is not converting properly
     const bufferGeom = buffer(ticketGeom, 100, { units: 'feet' });
 
     this.setState({ bufferGeom, ticketGeom });
   }
+
   render() {
     const currentBasemap = Object.values(this.state.basemaps).find((b) => b.visible);
     const className = ['app-container', `basemap-${currentBasemap?.id ?? 'none'}`].join(' ');

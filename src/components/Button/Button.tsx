@@ -16,9 +16,11 @@ class ButtonBase extends React.Component<BaseProps> {
   static defaultProps = {
     size: 'sm',
   };
+
   get className() {
     return ['button', this.props.className].filter(Boolean).join(' ');
   }
+
   render() {
     const { onClick, size, iconName, children, rightIconName, innerRef, ...rest } = this.props;
     return (

@@ -23,9 +23,11 @@ export class Select extends React.Component<Props, State> {
   static defaultProps = {
     placeholder: 'Select',
   };
+
   state = {
     current: this.props.defaultValue,
   };
+
   onSelectItem = (value: string) => {
     const selectedOption = this.props.options.find((opt) => opt.value === value);
     if (selectedOption) {

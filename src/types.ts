@@ -43,7 +43,8 @@ export interface FacilityOperator {
   status: string;
 }
 
-export type BBox = [[number, number], [number, number]];
+export type BBox = [number, number, number, number];
+export type LeafletBBox = [[number, number], [number, number]];
 
 export interface MUMPFeatureProperties {
   id: string;

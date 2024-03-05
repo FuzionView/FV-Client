@@ -40,6 +40,7 @@ interface State {
 
 export class TicketDialog extends React.Component<Props, State> {
   static contextType = TicketViewerContext;
+
   declare context: React.ContextType<typeof TicketViewerContext>;
 
   state = {
@@ -75,12 +76,15 @@ export class TicketDialog extends React.Component<Props, State> {
   };
 
   downloadPoints = () => this.downloadData('ms:features_points');
+
   downloadPolygons = () => this.downloadData('ms:features_polygons');
+
   downloadLines = () => this.downloadData('ms:features_lines');
 
   get trigger() {
     return <span className="material-symbols-outlined">info</span>;
   }
+
   get facilityOperatorTable() {
     const numFeaturesByOwner = getNumFeaturesByOwner(this.context.report);
 
@@ -106,6 +110,7 @@ export class TicketDialog extends React.Component<Props, State> {
       </div>
     );
   }
+
   get gsocTicketForm() {
     return (
       <div>
@@ -126,6 +131,7 @@ export class TicketDialog extends React.Component<Props, State> {
       </div>
     );
   }
+
   // TEMP: placeholder until endpoint exists
   get ticketMetadata() {
     return (
@@ -156,6 +162,7 @@ export class TicketDialog extends React.Component<Props, State> {
       </table>
     );
   }
+
   get downloadButtons() {
     if (!this.context.report) return null;
 
@@ -181,6 +188,7 @@ export class TicketDialog extends React.Component<Props, State> {
       </div>
     );
   }
+
   get content() {
     return (
       <div className="flex-container">
@@ -191,6 +199,7 @@ export class TicketDialog extends React.Component<Props, State> {
       </div>
     );
   }
+
   render() {
     return (
       <DialogBase

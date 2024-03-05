@@ -15,9 +15,11 @@ export class DialogBase extends React.Component<Props> {
   static defaultProps = {
     icon: null,
   };
+
   get className() {
     return this.props.className;
   }
+
   render() {
     const { icon, trigger, title, content } = this.props;
     return (
