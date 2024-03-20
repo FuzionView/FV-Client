@@ -1,9 +1,9 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
-import { Map, MenuBar, Toast } from '@components';
+import { AlertDialog, Map, MenuBar, Toast } from '@components';
 // @ts-expect-error - we don't have types for this but it's fine
 import { buffer } from '@turf/turf';
-import type { BasemapID, LayerId, LayerStack, Message, Report } from '@types';
+import type { Alert, BasemapID, LayerId, LayerStack, Message, Report } from '@types';
 import {
   fetchLines,
   fetchPoints,
@@ -14,6 +14,7 @@ import {
   RequestCache,
 } from '@utils';
 import { uniqueId } from 'lodash';
+import { v4 as uuid } from 'uuid';
 
 import {
   DEFAULT_CONTEXT_VALUE,
@@ -23,6 +24,9 @@ import {
 
 import '@styles/main.scss';
 
+// Num minutes * ms in one minute
+const AUTH_TIMEOUT = 60 * (60 * 1000);
+
 interface Props {
   ticketNumber: number | null;
 }
@@ -31,6 +35,21 @@ class BaseTicketViewer extends React.Component<Props, TicketViewerContextType> {
   state: TicketViewerContextType = { ...DEFAULT_CONTEXT_VALUE };
 
   cache?: RequestCache;
+
+  authTimeout: ReturnType<typeof setTimeout>;
+
+  constructor(props: Props) {
+    super(props);
+
+    this.authTimeout = setTimeout(
+      () =>
+        this.addAlertDialog({
+          description: 'Please refresh your browser to keep using the ticket viewer.',
+          title: 'Timeout Warning',
+        }),
+      AUTH_TIMEOUT,
+    );
+  }
 
   componentDidMount(): void {
     const { ticketNumber } = this.props;
@@ -85,6 +104,15 @@ class BaseTicketViewer extends React.Component<Props, TicketViewerContextType> {
     };
     const messages = [...this.state.messages, messageWithId];
     this.setState({ messages });
+  };
+
+  addAlertDialog = (alert: Omit<Alert, 'id'>) => {
+    const alertWithId: Alert = {
+      ...alert,
+      id: uuid(),
+    };
+    const alerts = [...this.state.alerts, alertWithId];
+    this.setState({ alerts });
   };
 
   async fetchReport() {
@@ -151,6 +179,9 @@ class BaseTicketViewer extends React.Component<Props, TicketViewerContextType> {
           />
           <MenuBar onToggleLayer={this.onToggleLayer} onToggleBasemap={this.onToggleBasemap} />
           <Toast messages={this.state.messages} />
+          {this.state.alerts.map((alert) => (
+            <AlertDialog key={alert.id} {...alert} />
+          ))}
         </div>
       </TicketViewerContext.Provider>
     );

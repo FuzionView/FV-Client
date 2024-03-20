@@ -1,3 +1,4 @@
+export { AlertDialog } from './AlertDialog/AlertDialog';
 export { Button } from './Button/Button';
 export { DialogBase } from './DialogBase/DialogBase';
 export { LayersDialog } from './LayersDialog/LayersDialog';

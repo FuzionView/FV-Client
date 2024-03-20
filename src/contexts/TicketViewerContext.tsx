@@ -1,6 +1,14 @@
 import React from 'react';
 import { BASEMAPS, LAYERS } from '@constants';
-import { BasemapStack, FacilityOperator, LayerStack, Message, Report, TicketFeature } from '@types';
+import {
+  Alert,
+  BasemapStack,
+  FacilityOperator,
+  LayerStack,
+  Message,
+  Report,
+  TicketFeature,
+} from '@types';
 import { FeatureCollection, Polygon } from 'geojson';
 
 export interface TicketViewerContextType {
@@ -13,9 +21,11 @@ export interface TicketViewerContextType {
   ticketGeom: TicketFeature | null;
   bufferGeom: Polygon | null;
   messages: Message[];
+  alerts: Alert[];
 }
 
 export const DEFAULT_CONTEXT_VALUE: TicketViewerContextType = {
+  alerts: [],
   basemaps: { ...BASEMAPS },
   bufferGeom: null,
   facilityOperators: [],

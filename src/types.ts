@@ -98,3 +98,9 @@ export interface Message {
   title: string;
   content: React.ReactNode | string;
 }
+
+export interface Alert {
+  id: string;
+  title: string;
+  description: string;
+}
