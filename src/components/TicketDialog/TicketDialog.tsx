@@ -85,13 +85,13 @@ export class TicketDialog extends React.Component<Props, State> {
     return <span className="material-symbols-outlined">info</span>;
   }
 
-  get facilityOperatorTable() {
+  get datasetProviderTable() {
     const numFeaturesByOwner = getNumFeaturesByOwner(this.context.report);
 
     return (
       <section>
         <table className="fo-table">
-          <caption>Dataset Owners</caption>
+          <caption>Dataset Providers</caption>
           <thead>
             <tr>
               <th>Owner Name</th>
@@ -184,7 +184,7 @@ export class TicketDialog extends React.Component<Props, State> {
       <div className="flex-container">
         {this.gsocTicketForm}
         {this.ticketMetadata}
-        {this.facilityOperatorTable}
+        {this.datasetProviderTable}
         {this.downloadButtons}
       </div>
     );
