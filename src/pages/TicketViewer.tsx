@@ -41,6 +41,7 @@ class BaseTicketViewer extends React.Component<Props, TicketViewerContextType> {
   constructor(props: Props) {
     super(props);
 
+    // TODO: update this per Jim's comment
     this.authTimeout = setTimeout(
       () =>
         this.addAlertDialog({
