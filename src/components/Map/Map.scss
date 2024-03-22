@@ -12,7 +12,7 @@
 
 .leaflet-popup-content {
   font-family: $font-family;
-  font-size: $font-size-6;
+  font-size: var(--font-size-1);
 
   table {
     td:first-child {
@@ -97,13 +97,12 @@
 
   // all custom controls (Locator, ZoomToTicket, etc)
   &.custom-control {
-    background-color: white;
-    border: 2px solid rgba(0, 0, 0, 0.2);
-
-    &:hover {
-      cursor: pointer;
-      i {
-        color: $lightBlue;
+    button {
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      &:hover {
+        i {
+          color: $lightBlue;
+        }
       }
     }
 
@@ -123,7 +122,15 @@
 
   &.leaflet-control-zoom {
     border: 2px solid rgba(0, 0, 0, 0.2);
-    border-radius: 0;
+    border-radius: 8px;
+    .leaflet-control-zoom-in {
+      border-top-left-radius: 8px !important;
+      border-top-right-radius: 8px !important;
+    }
+    .leaflet-control-zoom-out {
+      border-bottom-left-radius: 8px !important;
+      border-bottom-right-radius: 8px !important;
+    }
   }
 
   &.locator-control {

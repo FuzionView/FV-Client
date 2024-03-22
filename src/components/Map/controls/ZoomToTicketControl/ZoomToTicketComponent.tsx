@@ -1,6 +1,6 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { Tooltip } from '@components';
+import { IconButton, Tooltip } from '@radix-ui/themes';
 import { LeafletBBox, Message } from '@types';
 import L from 'leaflet';
 
@@ -24,8 +24,10 @@ export class ZoomToTicketComponent extends React.Component<Props, State> {
   renderContent() {
     const iconClass = ['fg-search-feature'].join(' ');
     return (
-      <Tooltip contents={'Zoom to ticket boundary'} side={'right'}>
-        <i className={iconClass} onClick={this.onClick} />
+      <Tooltip content={'Zoom to ticket boundary'} side={'right'}>
+        <IconButton variant="surface" color="gray">
+          <i className={iconClass} onClick={this.onClick} />
+        </IconButton>
       </Tooltip>
     );
   }

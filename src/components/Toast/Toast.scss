@@ -79,11 +79,9 @@ $half-padding: 8px;
 
       .material-symbols-outlined {
         padding: 0;
-        font-size: $font-size-4;
+        font-size: var(--font-size-3);
       }
     }
-  }
-  &.description {
   }
 }
 

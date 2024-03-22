@@ -1,5 +1,4 @@
 export { AlertDialog } from './AlertDialog/AlertDialog';
-export { Button } from './Button/Button';
 export { DialogBase } from './DialogBase/DialogBase';
 export { LayersDialog } from './LayersDialog/LayersDialog';
 export { Map } from './Map/Map';
@@ -8,4 +7,3 @@ export type { SelectOption } from './Select/Select';
 export { Select } from './Select/Select';
 export { TicketDialog } from './TicketDialog/TicketDialog';
 export { Toast } from './Toast/Toast';
-export { Tooltip } from './Tooltip/Tooltip';

@@ -42,7 +42,7 @@ const COLUMNS = [
 
 const requestPrefix = getProxyPrefix();
 
-class Admin extends React.Component<Props, State> {
+export class Admin extends React.Component<Props, State> {
   state: State = {
     tickets: undefined,
   };
@@ -69,5 +69,3 @@ class Admin extends React.Component<Props, State> {
     );
   }
 }
-
-export { Admin };

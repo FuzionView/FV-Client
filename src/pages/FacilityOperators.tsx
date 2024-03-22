@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { Table } from '@radix-ui/themes';
 import { getProxyPrefix } from '@utils';
 
 import '@styles/main.scss';
@@ -72,37 +73,37 @@ class BaseFacilityOperatorList extends React.Component<Props, State> {
     if (!ownerInfo) return null;
 
     return (
-      <table>
-        <thead>
-          <tr>
-            <th>Ticket Number</th>
-            <th>Created</th>
-            <th>Published</th>
-            <th>Expires</th>
-            <th>Ticket Type</th>
-            <th>View in Map</th>
-          </tr>
-        </thead>
-        <tbody>
+      <Table.Root variant="surface">
+        <Table.Header>
+          <Table.Row>
+            <Table.ColumnHeaderCell>Ticket Number</Table.ColumnHeaderCell>
+            <Table.ColumnHeaderCell>Created</Table.ColumnHeaderCell>
+            <Table.ColumnHeaderCell>Published</Table.ColumnHeaderCell>
+            <Table.ColumnHeaderCell>Expires</Table.ColumnHeaderCell>
+            <Table.ColumnHeaderCell>Ticket Type</Table.ColumnHeaderCell>
+            <Table.ColumnHeaderCell>View in Map</Table.ColumnHeaderCell>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
           {Object.entries(ownerInfo.tickets ?? {}).map(([ticket_no, ticket]) => {
             const { created_at, publish_date, purge_date, ticket_type } = ticket;
             return (
-              <tr key={ticket_no}>
-                <td>{ticket_no}</td>
-                <td>{makePrettyDate(created_at)}</td>
-                <td>{makePrettyDate(publish_date)}</td>
-                <td>{makePrettyDate(purge_date)}</td>
-                <td>{ticket_type}</td>
-                <td className="link-to-map">
+              <Table.Row key={ticket_no}>
+                <Table.Cell>{ticket_no}</Table.Cell>
+                <Table.Cell>{makePrettyDate(created_at)}</Table.Cell>
+                <Table.Cell>{makePrettyDate(publish_date)}</Table.Cell>
+                <Table.Cell>{makePrettyDate(purge_date)}</Table.Cell>
+                <Table.Cell>{ticket_type}</Table.Cell>
+                <Table.Cell className="link-to-map">
                   <Link to={`../../ticket/${ticket_no}`}>
                     <i className="fg-map-share-alt" />
                   </Link>
-                </td>
-              </tr>
+                </Table.Cell>
+              </Table.Row>
             );
           })}
-        </tbody>
-      </table>
+        </Table.Body>
+      </Table.Root>
     );
   }
 

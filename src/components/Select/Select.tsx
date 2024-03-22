@@ -1,12 +1,10 @@
 import React from 'react';
-import { Button } from '@components';
-import * as S from '@radix-ui/react-select';
+import { Select as S } from '@radix-ui/themes';
 
-import { Option, Props as OptionProps } from './Option';
-
-import './Select.scss';
-
-export type SelectOption = Pick<OptionProps, 'label' | 'value'>;
+export type SelectOption = {
+  value: string;
+  label: string;
+};
 
 interface Props {
   placeholder?: string;
@@ -41,24 +39,18 @@ export class Select extends React.Component<Props, State> {
   render() {
     return (
       <S.Root defaultValue={this.state.current.value} onValueChange={this.onSelectItem}>
-        <S.Trigger className="select trigger" asChild>
-          <Button rightIconName="expand_more">
-            {this.state.current.label ?? this.props.placeholder}
-          </Button>
-        </S.Trigger>
+        <S.Trigger />
         <S.Content className="select content">
-          <S.Viewport className="select viewport">
-            <S.Group className="select group">
-              <S.Label className="select label">Select Data Type</S.Label>
-              {this.props.options.map(({ label, value }) => (
-                <Option label={label} value={value} key={value} />
-              ))}
-            </S.Group>
-          </S.Viewport>
+          <S.Group className="select group">
+            <S.Label className="select label">Select Data Type</S.Label>
+            {this.props.options.map(({ label, value }) => (
+              <S.Item value={value} key={value}>
+                {label}
+              </S.Item>
+            ))}
+          </S.Group>
         </S.Content>
       </S.Root>
     );
   }
 }
-
-export default Select;

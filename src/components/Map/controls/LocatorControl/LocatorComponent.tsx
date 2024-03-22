@@ -1,6 +1,6 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { Tooltip } from '@components';
+import { IconButton, Tooltip } from '@radix-ui/themes';
 import { Message } from '@types';
 import L from 'leaflet';
 
@@ -46,8 +46,10 @@ export class LocatorComponent extends React.Component<Props, State> {
   renderContent() {
     const iconClass = ['fg-location-on', this.state.locationInProgress ? 'spin' : ''].join(' ');
     return (
-      <Tooltip contents={'Zoom to current location'} side={'right'}>
-        <i className={iconClass} onClick={this.onClick} />
+      <Tooltip content={'Zoom to current location'} side={'right'}>
+        <IconButton variant="surface" color="gray">
+          <i className={iconClass} onClick={this.onClick} />
+        </IconButton>
       </Tooltip>
     );
   }

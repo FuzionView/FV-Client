@@ -1,5 +1,6 @@
 import React from 'react';
 import { LayersDialog, TicketDialog } from '@components';
+import { Card, Flex } from '@radix-ui/themes';
 import { BasemapID, LayerId } from '@types';
 
 import { TicketViewerContext } from '../../contexts/TicketViewerContext';
@@ -19,18 +20,18 @@ export class MenuBar extends React.Component<Props> {
   render() {
     return (
       <div className="menu-bar">
-        <div className="menu-bar-title">
+        <Card className="menu-bar-title">
           <div className="title-label">Ticket #</div>
           <div className="title-number">{this.context.ticketNumber}</div>
-        </div>
+        </Card>
         <div className="spacer" />
-        <div className="menu-bar-buttons">
+        <Flex gap="1" className="menu-bar-buttons" direction="column">
           <TicketDialog />
           <LayersDialog
             onToggleLayer={this.props.onToggleLayer}
             onToggleBasemap={this.props.onToggleBasemap}
           />
-        </div>
+        </Flex>
       </div>
     );
   }

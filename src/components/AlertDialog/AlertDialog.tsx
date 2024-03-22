@@ -1,9 +1,6 @@
 import React from 'react';
-import { Button } from '@components';
-import * as A from '@radix-ui/react-alert-dialog';
+import { AlertDialog as A, Button, Flex } from '@radix-ui/themes';
 import { Alert } from '@types';
-
-import './AlertDialog.scss';
 
 interface State {
   open: boolean;
@@ -27,18 +24,17 @@ export class AlertDialog extends React.Component<Alert> {
 
     return (
       <A.Root open>
-        <A.Portal>
-          <A.Overlay className="alert-dialog-overlay" />
-          <A.Content className="alert-dialog-content">
-            <A.Title>{this.props.title}</A.Title>
-            <A.Description>{this.props.description}</A.Description>
-            <div className="action-buttons">
-              <A.Action asChild>
-                <Button onClick={this.close}>Confirm</Button>
-              </A.Action>
-            </div>
-          </A.Content>
-        </A.Portal>
+        <A.Content className="alert-dialog-content">
+          <A.Title>{this.props.title}</A.Title>
+          <A.Description>{this.props.description}</A.Description>
+          <Flex gap="3" mt="4" justify="end">
+            <A.Action>
+              <Button variant="solid" onClick={this.close}>
+                Confirm
+              </Button>
+            </A.Action>
+          </Flex>
+        </A.Content>
       </A.Root>
     );
   }

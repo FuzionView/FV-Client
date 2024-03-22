@@ -1,12 +1,10 @@
 import React from 'react';
-import { Button, DialogBase, Select } from '@components';
+import { DialogBase, Select, SelectOption } from '@components';
+import { Button, Flex, Heading, IconButton, Table } from '@radix-ui/themes';
 import { Report } from '@types';
 import { getBboxFromReport } from '@utils';
 
 import { TicketViewerContext } from '../../contexts/TicketViewerContext';
-import { SelectOption } from '../Select/Select';
-
-import './TicketDialog.scss';
 
 const DOWNLOAD_FORMAT_OPTIONS: SelectOption[] = [
   { label: 'GeoJSON', value: 'application/json' },
@@ -82,39 +80,44 @@ export class TicketDialog extends React.Component<Props, State> {
   downloadLines = () => this.downloadData('ms:features_lines');
 
   get trigger() {
-    return <span className="material-symbols-outlined">info</span>;
+    return (
+      <IconButton size="4" variant="surface" color="gray">
+        <span className="material-symbols-outlined">info</span>
+      </IconButton>
+    );
   }
 
   get datasetProviderTable() {
     const numFeaturesByOwner = getNumFeaturesByOwner(this.context.report);
 
     return (
-      <section>
-        <table className="fo-table">
-          <caption>Dataset Providers</caption>
-          <thead>
-            <tr>
-              <th>Owner Name</th>
-              <th>Number of Features</th>
-            </tr>
-          </thead>
-          <tbody>
+      <Flex gap="1" direction="column">
+        <Heading size="4">Dataset Providers</Heading>
+        <Table.Root variant="surface">
+          <Table.Header>
+            <Table.Row>
+              <Table.ColumnHeaderCell>Owner Name</Table.ColumnHeaderCell>
+              <Table.ColumnHeaderCell>Number of Features</Table.ColumnHeaderCell>
+            </Table.Row>
+          </Table.Header>
+
+          <Table.Body>
             {Object.entries(numFeaturesByOwner).map(([name, numFeatures]) => (
-              <tr key={name}>
-                <td>{name}</td>
-                <td>{numFeatures}</td>
-              </tr>
+              <Table.Row key={name}>
+                <Table.Cell>{name}</Table.Cell>
+                <Table.Cell>{numFeatures}</Table.Cell>
+              </Table.Row>
             ))}
-          </tbody>
-        </table>
-      </section>
+          </Table.Body>
+        </Table.Root>
+      </Flex>
     );
   }
 
   get gsocTicketForm() {
     return (
-      <section>
-        <div className="section-title">Links</div>
+      <Flex gap="1" direction="column">
+        <Heading size="4">Links</Heading>
         <form
           target="_blank"
           action="https://www.searchandstatus.com/morecApp/servlet/SearchAndStatus"
@@ -124,32 +127,32 @@ export class TicketDialog extends React.Component<Props, State> {
           <input type="hidden" name="ticketNumber" value={String(this.context.ticketNumber)} />
           <input type="hidden" name="db" value="mn" />
           <input type="hidden" name="Search" value="Search" />
-          <Button iconName="quick_reference_all" onClick={this.submitTicketForm}>
+          <Button onClick={this.submitTicketForm} variant="soft">
+            <span className="material-symbols-outlined">quick_reference_all</span>
             View GSOC Ticket
           </Button>
         </form>
-      </section>
+      </Flex>
     );
   }
 
-  // TEMP: placeholder until endpoint exists
   get ticketMetadata() {
     return (
-      <section>
-        <table className="ticket-metadata-table">
-          <caption>Ticket Information</caption>
-          <tbody>
-            <tr>
-              <td>Ticket Number</td>
-              <td>{this.context.ticketNumber}</td>
-            </tr>
-            <tr>
-              <td>Ticket Type</td>
-              <td>{this.context.report?.ticket_type}</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
+      <Flex gap="1" direction="column">
+        <Heading size="4">Ticket Information</Heading>
+        <Table.Root variant="surface">
+          <Table.Body>
+            <Table.Row>
+              <Table.RowHeaderCell>Ticket Number</Table.RowHeaderCell>
+              <Table.RowHeaderCell>{this.context.ticketNumber}</Table.RowHeaderCell>
+            </Table.Row>
+            <Table.Row>
+              <Table.RowHeaderCell>Ticket Type</Table.RowHeaderCell>
+              <Table.RowHeaderCell>{this.context.report?.ticket_type}</Table.RowHeaderCell>
+            </Table.Row>
+          </Table.Body>
+        </Table.Root>
+      </Flex>
     );
   }
 
@@ -157,36 +160,39 @@ export class TicketDialog extends React.Component<Props, State> {
     if (!this.context.report) return null;
 
     return (
-      <section>
-        <div className="section-title">Downloads</div>
-        <div className="download-buttons">
+      <Flex gap="1" direction="column">
+        <Heading size="4">Downloads</Heading>
+        <Flex gap="1" wrap="wrap">
           <Select
             options={DOWNLOAD_FORMAT_OPTIONS}
             defaultValue={DOWNLOAD_FORMAT_OPTIONS[0]}
             onChange={this.onDownloadFormatChange}
           />
-          <Button iconName="Download" onClick={this.downloadPoints}>
-            Download Points
+          <Button onClick={this.downloadPoints} variant="soft">
+            <span className="material-symbols-outlined">Download</span>
+            Points
           </Button>
-          <Button iconName="Download" onClick={this.downloadPolygons}>
-            Download Polygons
+          <Button onClick={this.downloadPolygons} variant="soft">
+            <span className="material-symbols-outlined">Download</span>
+            Polygons
           </Button>
-          <Button iconName="Download" onClick={this.downloadLines}>
-            Download Lines
+          <Button onClick={this.downloadLines} variant="soft">
+            <span className="material-symbols-outlined">Download</span>
+            Lines
           </Button>
-        </div>
-      </section>
+        </Flex>
+      </Flex>
     );
   }
 
   get content() {
     return (
-      <div className="flex-container">
-        {this.gsocTicketForm}
+      <Flex gap="3" direction="column">
         {this.ticketMetadata}
         {this.datasetProviderTable}
+        {this.gsocTicketForm}
         {this.downloadButtons}
-      </div>
+      </Flex>
     );
   }
 
