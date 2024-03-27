@@ -15,7 +15,6 @@ import {
 import { getProxyPrefix } from '@utils';
 import { FeatureCollection, Polygon } from 'geojson';
 import L from 'leaflet';
-import { tileLayerOffline } from 'leaflet.offline';
 import { debounce } from 'lodash';
 import proj4 from 'proj4';
 
