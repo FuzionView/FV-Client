@@ -85,20 +85,19 @@ export class Map extends React.Component<Props, State> {
       maxZoom: 25,
       transparent: true,
     }),
-    // Our server is incredibly slow and zooming into a ticket seems to make the
-    // server fail. Using OSM-hosted tiles until we have a better solution.
-    // osm: L.tileLayer.wms(`${getProxyPrefix()}/maps/basemaps/osm-default.map?`, {
-    //   crs: L.CRS.EPSG4326,
-    //   format: 'image/png',
-    //   layers: 'default',
-    //   maxZoom: 25,
-    //   transparent: true,
-    // }),
-    osm: tileLayerOffline('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution:
-        '&copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap contributors</a>',
-      maxZoom: 19,
+    osm: L.tileLayer.wms(`${getProxyPrefix()}/maps/basemaps/osm-default.map?`, {
+      crs: L.CRS.EPSG4326,
+      format: 'image/png',
+      layers: 'default',
+      maxZoom: 25,
+      transparent: true,
     }),
+    // fallback for when the SharedGeo osm tiles are not loading
+    // osm: tileLayerOffline('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    //   attribution:
+    //     '&copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+    //   maxZoom: 19,
+    // }),
   };
 
   featureLayers: Record<LayerId, L.GeoJSON> = {

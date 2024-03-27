@@ -1,4 +1,3 @@
-@import url('@styles/fonts/fira-sans.css');
 @import url('@styles/fonts/material-symbols-outlined.css');
 @import url('@modules/font-gis/css/font-gis.css');
 @import url('@modules/leaflet/dist/leaflet.css');
@@ -9,6 +8,8 @@ body {
   margin: 0;
   padding: 0;
   height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI (Custom)', Roboto, 'Helvetica Neue',
+    'Open Sans (Custom)', system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
 }
 
 body {

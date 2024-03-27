@@ -1,7 +1,7 @@
 import React from 'react';
 import { DialogBase } from '@components';
-import { Badge, Box, Card, Flex, Heading, IconButton } from '@radix-ui/themes';
-import { BasemapID, LayerId, Owner, ReportLayer } from '@types';
+import { Badge, Box, Card, Flex, Heading, IconButton, Tooltip } from '@radix-ui/themes';
+import { LayerId, Owner, ReportLayer } from '@types';
 
 import { TicketViewerContext } from '../../contexts/TicketViewerContext';
 
@@ -9,7 +9,6 @@ import './LayersDialog.scss';
 
 interface Props {
   onToggleLayer: (id: LayerId) => void;
-  onToggleBasemap: (id: BasemapID) => void;
 }
 
 const getNumFeaturesForOwner = (owner: Owner) =>
@@ -26,7 +25,9 @@ export class LayersDialog extends React.Component<Props> {
   get trigger() {
     return (
       <IconButton size="4" variant="surface" color="gray">
-        <i className="fg-layer-stack" />
+        <Tooltip content="Layers" side="left" sideOffset={16}>
+          <i className="fg-layer-stack" />
+        </Tooltip>
       </IconButton>
     );
   }
@@ -58,34 +59,9 @@ export class LayersDialog extends React.Component<Props> {
                 <Flex gap="2">
                   <i className="fg-circle" style={{ color }} />
                   {name}
-                  <Box grow="1" />
+                  <Box flexGrow="1" />
                   <Badge color="gray">{numFeatures || 'no data'}</Badge>
                 </Flex>
-              </Flex>
-            </Card>
-          );
-        })}
-      </Flex>
-    );
-  }
-
-  get basemaps() {
-    return (
-      <Flex gap="1" direction="column">
-        {Object.values(this.context.basemaps).map((basemap) => {
-          const { id, name, visible } = basemap;
-          const onClick = () => this.props.onToggleBasemap(id);
-          return (
-            <Card
-              key={id}
-              data-visible={visible}
-              data-disabled={false}
-              className="list-item"
-              onClick={onClick}
-            >
-              <Flex gap="1">
-                <i className="fg-layer-landcover" />
-                {name}
               </Flex>
             </Card>
           );
@@ -99,8 +75,6 @@ export class LayersDialog extends React.Component<Props> {
       <Flex gap="2" direction="column">
         <Heading size="4">Features</Heading>
         {this.featureLayers}
-        <Heading size="4">Basemaps</Heading>
-        {this.basemaps}
       </Flex>
     );
   }

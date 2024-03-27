@@ -1,6 +1,6 @@
 import React from 'react';
 import { DialogBase, Select, SelectOption } from '@components';
-import { Button, Flex, Heading, IconButton, Table } from '@radix-ui/themes';
+import { Button, Flex, Heading, IconButton, Table, Tooltip } from '@radix-ui/themes';
 import { Report } from '@types';
 import { getBboxFromReport } from '@utils';
 
@@ -82,7 +82,9 @@ export class TicketDialog extends React.Component<Props, State> {
   get trigger() {
     return (
       <IconButton size="4" variant="surface" color="gray">
-        <span className="material-symbols-outlined">info</span>
+        <Tooltip content="Ticket Info" side="left" sideOffset={16}>
+          <span className="material-symbols-outlined">info</span>
+        </Tooltip>
       </IconButton>
     );
   }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { LayersDialog, TicketDialog } from '@components';
+import { BasemapPopover, LayersDialog, TicketDialog } from '@components';
 import { Card, Flex } from '@radix-ui/themes';
 import { BasemapID, LayerId } from '@types';
 
@@ -27,10 +27,8 @@ export class MenuBar extends React.Component<Props> {
         <div className="spacer" />
         <Flex gap="1" className="menu-bar-buttons" direction="column">
           <TicketDialog />
-          <LayersDialog
-            onToggleLayer={this.props.onToggleLayer}
-            onToggleBasemap={this.props.onToggleBasemap}
-          />
+          <LayersDialog onToggleLayer={this.props.onToggleLayer} />
+          <BasemapPopover onToggleBasemap={this.props.onToggleBasemap} />
         </Flex>
       </div>
     );
