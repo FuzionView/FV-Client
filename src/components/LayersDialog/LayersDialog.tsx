@@ -24,7 +24,7 @@ export class LayersDialog extends React.Component<Props> {
 
   get trigger() {
     return (
-      <IconButton size="4" variant="surface" color="gray">
+      <IconButton size="4" variant="surface" color="gray" aria-label="Open Layers Dialog">
         <Tooltip content="Layers" side="left" sideOffset={16}>
           <i className="fg-layer-stack" />
         </Tooltip>

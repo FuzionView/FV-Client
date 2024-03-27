@@ -20,12 +20,12 @@ export class MenuBar extends React.Component<Props> {
   render() {
     return (
       <div className="menu-bar">
-        <Card className="menu-bar-title">
+        <Card className="menu-bar-title" role="heading" aria-level={1}>
           <div className="title-label">Ticket #</div>
           <div className="title-number">{this.context.ticketNumber}</div>
         </Card>
         <div className="spacer" />
-        <Flex gap="1" className="menu-bar-buttons" direction="column">
+        <Flex gap="1" className="menu-bar-buttons" direction="column" role="navigation">
           <TicketDialog />
           <LayersDialog onToggleLayer={this.props.onToggleLayer} />
           <BasemapPopover onToggleBasemap={this.props.onToggleBasemap} />

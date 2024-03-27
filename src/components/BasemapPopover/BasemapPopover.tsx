@@ -19,7 +19,7 @@ export class BasemapPopover extends React.Component<Props> {
     return (
       <Popover.Root>
         <Popover.Trigger className="basemap-popover trigger">
-          <IconButton size="4" variant="surface" color="gray">
+          <IconButton size="4" variant="surface" color="gray" aria-label="Change Basemap">
             <Tooltip content="Basemaps" side="left" sideOffset={16}>
               <i className="fg-layer-landcover" />
             </Tooltip>

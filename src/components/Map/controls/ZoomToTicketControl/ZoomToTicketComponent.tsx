@@ -25,7 +25,7 @@ export class ZoomToTicketComponent extends React.Component<Props, State> {
     const iconClass = ['fg-search-feature'].join(' ');
     return (
       <Tooltip content={'Zoom to ticket boundary'} side={'right'}>
-        <IconButton variant="surface" color="gray">
+        <IconButton variant="surface" color="gray" aria-label="Zoom to ticket boundary button">
           <i className={iconClass} onClick={this.onClick} />
         </IconButton>
       </Tooltip>

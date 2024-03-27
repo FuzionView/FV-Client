@@ -81,7 +81,12 @@ export class TicketDialog extends React.Component<Props, State> {
 
   get trigger() {
     return (
-      <IconButton size="4" variant="surface" color="gray">
+      <IconButton
+        size="4"
+        variant="surface"
+        color="gray"
+        aria-label="Open Ticket Information Dialog"
+      >
         <Tooltip content="Ticket Info" side="left" sideOffset={16}>
           <span className="material-symbols-outlined">info</span>
         </Tooltip>
@@ -116,24 +121,32 @@ export class TicketDialog extends React.Component<Props, State> {
     );
   }
 
-  get gsocTicketForm() {
+  get links() {
     return (
-      <Flex gap="1" direction="column">
+      <Flex direction={'column'} gap="1">
         <Heading size="4">Links</Heading>
-        <form
-          target="_blank"
-          action="https://www.searchandstatus.com/morecApp/servlet/SearchAndStatus"
-          method="post"
-          id="gsoc-form"
-        >
-          <input type="hidden" name="ticketNumber" value={String(this.context.ticketNumber)} />
-          <input type="hidden" name="db" value="mn" />
-          <input type="hidden" name="Search" value="Search" />
-          <Button onClick={this.submitTicketForm} variant="soft">
-            <span className="material-symbols-outlined">quick_reference_all</span>
-            View GSOC Ticket
-          </Button>
-        </form>
+        <Flex gap="1" wrap="wrap">
+          <form
+            target="_blank"
+            action="https://www.searchandstatus.com/morecApp/servlet/SearchAndStatus"
+            method="post"
+            id="gsoc-form"
+          >
+            <input type="hidden" name="ticketNumber" value={String(this.context.ticketNumber)} />
+            <input type="hidden" name="db" value="mn" />
+            <input type="hidden" name="Search" value="Search" />
+            <Button onClick={this.submitTicketForm} variant="soft">
+              <span className="material-symbols-outlined">quick_reference_all</span>
+              View GSOC Ticket
+            </Button>
+          </form>
+          <a href="https://fuzionview.github.io/FV-Docs/">
+            <Button variant="soft">
+              <span className="material-symbols-outlined">help</span>
+              Help
+            </Button>
+          </a>
+        </Flex>
       </Flex>
     );
   }
@@ -192,8 +205,8 @@ export class TicketDialog extends React.Component<Props, State> {
       <Flex gap="3" direction="column">
         {this.ticketMetadata}
         {this.datasetProviderTable}
-        {this.gsocTicketForm}
         {this.downloadButtons}
+        {this.links}
       </Flex>
     );
   }

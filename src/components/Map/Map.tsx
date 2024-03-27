@@ -324,7 +324,7 @@ export class Map extends React.Component<Props, State> {
     return (
       <>
         <div className="map-wrapper">
-          <div id="map" style={this.state.style} />
+          <div id="map" style={this.state.style} role="main" />
         </div>
         <LocatorComponent map={this.map} addMessage={this.props.addMessage} />
         <ZoomToTicketComponent
