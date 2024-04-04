@@ -22,7 +22,7 @@ import {
   TicketViewerContextType,
 } from '../contexts/TicketViewerContext';
 
-import '@styles/main.scss';
+import './TicketViewer.scss';
 
 // Num minutes * ms in one minute
 const AUTH_TIMEOUT = 60 * (60 * 1000);

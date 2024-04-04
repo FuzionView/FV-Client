@@ -3,7 +3,7 @@ import DataGrid from 'react-data-grid';
 import { getProxyPrefix } from '@utils';
 import { Feature, MultiPolygon } from 'geojson';
 
-import '@styles/admin.scss';
+import './Admin.scss';
 import 'react-data-grid/lib/styles.css';
 
 interface TicketProperties {

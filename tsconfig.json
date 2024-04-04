@@ -24,14 +24,12 @@
     "paths": {
       "@components": ["./src/components"],
       "@constants": ["./src/constants"],
-      "@context": ["./src/AppContext"],
       "@modules": ["./node_modules"],
       "@router": ["./src/router"],
       "@styles": ["./src/styles"],
       "@types": ["./src/types"],
       "@utils": ["./src/utils"],
-      "@pages": ["./src/pages"],
-      "@contexts": ["./src/contexts"]
+      "@pages": ["./src/pages"]
     }
   },
   "include": [".eslintrc.cjs", "src"],

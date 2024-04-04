@@ -9,6 +9,7 @@ import { TicketViewerContext } from '../../contexts/TicketViewerContext';
 const DOWNLOAD_FORMAT_OPTIONS: SelectOption[] = [
   { label: 'GeoJSON', value: 'application/json' },
   { label: 'Shapefile', value: 'SHAPEZIP' },
+  { label: 'GeoPackage', value: 'application/geopackage+sqlite3' },
 ];
 
 const BASE_DOWNLOAD_OPTIONS = {

@@ -1,10 +1,9 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Table } from '@radix-ui/themes';
+import { Box, Table } from '@radix-ui/themes';
 import { getProxyPrefix } from '@utils';
 
-import '@styles/main.scss';
-import '@styles/facilityOperators.scss';
+import './DataProviders.scss';
 
 interface Dataset {
   attempt: number;
@@ -109,11 +108,11 @@ class BaseFacilityOperatorList extends React.Component<Props, State> {
 
   render() {
     return (
-      <div className="facility-operators-page">
+      <Box className="data-providers-page" p="4">
         {this.state.ownerInfo?.owner_name && <h1>{this.state.ownerInfo.owner_name}</h1>}
         <h2>Ticket Listing</h2>
         {this.ticketTable}
-      </div>
+      </Box>
     );
   }
 }

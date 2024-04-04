@@ -1,5 +1,5 @@
 import React from 'react';
-import { Flex, IconButton, Popover, RadioCards, Tooltip } from '@radix-ui/themes';
+import { Box, Flex, IconButton, Popover, RadioCards, Text, Tooltip } from '@radix-ui/themes';
 import { BasemapID } from '@types';
 
 import { TicketViewerContext } from '../../contexts/TicketViewerContext';
@@ -26,8 +26,11 @@ export class BasemapPopover extends React.Component<Props> {
           </IconButton>
         </Popover.Trigger>
         <Popover.Content className="basemap-popover content">
-          <Flex gap="1" direction="column">
-            <RadioCards.Root value={currentBasemap}>
+          <Flex direction="column" gap="1">
+            <Box>
+              <Text weight="bold">Basemaps</Text>
+            </Box>
+            <RadioCards.Root value={currentBasemap} style={{ justifyContent: 'start' }} gap="2">
               {Object.values(this.context.basemaps).map((basemap) => {
                 const { id, name } = basemap;
                 const onClick = () => this.props.onToggleBasemap(id);

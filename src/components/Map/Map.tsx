@@ -82,6 +82,7 @@ export class Map extends React.Component<Props, State> {
       format: 'image/png',
       layers: 'mncomp',
       maxZoom: 25,
+      tileSize: 1024,
       transparent: true,
     }),
     osm: L.tileLayer.wms(`${getProxyPrefix()}/maps/basemaps/osm-default.map?`, {
@@ -89,6 +90,7 @@ export class Map extends React.Component<Props, State> {
       format: 'image/png',
       layers: 'default',
       maxZoom: 25,
+      tileSize: 1024,
       transparent: true,
     }),
     // fallback for when the SharedGeo osm tiles are not loading
