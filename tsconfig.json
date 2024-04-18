@@ -29,7 +29,8 @@
       "@styles": ["./src/styles"],
       "@types": ["./src/types"],
       "@utils": ["./src/utils"],
-      "@pages": ["./src/pages"]
+      "@pages": ["./src/pages"],
+      "@store": ["./src/store"]
     }
   },
   "include": [".eslintrc.cjs", "src"],

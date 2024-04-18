@@ -1,10 +1,9 @@
 import React from 'react';
 import { DialogBase, Select, SelectOption } from '@components';
 import { Button, Flex, Heading, IconButton, Table, Tooltip } from '@radix-ui/themes';
+import { useTicketViewerStore } from '@store';
 import { Report } from '@types';
 import { getBboxFromReport } from '@utils';
-
-import { TicketViewerContext } from '../../contexts/TicketViewerContext';
 
 const DOWNLOAD_FORMAT_OPTIONS: SelectOption[] = [
   { label: 'GeoJSON', value: 'application/json' },
@@ -31,17 +30,16 @@ const getNumFeaturesByOwner = (report: Report | null) =>
     {} as Record<string, number>,
   );
 
-interface Props {}
+interface Props {
+  report?: Report;
+  ticketNumber?: string;
+}
 
 interface State {
   downloadFormat: SelectOption['value'];
 }
 
-export class TicketDialog extends React.Component<Props, State> {
-  static contextType = TicketViewerContext;
-
-  declare context: React.ContextType<typeof TicketViewerContext>;
-
+class TicketDialogBase extends React.Component<Props, State> {
   state = {
     downloadFormat: DOWNLOAD_FORMAT_OPTIONS[0].value,
   };
@@ -52,9 +50,9 @@ export class TicketDialog extends React.Component<Props, State> {
   }
 
   downloadData = (typename: string) => {
-    if (!this.context.report) return;
+    if (!this.props.report) return;
 
-    const { report, ticketNumber } = this.context;
+    const { report, ticketNumber } = this.props;
     const rawBbox = getBboxFromReport(report);
     const bbox = [...rawBbox, 'EPSG:3857'].join(',');
     const options = {
@@ -96,7 +94,9 @@ export class TicketDialog extends React.Component<Props, State> {
   }
 
   get datasetProviderTable() {
-    const numFeaturesByOwner = getNumFeaturesByOwner(this.context.report);
+    if (!this.props.report) return null;
+
+    const numFeaturesByOwner = getNumFeaturesByOwner(this.props.report);
 
     return (
       <Flex gap="1" direction="column">
@@ -133,7 +133,7 @@ export class TicketDialog extends React.Component<Props, State> {
             method="post"
             id="gsoc-form"
           >
-            <input type="hidden" name="ticketNumber" value={String(this.context.ticketNumber)} />
+            <input type="hidden" name="ticketNumber" value={String(this.props.ticketNumber)} />
             <input type="hidden" name="db" value="mn" />
             <input type="hidden" name="Search" value="Search" />
             <Button onClick={this.submitTicketForm} variant="soft">
@@ -160,11 +160,11 @@ export class TicketDialog extends React.Component<Props, State> {
           <Table.Body>
             <Table.Row>
               <Table.RowHeaderCell>Ticket Number</Table.RowHeaderCell>
-              <Table.RowHeaderCell>{this.context.ticketNumber}</Table.RowHeaderCell>
+              <Table.RowHeaderCell>{this.props.ticketNumber}</Table.RowHeaderCell>
             </Table.Row>
             <Table.Row>
               <Table.RowHeaderCell>Ticket Type</Table.RowHeaderCell>
-              <Table.RowHeaderCell>{this.context.report?.ticket_type}</Table.RowHeaderCell>
+              <Table.RowHeaderCell>{this.props.report?.ticket_type}</Table.RowHeaderCell>
             </Table.Row>
           </Table.Body>
         </Table.Root>
@@ -173,7 +173,7 @@ export class TicketDialog extends React.Component<Props, State> {
   }
 
   get downloadButtons() {
-    if (!this.context.report) return null;
+    if (!this.props.report) return null;
 
     return (
       <Flex gap="1" direction="column">
@@ -224,3 +224,9 @@ export class TicketDialog extends React.Component<Props, State> {
     );
   }
 }
+
+export const TicketDialog = () => {
+  const state = useTicketViewerStore();
+
+  return <TicketDialogBase ticketNumber={state.ticketNumber} report={state.report} />;
+};

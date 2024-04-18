@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTicketViewerStore } from '@store';
 // @ts-expect-error turf typings don't work for some reason
 import { featureCollection } from '@turf/helpers';
 import {
@@ -20,8 +21,6 @@ import proj4 from 'proj4';
 
 import 'leaflet.offline';
 
-import { TicketViewerContext } from '../../contexts/TicketViewerContext';
-
 import {
   LocatorComponent,
   LocatorControl,
@@ -41,10 +40,10 @@ import './Map.scss';
 interface Props {
   layers: LayerStack;
   basemaps: BasemapStack;
-  report: Report | null;
-  features: (FeatureCollection | null)[] | null;
-  ticketGeom: TicketFeature | null;
-  bufferGeom: Polygon | null;
+  report?: Report;
+  features?: FeatureCollection[];
+  ticketGeom?: TicketFeature;
+  bufferGeom?: Polygon;
   addMessage: (message: Omit<Message, 'id'>) => void;
 }
 
@@ -59,11 +58,7 @@ interface State {
   };
 }
 
-export class Map extends React.Component<Props, State> {
-  static contextType = TicketViewerContext;
-
-  declare context: React.ContextType<typeof TicketViewerContext>;
-
+class MapBase extends React.Component<Props, State> {
   map: L.Map | null = null;
 
   state: State = {
@@ -206,7 +201,7 @@ export class Map extends React.Component<Props, State> {
   }
 
   updateBBox() {
-    if (this.props.report === null) {
+    if (!this.props.report) {
       this.setState({ bbox: undefined });
       return;
     }
@@ -338,3 +333,19 @@ export class Map extends React.Component<Props, State> {
     );
   }
 }
+
+export const Map = () => {
+  const state = useTicketViewerStore();
+
+  return (
+    <MapBase
+      layers={state.layers}
+      basemaps={state.basemaps}
+      report={state.report}
+      features={state.features}
+      ticketGeom={state.ticketGeom}
+      bufferGeom={state.bufferGeom}
+      addMessage={state.addMessage}
+    />
+  );
+};

@@ -1,5 +1,5 @@
 import { createHashRouter, redirectDocument, RouteObject } from 'react-router-dom';
-import { Admin, FacilityOperators, Landing, NotFound, TicketViewer } from '@pages';
+import { Admin, DataProviders, Landing, NotFound, TicketViewer } from '@pages';
 
 export const getBaseName = (): string => {
   const { hostname, pathname } = window.location;
@@ -52,8 +52,8 @@ const routes: RouteObject[] = [
     path: '/ticket/:ticketNumber',
   },
   {
-    element: <FacilityOperators />,
-    path: '/facility-operator/:facilityOperatorId',
+    element: <DataProviders />,
+    path: '/data-provider/:dataProviderId',
   },
   {
     element: <Admin />,

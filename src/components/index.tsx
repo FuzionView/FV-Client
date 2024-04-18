@@ -7,4 +7,4 @@ export { MenuBar } from './MenuBar/MenuBar';
 export type { SelectOption } from './Select/Select';
 export { Select } from './Select/Select';
 export { TicketDialog } from './TicketDialog/TicketDialog';
-export { Toast } from './Toast/Toast';
+export { ToastContainer } from './ToastContainer/ToastContainer';

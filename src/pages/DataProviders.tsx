@@ -1,40 +1,9 @@
-import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Box, Table } from '@radix-ui/themes';
-import { getProxyPrefix } from '@utils';
+
+import { useFetchDataProviderTickets } from '../api/hooks';
 
 import './DataProviders.scss';
-
-interface Dataset {
-  attempt: number;
-  elapsed_time: number;
-  feature_count: number;
-  name: string;
-  status: string;
-}
-
-interface Ticket {
-  created_at: string;
-  datasets: Record<string, Dataset>;
-  feature_count: number;
-  publish_date: string;
-  purge_date: string;
-  ticket_type: string;
-}
-
-interface OwnerInfo {
-  owner_id: string;
-  owner_name: string;
-  tickets: Record<string, Ticket> | null;
-}
-
-interface Props {
-  facilityOperatorId: number;
-}
-
-interface State {
-  ownerInfo: OwnerInfo | undefined;
-}
 
 const makePrettyDate = (dateString: string) =>
   new Date(dateString).toLocaleDateString('en-us', {
@@ -43,35 +12,14 @@ const makePrettyDate = (dateString: string) =>
     year: 'numeric',
   });
 
-const requestPrefix = getProxyPrefix();
+export const DataProviders = () => {
+  const { dataProviderId } = useParams();
+  const { data } = useFetchDataProviderTickets(dataProviderId);
 
-class BaseFacilityOperatorList extends React.Component<Props, State> {
-  state: State = {
-    ownerInfo: undefined,
-  };
-
-  componentDidMount() {
-    this.fetchTicketsForOwner();
-  }
-
-  async fetchTicketsForOwner() {
-    const { facilityOperatorId } = this.props;
-    if (facilityOperatorId) {
-      const response = await fetch(`${requestPrefix}/api/owners/${facilityOperatorId}/status`, {
-        headers: {
-          Accept: 'application/json',
-        },
-      });
-      const ownerInfo = await response.json();
-      this.setState({ ownerInfo });
-    }
-  }
-
-  get ticketTable() {
-    const { ownerInfo } = this.state;
-    if (!ownerInfo) return null;
-
-    return (
+  return (
+    <Box className="data-providers-page" p="4">
+      {data?.owner_name && <h1>{data.owner_name}</h1>}
+      <h2>Ticket Listing</h2>
       <Table.Root variant="surface">
         <Table.Header>
           <Table.Row>
@@ -84,7 +32,7 @@ class BaseFacilityOperatorList extends React.Component<Props, State> {
           </Table.Row>
         </Table.Header>
         <Table.Body>
-          {Object.entries(ownerInfo.tickets ?? {}).map(([ticket_no, ticket]) => {
+          {Object.entries(data?.tickets ?? {}).map(([ticket_no, ticket]) => {
             const { created_at, publish_date, purge_date, ticket_type } = ticket;
             return (
               <Table.Row key={ticket_no}>
@@ -103,21 +51,6 @@ class BaseFacilityOperatorList extends React.Component<Props, State> {
           })}
         </Table.Body>
       </Table.Root>
-    );
-  }
-
-  render() {
-    return (
-      <Box className="data-providers-page" p="4">
-        {this.state.ownerInfo?.owner_name && <h1>{this.state.ownerInfo.owner_name}</h1>}
-        <h2>Ticket Listing</h2>
-        {this.ticketTable}
-      </Box>
-    );
-  }
-}
-
-export const FacilityOperators = () => {
-  const { facilityOperatorId } = useParams();
-  return <BaseFacilityOperatorList facilityOperatorId={Number(facilityOperatorId)} />;
+    </Box>
+  );
 };

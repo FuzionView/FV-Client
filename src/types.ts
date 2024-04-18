@@ -1,4 +1,4 @@
-import { Feature, FeatureCollection, Geometry, Polygon } from 'geojson';
+import { Feature, FeatureCollection, Geometry, MultiPolygon, Polygon } from 'geojson';
 
 export interface Layer {
   id: LayerId;
@@ -103,4 +103,47 @@ export interface Alert {
   id: string;
   title: string;
   description: string;
+}
+
+/** Dataset Owner Response Types */
+interface Dataset {
+  attempt: number;
+  elapsed_time: number;
+  feature_count: number;
+  name: string;
+  status: string;
+}
+
+interface DatasetProviderTicket {
+  created_at: string;
+  datasets: Record<string, Dataset>;
+  feature_count: number;
+  publish_date: string;
+  purge_date: string;
+  ticket_type: string;
+}
+
+export interface DatasetProvider {
+  owner_id: string;
+  owner_name: string;
+  tickets: Record<string, DatasetProviderTicket> | null;
+}
+
+/** Admin interface types */
+interface TicketProperties {
+  dataset_count: number;
+  dataset_success_count: number;
+  feature_count: number;
+  publish_date: string;
+  purge_date: string;
+  ticket_no: string;
+  ticket_type: string;
+  ticket_type_color: string;
+  ticket_type_desc: string;
+}
+
+type AllTicketsFeature = Feature<MultiPolygon, TicketProperties>;
+
+export interface AllTicketsGeoJSON {
+  features: AllTicketsFeature[];
 }
