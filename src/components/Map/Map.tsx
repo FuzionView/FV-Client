@@ -335,17 +335,23 @@ class MapBase extends React.Component<Props, State> {
 }
 
 export const Map = () => {
-  const state = useTicketViewerStore();
+  const layers = useTicketViewerStore((state) => state.layers);
+  const basemaps = useTicketViewerStore((state) => state.basemaps);
+  const report = useTicketViewerStore((state) => state.report);
+  const features = useTicketViewerStore((state) => state.features);
+  const ticketGeom = useTicketViewerStore((state) => state.ticketGeom);
+  const bufferGeom = useTicketViewerStore((state) => state.bufferGeom);
+  const addMessage = useTicketViewerStore((state) => state.addMessage);
 
   return (
     <MapBase
-      layers={state.layers}
-      basemaps={state.basemaps}
-      report={state.report}
-      features={state.features}
-      ticketGeom={state.ticketGeom}
-      bufferGeom={state.bufferGeom}
-      addMessage={state.addMessage}
+      layers={layers}
+      basemaps={basemaps}
+      report={report}
+      features={features}
+      ticketGeom={ticketGeom}
+      bufferGeom={bufferGeom}
+      addMessage={addMessage}
     />
   );
 };

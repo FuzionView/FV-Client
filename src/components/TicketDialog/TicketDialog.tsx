@@ -226,7 +226,8 @@ class TicketDialogBase extends React.Component<Props, State> {
 }
 
 export const TicketDialog = () => {
-  const state = useTicketViewerStore();
+  const ticketNumber = useTicketViewerStore((state) => state.ticketNumber);
+  const report = useTicketViewerStore((state) => state.report);
 
-  return <TicketDialogBase ticketNumber={state.ticketNumber} report={state.report} />;
+  return <TicketDialogBase ticketNumber={ticketNumber} report={report} />;
 };

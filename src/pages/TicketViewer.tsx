@@ -12,7 +12,15 @@ import { useFetchFeatures, useFetchReport, useFetchTicketGeom } from '../api/hoo
 import './TicketViewer.scss';
 
 export const TicketViewer = () => {
-  const state = useTicketViewerStore();
+  const setTicketNumber = useTicketViewerStore((state) => state.setTicketNumber);
+  const addMessage = useTicketViewerStore((state) => state.addMessage);
+  const setReport = useTicketViewerStore((state) => state.setReport);
+  const setLayers = useTicketViewerStore((state) => state.setLayers);
+  const setTicketGeom = useTicketViewerStore((state) => state.setTicketGeom);
+  const setBufferGeom = useTicketViewerStore((state) => state.setBufferGeom);
+  const setFeatures = useTicketViewerStore((state) => state.setFeatures);
+  const basemaps = useTicketViewerStore((state) => state.basemaps);
+  const alerts = useTicketViewerStore((state) => state.alerts);
 
   const { ticketNumber } = useParams();
   const { data: report, isError: reportError } = useFetchReport(ticketNumber);
@@ -21,9 +29,9 @@ export const TicketViewer = () => {
 
   useEffect(() => {
     if (ticketNumber) {
-      state.setTicketNumber(ticketNumber);
+      setTicketNumber(ticketNumber);
     } else {
-      state.addMessage({ content: 'No ticket number specified', intent: 'error', title: 'Error' });
+      addMessage({ content: 'No ticket number specified', intent: 'error', title: 'Error' });
     }
   }, [ticketNumber]);
 
@@ -31,47 +39,45 @@ export const TicketViewer = () => {
     if (report) {
       if (report.summary_stats) {
         const layers: LayerStack = mergeLayers(report.summary_stats);
-        state.setReport(report);
-        state.setLayers(layers);
+        setReport(report);
+        setLayers(layers);
       } else {
-        state.addMessage({ content: 'No Data', intent: 'warning', title: 'Warning' });
+        addMessage({ content: 'No Data', intent: 'warning', title: 'Warning' });
       }
     }
   }, [report]);
 
   useEffect(() => {
     if (reportError) {
-      state.addMessage({ content: 'Could not fetch report', intent: 'error', title: 'Error' });
+      addMessage({ content: 'Could not fetch report', intent: 'error', title: 'Error' });
     }
   }, [reportError]);
 
   useEffect(() => {
     if (ticketGeom) {
       const bufferGeom = buffer(ticketGeom, 100, { units: 'feet' });
-      state.setTicketGeom(ticketGeom);
-      state.setBufferGeom(bufferGeom);
+      setTicketGeom(ticketGeom);
+      setBufferGeom(bufferGeom);
     }
   }, [ticketGeom]);
 
   useEffect(() => {
     if (features) {
-      state.setFeatures(features);
+      setFeatures(features);
     }
   }, [features]);
 
   const className = useMemo(() => {
-    const currentBasemap = Object.values(state.basemaps).find((b) => b.visible);
+    const currentBasemap = Object.values(basemaps).find((b) => b.visible);
     return ['app-container', `basemap-${currentBasemap?.id ?? 'none'}`].join(' ');
-  }, [state.basemaps]);
-
-  console.log(state);
+  }, [basemaps]);
 
   return (
     <div className={className}>
       <Map />
       <MenuBar />
       <ToastContainer />
-      {state.alerts.map((alert) => (
+      {alerts.map((alert) => (
         <AlertDialog key={alert.id} {...alert} />
       ))}
     </div>

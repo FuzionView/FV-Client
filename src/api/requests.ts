@@ -1,6 +1,5 @@
 import { AllTicketsGeoJSON, DatasetProvider, Report, TicketFeature } from '@types';
 import { getWMSbbox } from '@utils';
-import axios from 'axios';
 import { FeatureCollection } from 'geojson';
 
 import { getBboxFromReport } from '../utils/getBboxFromReport';

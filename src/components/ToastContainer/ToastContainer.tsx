@@ -1,8 +1,7 @@
 import * as React from 'react';
 import * as T from '@radix-ui/react-toast';
-import { Message } from '@types';
-
 import { useTicketViewerStore } from '@store';
+import { Message } from '@types';
 
 import './Toast.scss';
 
@@ -30,11 +29,11 @@ const Toast: React.FC<ToastProps> = ({ className = '', title, content, intent, i
 );
 
 export const ToastContainer = () => {
-  const state = useTicketViewerStore();
+  const messages = useTicketViewerStore((state) => state.messages);
 
   return (
     <T.Provider swipeDirection="right">
-      {state.messages.map((message) => (
+      {messages.map((message) => (
         <Toast {...message} key={message.id} />
       ))}
       <T.Viewport className={`toast viewport`} />

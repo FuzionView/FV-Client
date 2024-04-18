@@ -1,13 +1,30 @@
 import { useMemo } from 'react';
 import { Box, Flex, IconButton, Popover, RadioCards, Text, Tooltip } from '@radix-ui/themes';
 import { useTicketViewerStore } from '@store';
+import { Basemap, BasemapID } from '@types';
+
+interface BasemapButtonProps {
+  basemap: Basemap;
+  toggleBasemap: (id: BasemapID) => void;
+}
+
+const BasemapButton = ({ basemap, toggleBasemap }: BasemapButtonProps) => {
+  const { id, name } = basemap;
+  const onClick = () => toggleBasemap(id);
+  return (
+    <RadioCards.Item key={id} value={id} onClick={onClick} style={{}}>
+      <i className="fg-layer-landcover" />
+      {name}
+    </RadioCards.Item>
+  );
+};
 
 export const BasemapPopover = () => {
-  const state = useTicketViewerStore();
-
+  const basemaps = useTicketViewerStore((state) => state.basemaps);
+  const toggleBasemap = useTicketViewerStore((state) => state.toggleBasemap);
   const currentBasemap = useMemo(
-    () => Object.values(state.basemaps).find((b) => !!b.visible)?.id,
-    [state.basemaps],
+    () => Object.values(basemaps).find((b) => !!b.visible)?.id,
+    [basemaps],
   );
 
   return (
@@ -25,16 +42,9 @@ export const BasemapPopover = () => {
             <Text weight="bold">Basemaps</Text>
           </Box>
           <RadioCards.Root value={currentBasemap} style={{ justifyContent: 'start' }} gap="2">
-            {Object.values(state.basemaps).map((basemap) => {
-              const { id, name } = basemap;
-              const onClick = () => state.toggleBasemap(id);
-              return (
-                <RadioCards.Item key={id} value={id} onClick={onClick} style={{}}>
-                  <i className="fg-layer-landcover" />
-                  {name}
-                </RadioCards.Item>
-              );
-            })}
+            {Object.values(basemaps).map((basemap) => (
+              <BasemapButton key={basemap.id} basemap={basemap} toggleBasemap={toggleBasemap} />
+            ))}
           </RadioCards.Root>
         </Flex>
       </Popover.Content>

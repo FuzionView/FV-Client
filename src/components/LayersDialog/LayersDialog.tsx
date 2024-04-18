@@ -50,7 +50,8 @@ const LayerButton: React.FC<LayerButtonProps> = ({ layer, toggleLayer }) => {
 };
 
 export const LayersDialog = () => {
-  const state = useTicketViewerStore();
+  const toggleLayer = useTicketViewerStore((state) => state.toggleLayer);
+  const layers = useTicketViewerStore((state) => state.layers);
 
   return (
     <DialogBase
@@ -68,8 +69,8 @@ export const LayersDialog = () => {
         <Flex gap="2" direction="column">
           <Heading size="4">Features</Heading>
           <Flex direction="column" gap="1">
-            {Object.values(state.layers).map((layer) => (
-              <LayerButton key={layer.id} layer={layer} toggleLayer={state.toggleLayer} />
+            {Object.values(layers).map((layer) => (
+              <LayerButton key={layer.id} layer={layer} toggleLayer={toggleLayer} />
             ))}
           </Flex>
         </Flex>
