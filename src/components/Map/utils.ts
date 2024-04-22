@@ -73,7 +73,7 @@ export const FEATURE_LAYER_STYLE = {
       svg.classList.remove('popup-open');
     });
     layer.on('click', (e) => {
-      const { latlng } = e;
+      const latlng = e.latlng ?? e.target.getCenter();
       let intersections;
       if (latlng) {
         const { features } = useTicketViewerStore.getState();

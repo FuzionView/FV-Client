@@ -147,11 +147,10 @@ class MapBase extends React.Component<Props, State> {
       this.addMapControls();
       this.map.fitBounds(MINNESOTA_BBOX);
       this.rebuildLayerGroup();
-
-      // @ts-expect-error this is a hack
-      window.handleClickNearbyFeature = (featureId: number) => this.openPopupForFeature(featureId);
     }
 
+    // @ts-expect-error this is a hack to enable functions within leaflet popup
+    window.handleClickNearbyFeature = (featureId: number) => this.openPopupForFeature(featureId);
     window.addEventListener('resize', this.debouncedResize);
   }
 

@@ -62,7 +62,7 @@ export const FeaturePopup = ({ feature, intersections }: FeaturePopupProps) => (
       <Row label="Updated At" property={feature.properties.updated_at} />
     </Table.Root>
     {!!intersections?.length && (
-      <Flex gap={'1'} align="baseline">
+      <Flex gap={'1'} align="baseline" wrap="wrap">
         <Badge color="gray">Nearby Features</Badge>
         {intersections?.map((f) => <NearbyFeatureBadge key={f.properties.id} feature={f} />)}
       </Flex>
