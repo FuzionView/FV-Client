@@ -1,4 +1,4 @@
-import { AllTicketsGeoJSON, DatasetProvider, Report, TicketFeature } from '@types';
+import { AllTicketsGeoJSON, DatasetProvider, Report, ReportError, TicketFeature } from '@types';
 import { getWMSbbox } from '@utils';
 import { FeatureCollection } from 'geojson';
 
@@ -16,7 +16,7 @@ const BASE_WMS_OPTIONS = {
 };
 
 /** Fetches report for a single ticket */
-export const fetchReport = async (ticketNumber: string): Promise<Report> => {
+export const fetchReport = async (ticketNumber: string): Promise<Report | ReportError> => {
   const endpoint = `${requestPrefix}/api/tickets/${ticketNumber}/report.json`;
 
   return fetch(endpoint).then((response) => response.json());

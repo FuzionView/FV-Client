@@ -1,23 +1,16 @@
+import booleanIntersects from '@turf/boolean-intersects';
+import circle from '@turf/circle';
 import { MUMPFeature, TicketFeature } from '@types';
 import { Polygon } from 'geojson';
 import L from 'leaflet';
+
+import { useTicketViewerStore } from '../../store/TicketViewerStore';
+import { featurePopupToString } from '../FeaturePopup/FeaturePopup';
 
 export const MINNESOTA_BBOX: [[number, number], [number, number]] = [
   [43.49926865177651, -97.23965108111081],
   [49.384686592055914, -89.4903653503535],
 ];
-
-export const createFeaturePopup = (feature: MUMPFeature) => `
-  <table class="feature-popup-table">
-      <tr><td>Dataset: </td><td>${feature.properties.dataset_name}</td></tr>
-      <tr><td>Feature Class: </td><td>${feature.properties.feature_class_name}</td></tr>
-      <tr><td>Material: </td><td>${feature.properties.material}</td></tr>
-      <tr><td>Owner: </td><td>${feature.properties.owner_name}</td></tr>
-      <tr><td>Status (OCC): </td><td>${feature.properties.status}</td></tr>
-      <tr><td>Ticket No: </td><td>${feature.properties.ticket_no}</td></tr>
-      <tr><td>Updated At: </td><td>${feature.properties.updated_at}</td></tr>
-  </table>
-`;
 
 /**
  * Takes a list of features and organizes them by feature class
@@ -57,10 +50,14 @@ export const DEFAULT_POLYGON_STYLE = {
 };
 
 export const FEATURE_LAYER_STYLE = {
-  onEachFeature: (feature, layer: L.Path) => {
-    layer.bindPopup(createFeaturePopup(feature), {
-      maxWidth: 500,
-    });
+  onEachFeature: (feature: MUMPFeature, layer: L.Path) => {
+    // Create a placeholder popup (we'll modify the content in the onClick handler)
+    layer.bindPopup('placeholder');
+    const popup = layer.getPopup() as L.Popup;
+    // @ts-expect-error _mumpID is a property we're adding to make it easier to
+    // find this layer later
+    layer._mumpID = feature.properties.id;
+
     layer.on('popupopen', () => {
       // Leaflet doesn't allow dynamically updating classnames with builtin
       // methods, so modify SVG classlist directly
@@ -74,6 +71,26 @@ export const FEATURE_LAYER_STYLE = {
       // @ts-expect-error _path exists
       const svg = layer._path as SVGElement;
       svg.classList.remove('popup-open');
+    });
+    layer.on('click', (e) => {
+      const { latlng } = e;
+      let intersections;
+      if (latlng) {
+        const { features } = useTicketViewerStore.getState();
+        const buffer = circle([latlng.lng, latlng.lat], 0.005);
+        intersections = features
+          ?.map((fc) => fc.features)
+          .flat()
+          .filter(
+            (f) => booleanIntersects(buffer, f) && f.properties?.id !== feature.properties.id,
+          ) as MUMPFeature[];
+      }
+
+      const popupContent = featurePopupToString({
+        feature,
+        intersections,
+      });
+      popup.setContent(popupContent);
     });
   },
   pointToLayer: (_, latlng) => L.circleMarker(latlng),

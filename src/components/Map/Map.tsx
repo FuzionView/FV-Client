@@ -147,6 +147,9 @@ class MapBase extends React.Component<Props, State> {
       this.addMapControls();
       this.map.fitBounds(MINNESOTA_BBOX);
       this.rebuildLayerGroup();
+
+      // @ts-expect-error this is a hack
+      window.handleClickNearbyFeature = (featureId: number) => this.openPopupForFeature(featureId);
     }
 
     window.addEventListener('resize', this.debouncedResize);
@@ -315,6 +318,23 @@ class MapBase extends React.Component<Props, State> {
     // enforce layer ordering (since LayerGroup doesn't respect order)
     // @ts-expect-error bringToFront does exist on Layer
     orderedLayers.forEach((l) => l.bringToFront());
+  };
+
+  /** only used when user clicks "nearby feature" id within an existing popup */
+  openPopupForFeature = (featureId: number) => {
+    let matchingLayer: L.Layer;
+
+    Object.values(this.featureLayers).forEach((layerGroup) => {
+      layerGroup.eachLayer((layer) => {
+        // @ts-expect-error _mumpID will be defined on layer add
+        if (Number(layer._mumpID) === featureId) {
+          matchingLayer = layer;
+        }
+      });
+    });
+
+    // @ts-expect-error this will be defined above
+    matchingLayer?.fireEvent('click');
   };
 
   render() {

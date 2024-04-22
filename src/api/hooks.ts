@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { AllTicketsGeoJSON, DatasetProvider, Report, TicketFeature } from '@types';
+import { AllTicketsGeoJSON, DatasetProvider, Report, ReportError, TicketFeature } from '@types';
 import { FeatureCollection } from 'geojson';
 
 import {
@@ -13,22 +13,22 @@ import {
 } from './requests';
 
 export const useFetchReport = (ticketNumber?: string) =>
-  useQuery<Report>({
+  useQuery<Report | ReportError>({
     enabled: !!ticketNumber,
     queryFn: () => fetchReport(ticketNumber as string),
     queryKey: ['report', ticketNumber],
   });
 
-export const useFetchTicketGeom = (ticketNumber?: string, report?: Report | undefined) =>
+export const useFetchTicketGeom = (ticketNumber?: string, report?: Report | ReportError) =>
   useQuery<TicketFeature>({
-    enabled: !!ticketNumber && !!report,
+    enabled: !!ticketNumber && !!report && !('error' in report),
     queryFn: () => fetchTicketGeom(report as Report),
     queryKey: ['ticket-geom', ticketNumber],
   });
 
-export const useFetchFeatures = (ticketNumber?: string, report?: Report) =>
+export const useFetchFeatures = (ticketNumber?: string, report?: Report | ReportError) =>
   useQuery<FeatureCollection[]>({
-    enabled: !!ticketNumber && !!report,
+    enabled: !!ticketNumber && !!report && !('error' in report),
     queryFn: () =>
       Promise.all([
         fetchPoints(report as Report),

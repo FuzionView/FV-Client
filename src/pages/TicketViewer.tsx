@@ -37,10 +37,16 @@ export const TicketViewer = () => {
 
   useEffect(() => {
     if (report) {
-      if (report.summary_stats) {
+      if ('summary_stats' in report) {
         const layers: LayerStack = mergeLayers(report.summary_stats);
         setReport(report);
         setLayers(layers);
+      } else if (report.status === 'error') {
+        addMessage({
+          content: 'Ticket number is invalid or expired.',
+          intent: 'error',
+          title: 'Invalid Ticket',
+        });
       } else {
         addMessage({ content: 'No Data', intent: 'warning', title: 'Warning' });
       }

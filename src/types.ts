@@ -36,6 +36,11 @@ export interface Report {
   ticket_type_desc: string;
 }
 
+export interface ReportError {
+  error: 'invalid_ticket';
+  status: 'error';
+}
+
 export interface FacilityOperator {
   district: string;
   company_name: string;

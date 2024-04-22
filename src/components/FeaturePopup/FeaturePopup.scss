@@ -1,0 +1,8 @@
+.feature-popup {
+  a {
+    text-decoration: underline;
+    &:hover {
+      cursor: pointer;
+    }
+  }
+}
