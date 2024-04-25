@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { DOMElement } from 'react';
 import { useTicketViewerStore } from '@store';
 // @ts-expect-error turf typings don't work for some reason
 import { featureCollection } from '@turf/helpers';
@@ -57,6 +57,16 @@ interface State {
     epsg3857?: LeafletBBox;
   };
 }
+
+/** If a user clicks within a popup and the target element is a link for a
+ * nearby feature, get the feature ID associated with that feature */
+const getNearbyFeatureId = (evt: MouseEvent) => {
+  const { target } = evt;
+  if (target instanceof HTMLElement && target.classList.contains('nearby-feature-button')) {
+    return target.getAttribute('data-feature-id');
+  }
+  return null;
+};
 
 class MapBase extends React.Component<Props, State> {
   map: L.Map | null = null;
@@ -147,12 +157,33 @@ class MapBase extends React.Component<Props, State> {
       this.addMapControls();
       this.map.fitBounds(MINNESOTA_BBOX);
       this.rebuildLayerGroup();
+      this.enableNearbyFeatures();
     }
 
-    // @ts-expect-error this is a hack to enable functions within leaflet popup
-    window.handleClickNearbyFeature = (featureId: number) => this.openPopupForFeature(featureId);
     window.addEventListener('resize', this.debouncedResize);
   }
+
+  /** Enables clicking on a nearby feature link in a feature popup.  */
+  enableNearbyFeatures = () => {
+    if (!this.map) return;
+
+    this.map.on('popupopen', (e) => {
+      // @ts-expect-error _contentNode does exist
+      const node = e.popup._contentNode;
+      node.addEventListener('click', (evt: MouseEvent) => {
+        const featureId = getNearbyFeatureId(evt);
+        if (featureId) this.openPopupForNearbyFeature(Number(featureId));
+      });
+      node.addEventListener('mouseover', (evt: MouseEvent) => {
+        const featureId = getNearbyFeatureId(evt);
+        if (featureId) this.hoverNearbyFeature(Number(featureId));
+      });
+      node.addEventListener('mouseout', (evt: MouseEvent) => {
+        const featureId = getNearbyFeatureId(evt);
+        if (featureId) this.blurNearbyFeature(Number(featureId));
+      });
+    });
+  };
 
   addMapControls() {
     if (!this.map) return;
@@ -319,8 +350,8 @@ class MapBase extends React.Component<Props, State> {
     orderedLayers.forEach((l) => l.bringToFront());
   };
 
-  /** only used when user clicks "nearby feature" id within an existing popup */
-  openPopupForFeature = (featureId: number) => {
+  getLayerWithFeatureId = (id: string | number) => {
+    const featureId = Number(id);
     let matchingLayer: L.Layer;
 
     Object.values(this.featureLayers).forEach((layerGroup) => {
@@ -333,7 +364,30 @@ class MapBase extends React.Component<Props, State> {
     });
 
     // @ts-expect-error this will be defined above
-    matchingLayer?.fireEvent('click');
+    if (!matchingLayer) {
+      console.error('Could not find feature layer.');
+      return;
+    }
+
+    return matchingLayer;
+  };
+
+  /** only used when user clicks "nearby feature" id within an existing popup */
+  openPopupForNearbyFeature = (featureId: number) => {
+    const layer = this.getLayerWithFeatureId(featureId);
+    layer?.fireEvent('click');
+  };
+
+  hoverNearbyFeature = (featureId: number) => {
+    const layer = this.getLayerWithFeatureId(featureId);
+    // @ts-expect-error bringToFront exists
+    layer?.bringToFront();
+  };
+
+  blurNearbyFeature = (featureId: number) => {
+    const layer = this.getLayerWithFeatureId(featureId);
+    // @ts-expect-error bringToFront exists
+    layer?.bringToBack();
   };
 
   render() {

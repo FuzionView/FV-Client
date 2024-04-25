@@ -1,6 +1,6 @@
 import { renderToString } from 'react-dom/server';
 import { LAYERS } from '@constants';
-import { Badge, Box, Flex, Heading, Table, Text } from '@radix-ui/themes';
+import { Badge, Box, Flex, Heading, Table } from '@radix-ui/themes';
 import { LayerId, MUMPFeature } from '@types';
 
 import './FeaturePopup.scss';
@@ -25,22 +25,13 @@ interface NearbyFeatureProps {
   feature: MUMPFeature;
 }
 
-/** This is an unfortunately hacky way to get the leaflet popup to call a
- * function that will open a new popup on the map for a nearby feature. */
-const NearbyFeatureBadge = ({ feature }: NearbyFeatureProps) => {
-  const innerHTML = {
-    __html: `
-      <a onClick={window.handleClickNearbyFeature(${feature.properties.id})}>
-        ${feature.properties.id}
-      </a>
-    `,
-  };
-  return (
-    <Badge size="3">
-      <span dangerouslySetInnerHTML={innerHTML} />
-    </Badge>
-  );
-};
+const NearbyFeatureBadge = ({ feature }: NearbyFeatureProps) => (
+  <Badge size="3">
+    <a className="nearby-feature-button" data-feature-id={feature.properties.id}>
+      {feature.properties.id}
+    </a>
+  </Badge>
+);
 
 interface FeaturePopupProps {
   intersections?: MUMPFeature[];
@@ -74,6 +65,7 @@ export const FeaturePopup = ({ feature, intersections }: FeaturePopupProps) => {
             <i
               className={`${icon}`}
               style={{ color: 'white', fontSize: 'var(--font-size-7)', lineHeight: '1em' }}
+              title={feature.geometry.type}
             />
           </Flex>
           <Box> Feature ID: {feature.properties.id}</Box>

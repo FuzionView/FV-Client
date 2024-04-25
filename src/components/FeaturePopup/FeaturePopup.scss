@@ -1,3 +1,9 @@
+.leaflet-popup {
+  .leaflet-popup-content {
+    margin: var(--space-3);
+  }
+}
+
 .feature-popup {
   a {
     text-decoration: underline;
