@@ -73,7 +73,11 @@ export const FEATURE_LAYER_STYLE = {
       svg.classList.remove('popup-open');
     });
     layer.on('click', (e) => {
-      const latlng = e.latlng ?? e.target.getCenter();
+      const latlng = e.latlng ?? e.target.getCenter?.() ?? e.target._latlng;
+
+      // Try to get a list of nearby features since features can often be
+      // stacked closely together. This will populate a list at the bottom of
+      // the feature popup
       let intersections;
       if (latlng) {
         const { features } = useTicketViewerStore.getState();
@@ -91,6 +95,7 @@ export const FEATURE_LAYER_STYLE = {
         intersections,
       });
       popup.setContent(popupContent);
+      layer.bringToFront();
     });
   },
   pointToLayer: (_, latlng) => L.circleMarker(latlng),

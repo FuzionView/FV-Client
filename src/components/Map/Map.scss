@@ -22,6 +22,10 @@
   }
 }
 
+.fv-feature:hover {
+  cursor: pointer;
+}
+
 // Styles for the OSM basemap
 .basemap-osm {
   // map vector features
