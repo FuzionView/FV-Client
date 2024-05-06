@@ -1,7 +1,7 @@
 import booleanIntersects from '@turf/boolean-intersects';
 import circle from '@turf/circle';
 import { MUMPFeature, TicketFeature } from '@types';
-import { Polygon } from 'geojson';
+import { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import L from 'leaflet';
 
 import { useTicketViewerStore } from '../../store/TicketViewerStore';
@@ -135,7 +135,7 @@ export const getTicketLayer = (ticketGeom: TicketFeature) =>
     }),
   });
 
-export const getBufferLayer = (bufferGeom: Polygon) =>
+export const getBufferLayer = (bufferGeom: FeatureCollection<Polygon | MultiPolygon>) =>
   L.geoJSON(bufferGeom, {
     style: () => ({
       className: 'fv-feature fv-buffer',

@@ -20,6 +20,9 @@
     background-color: white;
     line-height: 1;
     border: 2px solid rgba(0, 0, 0, 0.2);
+    border-radius: var(--radius-4);
+    padding: var(--space-2);
+
     .title-label {
       font-size: var(--font-size-4);
     }
@@ -36,6 +39,7 @@
     button {
       border: 2px solid rgba(0, 0, 0, 0.2);
       font-size: var(--font-size-7);
+      padding: var(--space-2);
     }
   }
 

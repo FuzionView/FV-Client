@@ -2,6 +2,7 @@ import { renderToString } from 'react-dom/server';
 import { LAYERS } from '@constants';
 import { Badge, Box, Flex, Heading, Table } from '@radix-ui/themes';
 import { LayerId, MUMPFeature } from '@types';
+import color from 'color';
 
 import './FeaturePopup.scss';
 
@@ -25,13 +26,34 @@ interface NearbyFeatureProps {
   feature: MUMPFeature;
 }
 
-const NearbyFeatureBadge = ({ feature }: NearbyFeatureProps) => (
-  <Badge size="3">
-    <a className="nearby-feature-button" data-feature-id={feature.properties.id}>
-      {feature.properties.id}
-    </a>
-  </Badge>
-);
+const getIconForFeature = (feature: MUMPFeature) => {
+  let icon = 'fg-point';
+  if (feature.geometry.type === 'LineString') {
+    icon = 'fg-polyline-pt';
+  } else if (feature.geometry.type === 'Polygon') {
+    icon = 'fg-polygon-o';
+  }
+  return icon;
+};
+
+const NearbyFeatureBadge = ({ feature }: NearbyFeatureProps) => {
+  const icon = getIconForFeature(feature);
+  const badgeBackgroundRGBA = color(feature.properties.color_hex).lighten(0.7).string();
+  const textColor = color(feature.properties.color_hex).darken(0.5).string();
+
+  return (
+    <Badge size="3" style={{ backgroundColor: badgeBackgroundRGBA }}>
+      <i className={`${icon}`} title={feature.geometry.type} style={{ color: textColor }} />
+      <a
+        className="nearby-feature-button"
+        data-feature-id={feature.properties.id}
+        style={{ color: textColor }}
+      >
+        {feature.properties.id}
+      </a>
+    </Badge>
+  );
+};
 
 interface FeaturePopupProps {
   intersections?: MUMPFeature[];
@@ -43,13 +65,7 @@ interface FeaturePopupProps {
  * string using the featurePopupToString function below. There is some hackiness
  * here that allow the popup to populate a list of nearby features. */
 export const FeaturePopup = ({ feature, intersections }: FeaturePopupProps) => {
-  let icon = 'fg-point';
-  if (feature.geometry.type === 'LineString') {
-    icon = 'fg-polyline-pt';
-  } else if (feature.geometry.type === 'Polygon') {
-    icon = 'fg-polygon-o';
-  }
-
+  const icon = getIconForFeature(feature);
   const color = LAYERS[feature.properties.feature_class as LayerId].color;
 
   return (
@@ -68,7 +84,9 @@ export const FeaturePopup = ({ feature, intersections }: FeaturePopupProps) => {
               title={feature.geometry.type}
             />
           </Flex>
-          <Box> Feature ID: {feature.properties.id}</Box>
+          <Box>
+            {feature.properties.owner_name} - {feature.properties.id}
+          </Box>
         </Flex>
       </Heading>
       <Table.Root variant="surface" size={'1'}>

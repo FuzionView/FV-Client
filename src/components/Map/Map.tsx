@@ -1,6 +1,5 @@
-import React, { DOMElement } from 'react';
+import React from 'react';
 import { useTicketViewerStore } from '@store';
-// @ts-expect-error turf typings don't work for some reason
 import { featureCollection } from '@turf/helpers';
 import {
   BasemapID,
@@ -14,7 +13,7 @@ import {
   TicketFeature,
 } from '@types';
 import { getProxyPrefix } from '@utils';
-import { FeatureCollection, Polygon } from 'geojson';
+import { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import L from 'leaflet';
 import { debounce } from 'lodash';
 import proj4 from 'proj4';
@@ -43,7 +42,7 @@ interface Props {
   report?: Report;
   features?: FeatureCollection[];
   ticketGeom?: TicketFeature;
-  bufferGeom?: Polygon;
+  bufferGeom?: FeatureCollection<Polygon | MultiPolygon>;
   addMessage: (message: Omit<Message, 'id'>) => void;
 }
 

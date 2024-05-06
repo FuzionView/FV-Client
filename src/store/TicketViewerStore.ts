@@ -9,7 +9,7 @@ import {
   Report,
   TicketFeature,
 } from '@types';
-import { FeatureCollection, Polygon } from 'geojson';
+import { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import { uniqueId } from 'lodash';
 import { create } from 'zustand';
 import { combine } from 'zustand/middleware';
@@ -17,7 +17,7 @@ import { combine } from 'zustand/middleware';
 export interface InitialState {
   layers: LayerStack;
   basemaps: BasemapStack;
-  bufferGeom?: Polygon;
+  bufferGeom?: FeatureCollection<Polygon | MultiPolygon>;
   messages: Message[];
   alerts: Alert[];
   ticketNumber?: string;

@@ -2,7 +2,6 @@ import { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { AlertDialog, Map, MenuBar, ToastContainer } from '@components';
 import { useTicketViewerStore } from '@store';
-// @ts-expect-error - we don't have types for this but it's fine
 import { buffer } from '@turf/turf';
 import { LayerStack } from '@types';
 import { mergeLayers } from '@utils';

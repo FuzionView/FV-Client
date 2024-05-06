@@ -37,12 +37,22 @@
       &:hover {
         filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
       }
+      &.popup-open {
+        filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
+        stroke-width: 4px;
+      }
     }
     &.fv-line {
       filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5));
 
       &:hover {
         filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
+      }
+
+      &.popup-open {
+        filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
+        stroke-width: 12px;
+        stroke-linejoin: round;
       }
     }
     &.fv-ticket {
@@ -54,9 +64,6 @@
       stroke-opacity: 0.6;
       fill: #000;
       fill-opacity: 0.1;
-    }
-    &.popup-open {
-      filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
     }
   }
 }
