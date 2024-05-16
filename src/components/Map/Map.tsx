@@ -18,7 +18,8 @@ import L from 'leaflet';
 import { debounce } from 'lodash';
 import proj4 from 'proj4';
 
-import 'leaflet.offline';
+import '../../packages/Leaflet.Measure/src/leaflet.measure.js';
+import '../../packages/Leaflet.Measure/src/leaflet.measure.css';
 
 import {
   LocatorComponent,
@@ -202,6 +203,8 @@ class MapBase extends React.Component<Props, State> {
     new LocatorControl({ position: 'bottomleft' }).addTo(this.map);
 
     new ZoomToTicketControl({ position: 'bottomleft' }).addTo(this.map);
+
+    L.control.measure({ position: 'bottomleft' }).addTo(this.map);
   }
 
   componentDidUpdate(prevProps: Props) {

@@ -164,6 +164,15 @@
       border: 2px solid rgba(0, 0, 0, 0.2);
     }
   }
+
+  &.leaflet-control-measure {
+    .leaflet-measure-action {
+      width: auto;
+      a {
+        width: auto;
+      }
+    }
+  }
 }
 
 @keyframes spin {
