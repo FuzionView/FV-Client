@@ -23,7 +23,6 @@
     "font-gis": "^1.0.5",
     "geojson": "^0.5.0",
     "leaflet": "^1.9.4",
-    "leaflet.offline": "^3.0.1",
     "lodash": "^4.17.21",
     "proj4": "^2.11.0",
     "react": "^18.2.0",
