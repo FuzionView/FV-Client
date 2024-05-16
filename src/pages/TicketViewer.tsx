@@ -18,6 +18,7 @@ export const TicketViewer = () => {
   const setTicketGeom = useTicketViewerStore((state) => state.setTicketGeom);
   const setBufferGeom = useTicketViewerStore((state) => state.setBufferGeom);
   const setFeatures = useTicketViewerStore((state) => state.setFeatures);
+  const clearAll = useTicketViewerStore((state) => state.clearAll);
   const basemaps = useTicketViewerStore((state) => state.basemaps);
   const alerts = useTicketViewerStore((state) => state.alerts);
 
@@ -36,11 +37,11 @@ export const TicketViewer = () => {
 
   useEffect(() => {
     if (report) {
-      if ('summary_stats' in report) {
+      if ('summary_stats' in report && !!report.summary_stats) {
         const layers: LayerStack = mergeLayers(report.summary_stats);
         setReport(report);
         setLayers(layers);
-      } else if (report.status === 'error') {
+      } else if ('status' in report && report.status === 'error') {
         addMessage({
           content: 'Ticket number is invalid or expired.',
           intent: 'error',
@@ -71,6 +72,11 @@ export const TicketViewer = () => {
       setFeatures(features);
     }
   }, [features]);
+
+  useEffect(() => {
+    // clear state on unmount
+    return () => clearAll();
+  }, []);
 
   const className = useMemo(() => {
     const currentBasemap = Object.values(basemaps).find((b) => b.visible);

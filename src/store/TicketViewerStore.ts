@@ -86,6 +86,9 @@ export const useTicketViewerStore = create(
           },
         },
       })),
+    clearAll: () => {
+      set(INITIAL_STATE);
+    },
   })),
 );
 

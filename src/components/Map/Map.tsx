@@ -154,7 +154,7 @@ class MapBase extends React.Component<Props, State> {
       });
 
       this.addMapControls();
-      this.map.fitBounds(MINNESOTA_BBOX);
+      this.updateBBox();
       this.rebuildLayerGroup();
       this.enableNearbyFeatures();
     }
@@ -235,6 +235,7 @@ class MapBase extends React.Component<Props, State> {
   updateBBox() {
     if (!this.props.report) {
       this.setState({ bbox: undefined });
+      this.map?.fitBounds(MINNESOTA_BBOX);
       return;
     }
 
