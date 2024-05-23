@@ -426,7 +426,7 @@
       const distanceFt = distanceMeters * 3.280839895;
       const distanceMiles = distanceMeters * 0.000621371;
 
-      return distance < 1e3
+      return distanceMeters < 1e3
         ? `${distanceMeters.toFixed(2)} ${L.Measure.meter} (${distanceFt.toFixed(2)} ft)`
         : `${distanceKm.toFixed(2)} ${L.Measure.kilometer} (${distanceMiles.toFixed(2)} mi)`;
     },
