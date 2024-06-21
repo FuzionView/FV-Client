@@ -28,7 +28,7 @@ interface NearbyFeatureProps {
 
 const getIconForFeature = (feature: MUMPFeature) => {
   let icon = 'fg-point';
-  if (feature.geometry.type === 'LineString') {
+  if (feature.geometry.type === 'LineString' || feature.geometry.type === 'MultiLineString') {
     icon = 'fg-polyline-pt';
   } else if (feature.geometry.type === 'Polygon') {
     icon = 'fg-polygon-o';
