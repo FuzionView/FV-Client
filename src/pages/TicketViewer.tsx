@@ -73,10 +73,10 @@ export const TicketViewer = () => {
     }
   }, [features]);
 
-  useEffect(() => {
+  useEffect(() => 
     // clear state on unmount
-    return () => clearAll();
-  }, []);
+     () => clearAll()
+  , []);
 
   const className = useMemo(() => {
     const currentBasemap = Object.values(basemaps).find((b) => b.visible);

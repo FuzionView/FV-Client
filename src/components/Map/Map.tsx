@@ -19,7 +19,6 @@ import { debounce } from 'lodash';
 import proj4 from 'proj4';
 
 import '../../packages/LeafletMeasure/src/leaflet.measure.js';
-import '../../packages/LeafletMeasure/src/leaflet.measure.css';
 
 import {
   LocatorComponent,
@@ -35,6 +34,7 @@ import {
   MINNESOTA_BBOX,
 } from './utils';
 
+import '../../packages/LeafletMeasure/src/leaflet.measure.css';
 import './Map.scss';
 
 interface Props {

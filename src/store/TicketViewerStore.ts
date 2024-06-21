@@ -58,6 +58,9 @@ export const useTicketViewerStore = create(
         const messages = [...state.messages, messageWithId];
         return { messages };
       }),
+    clearAll: () => {
+      set(INITIAL_STATE);
+    },
     setBasemaps: (basemaps: InitialState['basemaps']) => set(() => ({ basemaps })),
     setBufferGeom: (bufferGeom: InitialState['bufferGeom']) => set(() => ({ bufferGeom })),
     setFeatures: (features: InitialState['features']) => set(() => ({ features })),
@@ -86,9 +89,6 @@ export const useTicketViewerStore = create(
           },
         },
       })),
-    clearAll: () => {
-      set(INITIAL_STATE);
-    },
   })),
 );
 
