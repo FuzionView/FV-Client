@@ -29,6 +29,7 @@ export default ({ mode }) => {
       },
     },
     server: {
+      port: 5174,
       proxy: {
         '/api': {
           changeOrigin: true,
