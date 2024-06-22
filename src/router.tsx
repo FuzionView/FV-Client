@@ -1,29 +1,7 @@
 import { createBrowserRouter, redirectDocument, RouteObject } from 'react-router-dom';
 import { Admin, DataProviders, Landing, NotFound, TicketViewer } from '@pages';
 
-export const getBaseName = (): string => {
-  const { hostname, pathname, port } = window.location;
-
-  const isSharedGeoPublic = new RegExp(/uumpt\.sharedgeo\.net/g).test(hostname);
-  const isSharedGeoDocker = port === '4443';
-
-  let base = '/';
-  if (isSharedGeoPublic || isSharedGeoDocker) {
-    base = '/dist';
-  }
-
-  // router debug info
-  console.log(`
-    --Router Debug--
-    hostname: ${hostname}
-    pathname: ${pathname}
-    port: ${port}
-    Basename for Router: ${base}
-    ----------------
-  `);
-
-  return base;
-};
+import { BASE_PATH } from './config';
 
 const routes: RouteObject[] = [
   {
@@ -34,7 +12,7 @@ const routes: RouteObject[] = [
       const queryParams = new URLSearchParams(window.location.search);
       const legacyTicketNumber = queryParams.get('ticketNumber');
       if (legacyTicketNumber) {
-        return redirectDocument(`${getBaseName()}/ticket/${legacyTicketNumber}`);
+        return redirectDocument(`${BASE_PATH}ticket/${legacyTicketNumber}`);
       }
       return null;
     },
@@ -58,4 +36,4 @@ const routes: RouteObject[] = [
   },
 ];
 
-export const router = createBrowserRouter(routes, { basename: getBaseName() });
+export const router = createBrowserRouter(routes, { basename: BASE_PATH });
