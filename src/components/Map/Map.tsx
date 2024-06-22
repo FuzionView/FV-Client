@@ -90,7 +90,7 @@ class MapBase extends React.Component<Props, State> {
       tileSize: 1024,
       transparent: true,
     }),
-    osm: L.tileLayer.wms(`${getApiPrefix()}/maps/basemaps/osm-default.map?`, {
+    osm: L.tileLayer.wms(`https://maps.sharedgeo.org/datasets/basemaps/osm-default.map?`, {
       crs: L.CRS.EPSG4326,
       format: 'image/png',
       layers: 'default',
