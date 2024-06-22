@@ -1,8 +1,6 @@
-const hostnameIsLocal = (hostname: string) => {
-  if (hostname === 'localhost') return true;
-  const localIP = new RegExp(/192\.168\..*/);
-  return localIP.test(hostname);
-};
+import { BASE_PATH } from '../config';
 
-export const getProxyPrefix = () =>
-  hostnameIsLocal(window.location.hostname) ? '/api' : 'https://uumpt.sharedgeo.net';
+// Prefix for any api call. If BASE_PATH is "/", that means we're running this
+// locally (and need to add "/api" for vite's proxy to work), otherwise we're
+// running this from the docker container and can reference the apis directly
+export const getProxyPrefix = () => (BASE_PATH === '/' ? '/api' : '');
