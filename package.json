@@ -12,7 +12,7 @@
     "preview": "vite preview",
     "deploy": "./scripts/deploy.sh",
     "upgrade-packages": "ncu --upgrade",
-    "copy-docker": "rm -rf ../FV-Demo/src/FV-Client && cp -R . ../FV-Demo/src/FV-Client"
+    "copy-docker": "npm run build && rm -rf ../FV-Demo/src/FV-Client && cp -R . ../FV-Demo/src/FV-Client"
   },
   "dependencies": {
     "@radix-ui/react-toast": "^1.1.5",

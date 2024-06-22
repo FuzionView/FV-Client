@@ -1,30 +1,23 @@
-import { createHashRouter, redirectDocument, RouteObject } from 'react-router-dom';
+import { createBrowserRouter, redirectDocument, RouteObject } from 'react-router-dom';
 import { Admin, DataProviders, Landing, NotFound, TicketViewer } from '@pages';
 
 export const getBaseName = (): string => {
-  const { hostname, pathname } = window.location;
-  const isGithub = new RegExp(/fuzionview\.github\.io/g).test(hostname);
-  const isSharedGeo = new RegExp(/uumpt\.sharedgeo\.net/g).test(hostname);
-  const isLocal = new RegExp(/localhost/g).test(hostname);
+  const { hostname, pathname, port } = window.location;
+
+  const isSharedGeoPublic = new RegExp(/uumpt\.sharedgeo\.net/g).test(hostname);
+  const isSharedGeoDocker = port === '4443';
 
   let base = '/';
-  if (isSharedGeo) {
-    base = '/dist/';
-  }
-  if (isGithub) {
-    const match = pathname.match(/FV-client-demo\/versions\/v.*\//g);
-    if (match && match[0]) {
-      base = `/${match[0]}`;
-    }
+  if (isSharedGeoPublic || isSharedGeoDocker) {
+    base = '/dist';
   }
 
   // router debug info
   console.log(`
     --Router Debug--
-    Github: ${isGithub}
-    SharedGeo: ${isSharedGeo}
-    Localhost: ${isLocal}
-
+    hostname: ${hostname}
+    pathname: ${pathname}
+    port: ${port}
     Basename for Router: ${base}
     ----------------
   `);
@@ -41,7 +34,7 @@ const routes: RouteObject[] = [
       const queryParams = new URLSearchParams(window.location.search);
       const legacyTicketNumber = queryParams.get('ticketNumber');
       if (legacyTicketNumber) {
-        return redirectDocument(`${getBaseName()}#/ticket/${legacyTicketNumber}`);
+        return redirectDocument(`${getBaseName()}/ticket/${legacyTicketNumber}`);
       }
       return null;
     },
@@ -65,4 +58,4 @@ const routes: RouteObject[] = [
   },
 ];
 
-export const router = createHashRouter(routes);
+export const router = createBrowserRouter(routes, { basename: getBaseName() });
