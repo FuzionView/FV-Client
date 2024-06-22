@@ -1,5 +1,5 @@
 export * from './getBboxFromReport';
 export * from './getBufferGeom';
-export * from './getProxyPrefix';
+export * from './getApiPrefix';
 export * from './getWMSbbox';
 export * from './mergeLayers';

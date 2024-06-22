@@ -2,10 +2,10 @@ import { AllTicketsGeoJSON, DatasetProvider, Report, ReportError, TicketFeature 
 import { getWMSbbox } from '@utils';
 import { FeatureCollection } from 'geojson';
 
+import { getApiPrefix } from '../utils/getApiPrefix';
 import { getBboxFromReport } from '../utils/getBboxFromReport';
-import { getProxyPrefix } from '../utils/getProxyPrefix';
 
-const requestPrefix = getProxyPrefix();
+const requestPrefix = getApiPrefix();
 
 const BASE_WMS_OPTIONS = {
   outputFormat: 'application/json',

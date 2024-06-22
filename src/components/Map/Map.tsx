@@ -12,7 +12,7 @@ import {
   Report,
   TicketFeature,
 } from '@types';
-import { getProxyPrefix } from '@utils';
+import { getApiPrefix } from '@utils';
 import { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import L from 'leaflet';
 import { debounce } from 'lodash';
@@ -82,7 +82,7 @@ class MapBase extends React.Component<Props, State> {
 
   // map layers
   basemaps: Record<BasemapID, L.Layer> = {
-    aerial: L.tileLayer.wms(`${getProxyPrefix()}/maps/demo/wms/wms_proxy.map?`, {
+    aerial: L.tileLayer.wms(`${getApiPrefix()}/maps/demo/wms/wms_proxy.map?`, {
       crs: L.CRS.EPSG4326,
       format: 'image/png',
       layers: 'mncomp',
@@ -90,7 +90,7 @@ class MapBase extends React.Component<Props, State> {
       tileSize: 1024,
       transparent: true,
     }),
-    osm: L.tileLayer.wms(`${getProxyPrefix()}/maps/basemaps/osm-default.map?`, {
+    osm: L.tileLayer.wms(`${getApiPrefix()}/maps/basemaps/osm-default.map?`, {
       crs: L.CRS.EPSG4326,
       format: 'image/png',
       layers: 'default',
