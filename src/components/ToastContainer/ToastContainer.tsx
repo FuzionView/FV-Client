@@ -36,7 +36,7 @@ export const ToastContainer = () => {
       {messages.map((message) => (
         <Toast {...message} key={message.id} />
       ))}
-      <T.Viewport className={`toast viewport`} />
+      <T.Viewport className="toast viewport" />
     </T.Provider>
   );
 };

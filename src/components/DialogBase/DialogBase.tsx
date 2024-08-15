@@ -24,7 +24,7 @@ export class DialogBase extends React.Component<Props> {
       <Dialog.Root>
         <Dialog.Trigger className={`${this.className} dialog trigger`}>{trigger}</Dialog.Trigger>
         <Dialog.Content className={`${this.className} dialog content`}>
-          <Flex direction={'column'} gap="2" width="100%">
+          <Flex direction="column" gap="2" width="100%">
             <Dialog.Title className={`${this.className} dialog title`} as="h1">
               <Flex align="center" gap="2">
                 {icon}

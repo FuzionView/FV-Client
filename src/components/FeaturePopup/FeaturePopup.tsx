@@ -100,7 +100,7 @@ export const FeaturePopup = ({ feature, intersections }: FeaturePopupProps) => {
           </Box>
         </Flex>
       </Heading>
-      <Table.Root variant="surface" size={'1'}>
+      <Table.Root variant="surface" size="1">
         <Row label="Feature Class" property={feature_class_name} />
         <Row label="Dataset" property={dataset_name} />
         <Row label="Data Owner" property={owner_name} />
@@ -111,7 +111,7 @@ export const FeaturePopup = ({ feature, intersections }: FeaturePopupProps) => {
         <Row label="Accuracy" property={accuracy_value} />
       </Table.Root>
       {!!intersections?.length && (
-        <Flex gap={'1'} align="baseline" wrap="wrap">
+        <Flex gap="1" align="baseline" wrap="wrap">
           <Badge color="gray" size="3">
             Nearby Features
           </Badge>

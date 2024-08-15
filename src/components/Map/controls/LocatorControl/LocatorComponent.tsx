@@ -46,7 +46,7 @@ export class LocatorComponent extends React.Component<Props, State> {
   renderContent() {
     const iconClass = ['fg-location-on', this.state.locationInProgress ? 'spin' : ''].join(' ');
     return (
-      <Tooltip content={'Zoom to current location'} side={'right'}>
+      <Tooltip content="Zoom to current location" side="right">
         <IconButton variant="surface" color="gray" aria-label="Zoom to my location button">
           <i className={iconClass} onClick={this.onClick} />
         </IconButton>

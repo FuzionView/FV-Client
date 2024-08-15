@@ -55,9 +55,9 @@ export const LayersDialog = () => {
 
   return (
     <DialogBase
-      className={'layers-dialog'}
+      className="layers-dialog"
       icon={<i className="fg-layer-stack" />}
-      title={'Layers'}
+      title="Layers"
       trigger={
         <IconButton size="4" variant="surface" color="gray" aria-label="Open Layers Dialog">
           <Tooltip content="Layers" side="left" sideOffset={16}>

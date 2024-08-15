@@ -124,7 +124,7 @@ class TicketDialogBase extends React.Component<Props, State> {
 
   get links() {
     return (
-      <Flex direction={'column'} gap="1">
+      <Flex direction="column" gap="1">
         <Heading size="4">Links</Heading>
         <Flex gap="1" wrap="wrap">
           <form
@@ -215,9 +215,9 @@ class TicketDialogBase extends React.Component<Props, State> {
   render() {
     return (
       <DialogBase
-        className={'ticket-dialog'}
+        className="ticket-dialog"
         icon={<span className="material-symbols-outlined">info</span>}
-        title={'Information'}
+        title="Information"
         trigger={this.trigger}
         content={this.content}
       />
