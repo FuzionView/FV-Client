@@ -22,45 +22,58 @@
   }
 }
 
+// Hover styles, regardless of basemap
 .fv-feature:hover {
   cursor: pointer;
+  stroke-dasharray: none;
 }
+
+// Popup-open styles, regardless of basemap
+.fv-feature.popup-open {
+  stroke-dasharray: none;
+  &.fv-point {
+    stroke-width: 4px;
+  }
+  &.fv-line {
+    stroke-width: 8px;
+    stroke-linejoin: round;
+  }
+}
+
+$osmDropShadowLight: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5));
+$osmDropShadowDark: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
+$aerialDropShadowLight: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.8));
+$aerialDropShadowDark: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
+$pointFeatureStrokeColor: #000;
+$ticketFeatureStrokeColor: #000;
 
 // Styles for the OSM basemap
 .basemap-osm {
   // map vector features
   .fv-feature {
     &.fv-point {
-      stroke: #000;
-      filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5));
+      stroke: $pointFeatureStrokeColor;
+      filter: $osmDropShadowLight;
 
-      &:hover {
-        filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
-      }
+      &:hover,
       &.popup-open {
-        filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
-        stroke-width: 4px;
+        filter: $osmDropShadowDark;
       }
     }
     &.fv-line {
-      filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5));
+      filter: $osmDropShadowLight;
 
-      &:hover {
-        filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
-      }
-
+      &:hover,
       &.popup-open {
-        filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
-        stroke-width: 12px;
-        stroke-linejoin: round;
+        filter: $osmDropShadowDark;
       }
     }
     &.fv-ticket {
-      stroke: #000;
+      stroke: $ticketFeatureStrokeColor;
       stroke-opacity: 0.6;
     }
     &.fv-buffer {
-      stroke: #000;
+      stroke: $ticketFeatureStrokeColor;
       stroke-opacity: 0.6;
       fill: #000;
       fill-opacity: 0.1;
@@ -73,32 +86,31 @@
   // map vector features
   .fv-feature {
     &.fv-point {
-      stroke: #000;
-      filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.8));
+      stroke: $pointFeatureStrokeColor;
+      filter: $aerialDropShadowLight;
 
-      &:hover {
-        filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
+      &:hover,
+      &.popup-open {
+        filter: $aerialDropShadowDark;
       }
     }
     &.fv-line {
-      filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
+      filter: $aerialDropShadowLight;
 
-      &:hover {
-        filter: drop-shadow(4px 4px 4px rgba(0, 0, 0, 1));
+      &:hover,
+      &.popup-open {
+        filter: $aerialDropShadowDark;
       }
     }
     &.fv-ticket {
-      stroke: #000;
+      stroke: $ticketFeatureStrokeColor;
       stroke-opacity: 1;
     }
     &.fv-buffer {
-      stroke: #000;
+      stroke: $ticketFeatureStrokeColor;
       stroke-opacity: 1;
       fill: #fff;
       fill-opacity: 0.4;
-    }
-    &.popup-open {
-      filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
     }
   }
 }

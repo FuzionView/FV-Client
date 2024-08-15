@@ -217,7 +217,7 @@ class TicketDialogBase extends React.Component<Props, State> {
       <DialogBase
         className={'ticket-dialog'}
         icon={<span className="material-symbols-outlined">info</span>}
-        title={'Ticket Info'}
+        title={'Information'}
         trigger={this.trigger}
         content={this.content}
       />

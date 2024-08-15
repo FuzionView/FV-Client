@@ -55,20 +55,21 @@ export type BBox = [number, number, number, number];
 export type LeafletBBox = [[number, number], [number, number]];
 
 export interface MUMPFeatureProperties {
+  accuracy_value: string;
+  color_hex: string;
+  color_mapserv: string;
+  dataset_name: string;
+  depth: string;
+  description: string;
+  feature_class_code: string;
+  feature_class_name: string;
+  feature_class: string;
   id: string;
   owner_name: string;
-  dataset_name: string;
-  feature_class: string;
-  feature_class_name: string;
-  status: string;
-  updated_at: string;
   size: string;
-  depth: string;
-  accuracy_value: string;
-  material: string;
-  color_mapserv: string;
-  color_hex: string;
+  status: string;
   ticket_no: string;
+  updated_at: string;
 }
 
 export type MUMPFeature = Feature<Geometry, MUMPFeatureProperties>;

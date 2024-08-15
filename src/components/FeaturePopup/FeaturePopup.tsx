@@ -12,12 +12,12 @@ interface RowProps {
 }
 
 const Row = ({ label, property }: RowProps) => {
-  if (!property) return null;
+  const value = !property || property.length === 0 ? '(null)' : property;
 
   return (
     <Table.Row>
       <Table.Cell>{label}</Table.Cell>
-      <Table.Cell>{property}</Table.Cell>
+      <Table.Cell>{value}</Table.Cell>
     </Table.Row>
   );
 };
@@ -66,8 +66,19 @@ interface FeaturePopupProps {
  * here that allow the popup to populate a list of nearby features. */
 export const FeaturePopup = ({ feature, intersections }: FeaturePopupProps) => {
   const icon = getIconForFeature(feature);
-  const color = LAYERS[feature.properties.feature_class as LayerId].color;
-
+  const {
+    accuracy_value,
+    feature_class,
+    feature_class_name,
+    dataset_name,
+    description,
+    owner_name,
+    status,
+    ticket_no,
+    updated_at,
+    id,
+  } = feature.properties;
+  const color = LAYERS[feature_class as LayerId].color;
   return (
     <Flex className="feature-popup" gap="2" direction="column">
       <Heading size="5">
@@ -85,18 +96,19 @@ export const FeaturePopup = ({ feature, intersections }: FeaturePopupProps) => {
             />
           </Flex>
           <Box>
-            {feature.properties.owner_name} - {feature.properties.id}
+            {owner_name} - {id}
           </Box>
         </Flex>
       </Heading>
       <Table.Root variant="surface" size={'1'}>
-        <Row label="Feature Class" property={feature.properties.feature_class_name} />
-        <Row label="Dataset" property={feature.properties.dataset_name} />
-        <Row label="Data Owner" property={feature.properties.owner_name} />
-        <Row label="Material" property={feature.properties.material} />
-        <Row label="Status (OCC)" property={feature.properties.status} />
-        <Row label="Ticket Number" property={feature.properties.ticket_no} />
-        <Row label="Updated At" property={feature.properties.updated_at} />
+        <Row label="Feature Class" property={feature_class_name} />
+        <Row label="Dataset" property={dataset_name} />
+        <Row label="Data Owner" property={owner_name} />
+        <Row label="Status (OCC)" property={status} />
+        <Row label="Ticket Number" property={ticket_no} />
+        <Row label="Updated At" property={updated_at} />
+        <Row label="Description" property={description} />
+        <Row label="Accuracy" property={accuracy_value} />
       </Table.Root>
       {!!intersections?.length && (
         <Flex gap={'1'} align="baseline" wrap="wrap">

@@ -49,11 +49,19 @@ export const DEFAULT_POLYGON_STYLE = {
   className: 'fv-feature fv-polygon',
 };
 
+const getPopupMaxWidth = () => {
+  if (document.body.clientWidth > 1200) {
+    return 600;
+  }
+  return 300;
+};
+
 export const FEATURE_LAYER_STYLE = {
   onEachFeature: (feature: MUMPFeature, layer: L.Path) => {
     // Create a placeholder popup (we'll modify the content in the onClick handler)
-    layer.bindPopup('placeholder');
+    layer.bindPopup('loading', { maxWidth: getPopupMaxWidth() });
     const popup = layer.getPopup() as L.Popup;
+
     // @ts-expect-error _mumpID is a property we're adding to make it easier to
     // find this layer later
     layer._mumpID = feature.properties.id;
@@ -95,6 +103,9 @@ export const FEATURE_LAYER_STYLE = {
         intersections,
       });
       popup.setContent(popupContent);
+
+      // Make sure that when we open a popup on a layer, we bring that layer to
+      // the front so it's visible
       layer.bringToFront();
     });
   },
@@ -102,11 +113,12 @@ export const FEATURE_LAYER_STYLE = {
   style: (feature) => {
     if (!feature) return {};
     const { geometry, properties } = feature;
-    const { color_hex } = properties;
+    const { color_hex, accuracy_value } = properties;
 
     if (geometry.type === 'Point') {
       return {
         ...DEFAULT_POINT_STYLE,
+        dashArray: accuracy_value.length ? 'none' : 5,
         fillColor: color_hex || '#eeeeee',
       };
     }
@@ -115,6 +127,7 @@ export const FEATURE_LAYER_STYLE = {
       return {
         ...DEFAULT_LINE_STYLE,
         color: color_hex || '#eeeeee',
+        dashArray: accuracy_value.length ? 'none' : 10,
       };
     }
 
