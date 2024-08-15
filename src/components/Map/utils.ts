@@ -113,12 +113,11 @@ export const FEATURE_LAYER_STYLE = {
   style: (feature) => {
     if (!feature) return {};
     const { geometry, properties } = feature;
-    const { color_hex, accuracy_value } = properties;
+    const { color_hex } = properties;
 
     if (geometry.type === 'Point') {
       return {
         ...DEFAULT_POINT_STYLE,
-        dashArray: accuracy_value.length ? 'none' : 5,
         fillColor: color_hex || '#eeeeee',
       };
     }
@@ -127,7 +126,6 @@ export const FEATURE_LAYER_STYLE = {
       return {
         ...DEFAULT_LINE_STYLE,
         color: color_hex || '#eeeeee',
-        dashArray: accuracy_value.length ? 'none' : 10,
       };
     }
 
