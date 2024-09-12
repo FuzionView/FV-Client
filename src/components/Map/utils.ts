@@ -146,8 +146,8 @@ export const getTicketLayer = (ticketGeom: TicketFeature) =>
     }),
   });
 
-export const getBufferLayer = (bufferGeom: FeatureCollection<Polygon | MultiPolygon>) =>
-  L.geoJSON(bufferGeom, {
+export const getTicketBufferLayer = (ticketBufferGeom: FeatureCollection<Polygon | MultiPolygon>) =>
+  L.geoJSON(ticketBufferGeom, {
     style: () => ({
       className: 'fv-feature fv-buffer',
       dashArray: '5 10',

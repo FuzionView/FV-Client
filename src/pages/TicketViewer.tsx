@@ -16,7 +16,7 @@ export const TicketViewer = () => {
   const setReport = useTicketViewerStore((state) => state.setReport);
   const setLayers = useTicketViewerStore((state) => state.setLayers);
   const setTicketGeom = useTicketViewerStore((state) => state.setTicketGeom);
-  const setBufferGeom = useTicketViewerStore((state) => state.setBufferGeom);
+  const setTicketBufferGeom = useTicketViewerStore((state) => state.setTicketBufferGeom);
   const setFeatures = useTicketViewerStore((state) => state.setFeatures);
   const clearAll = useTicketViewerStore((state) => state.clearAll);
   const basemaps = useTicketViewerStore((state) => state.basemaps);
@@ -63,7 +63,7 @@ export const TicketViewer = () => {
     if (ticketGeom) {
       const bufferGeom = buffer(ticketGeom, 100, { units: 'feet' });
       setTicketGeom(ticketGeom);
-      setBufferGeom(bufferGeom);
+      setTicketBufferGeom(bufferGeom);
     }
   }, [ticketGeom]);
 
@@ -73,10 +73,13 @@ export const TicketViewer = () => {
     }
   }, [features]);
 
-  useEffect(() => 
-    // clear state on unmount
-     () => clearAll()
-  , []);
+  useEffect(
+    () =>
+      // clear state on unmount
+      () =>
+        clearAll(),
+    [],
+  );
 
   const className = useMemo(() => {
     const currentBasemap = Object.values(basemaps).find((b) => b.visible);

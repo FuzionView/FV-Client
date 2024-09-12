@@ -28,8 +28,8 @@ import {
 } from './controls';
 import {
   FEATURE_LAYER_STYLE,
-  getBufferLayer,
   getFeaturesByFeatureClass,
+  getTicketBufferLayer,
   getTicketLayer,
   MINNESOTA_BBOX,
 } from './utils';
@@ -43,7 +43,7 @@ interface Props {
   report?: Report;
   features?: FeatureCollection[];
   ticketGeom?: TicketFeature;
-  bufferGeom?: FeatureCollection<Polygon | MultiPolygon>;
+  ticketBufferGeom?: FeatureCollection<Polygon | MultiPolygon>;
   addMessage: (message: Omit<Message, 'id'>) => void;
 }
 
@@ -119,7 +119,10 @@ class MapBase extends React.Component<Props, State> {
 
   ticketLayer: L.GeoJSON = L.geoJSON(undefined, FEATURE_LAYER_STYLE);
 
-  bufferLayer: L.GeoJSON = L.geoJSON(undefined, FEATURE_LAYER_STYLE);
+  ticketBufferLayer: L.GeoJSON = L.geoJSON(undefined, FEATURE_LAYER_STYLE);
+
+  // Empty until ticket number loads
+  wmsFeatureLayer: L.TileLayer = L.tileLayer('');
 
   /** Master layer control */
   layerControl = L.layerGroup();
@@ -143,7 +146,7 @@ class MapBase extends React.Component<Props, State> {
   debouncedResize = debounce(this.handleWindowResize, 500);
 
   componentWillUnmount(): void {
-    window.removeEventListener('resize', this.handleWindowResize);
+    window.removeEventListener('resize', this.debouncedResize);
   }
 
   componentDidMount() {
@@ -209,29 +212,39 @@ class MapBase extends React.Component<Props, State> {
   }
 
   componentDidUpdate(prevProps: Props) {
+    const reportChanged = prevProps.report !== this.props.report;
+    const featuresChanged = prevProps.features !== this.props.features;
+    const layersChanged = prevProps.layers !== this.props.layers;
+    const ticketGeomChanged = prevProps.ticketGeom !== this.props.ticketGeom;
+    const ticketBufferGeomChanged = prevProps.ticketBufferGeom !== this.props.ticketBufferGeom;
+    const basemapsChanged = prevProps.basemaps !== this.props.basemaps;
+
     // if the report changes, it means the ticket has updated - update the
     // bounding box and fetch new features
-    if (prevProps.report !== this.props.report) {
+    if (reportChanged) {
       this.updateBBox();
     }
 
-    if (prevProps.features !== this.props.features) {
+    if (featuresChanged) {
       this.createFeatureLayers();
     }
 
-    if (prevProps.layers !== this.props.layers) {
-      this.rebuildLayerGroup();
-    }
-
-    if (prevProps.ticketGeom !== this.props.ticketGeom) {
+    if (ticketGeomChanged) {
       this.createTicketLayer();
     }
 
-    if (prevProps.bufferGeom !== this.props.bufferGeom) {
-      this.createBufferLayer();
+    if (ticketBufferGeomChanged) {
+      this.createTicketBufferLayer();
     }
 
-    if (prevProps.basemaps !== this.props.basemaps) {
+    if (
+      reportChanged ||
+      featuresChanged ||
+      layersChanged ||
+      ticketGeomChanged ||
+      ticketBufferGeomChanged ||
+      basemapsChanged
+    ) {
       this.rebuildLayerGroup();
     }
   }
@@ -272,12 +285,6 @@ class MapBase extends React.Component<Props, State> {
     this.map?.fitBounds(epsg4326);
   }
 
-  updateBasemap() {
-    if (!this.map) return;
-
-    this.rebuildLayerGroup();
-  }
-
   createFeatureLayers = () => {
     if (!this.props.features) return;
 
@@ -297,25 +304,38 @@ class MapBase extends React.Component<Props, State> {
       const fc = featureCollection(features) as FeatureCollection;
       this.featureLayers[layerId as LayerId].addData(fc);
     });
-
-    this.rebuildLayerGroup();
   };
 
   createTicketLayer = () => {
     if (!this.props.ticketGeom) return;
 
     this.ticketLayer = getTicketLayer(this.props.ticketGeom);
-
-    this.rebuildLayerGroup();
   };
 
-  createBufferLayer = () => {
-    if (!this.props.bufferGeom) return;
+  createTicketBufferLayer = () => {
+    if (!this.props.ticketBufferGeom) return;
 
-    this.bufferLayer = getBufferLayer(this.props.bufferGeom);
-
-    this.rebuildLayerGroup();
+    this.ticketBufferLayer = getTicketBufferLayer(this.props.ticketBufferGeom);
   };
+
+  // rebuildWMSFeatureLayer = () => {
+  //   const ticketNumber = this.props.report?.ticket_number;
+  //   if (!ticketNumber) return;
+
+  //   this.map?.removeLayer(this.wmsFeatureLayer);
+
+  //   const wmsOptions: L.WMSOptions = {
+  //     format: 'image/png',
+  //     layers: 'features',
+  //     transparent: true,
+  //     version: '1.1.1',
+  //   };
+
+  //   this.wmsFeatureLayer = L.tileLayer.wms(
+  //     `${getApiPrefix()}/api/tickets/${ticketNumber}/wms`,
+  //     wmsOptions,
+  //   );
+  // };
 
   forEachFeatureLayer = (callback: (layerId: LayerId, layer: L.GeoJSON) => void) =>
     Object.entries(this.featureLayers).forEach(([layerId, layer]) => {
@@ -343,7 +363,13 @@ class MapBase extends React.Component<Props, State> {
       }
     });
 
-    const orderedLayers = [basemap, this.bufferLayer, this.ticketLayer, ...featureLayers];
+    const orderedLayers = [
+      basemap,
+      this.ticketBufferLayer,
+      this.ticketLayer,
+      this.wmsFeatureLayer,
+      ...featureLayers,
+    ];
 
     // Add all layers to layer group
     this.layerControl = L.layerGroup(orderedLayers);
@@ -417,7 +443,7 @@ export const Map = () => {
   const report = useTicketViewerStore((state) => state.report);
   const features = useTicketViewerStore((state) => state.features);
   const ticketGeom = useTicketViewerStore((state) => state.ticketGeom);
-  const bufferGeom = useTicketViewerStore((state) => state.bufferGeom);
+  const ticketBufferGeom = useTicketViewerStore((state) => state.ticketBufferGeom);
   const addMessage = useTicketViewerStore((state) => state.addMessage);
 
   return (
@@ -427,7 +453,7 @@ export const Map = () => {
       report={report}
       features={features}
       ticketGeom={ticketGeom}
-      bufferGeom={bufferGeom}
+      ticketBufferGeom={ticketBufferGeom}
       addMessage={addMessage}
     />
   );

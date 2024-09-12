@@ -17,7 +17,7 @@ import { combine } from 'zustand/middleware';
 export interface InitialState {
   layers: LayerStack;
   basemaps: BasemapStack;
-  bufferGeom?: FeatureCollection<Polygon | MultiPolygon>;
+  ticketBufferGeom?: FeatureCollection<Polygon | MultiPolygon>;
   messages: Message[];
   alerts: Alert[];
   ticketNumber?: string;
@@ -29,11 +29,11 @@ export interface InitialState {
 const INITIAL_STATE: InitialState = {
   alerts: [],
   basemaps: { ...BASEMAPS },
-  bufferGeom: undefined,
   features: undefined,
   layers: { ...LAYERS },
   messages: [],
   report: undefined,
+  ticketBufferGeom: undefined,
   ticketGeom: undefined,
   ticketNumber: undefined,
 };
@@ -62,10 +62,11 @@ export const useTicketViewerStore = create(
       set(INITIAL_STATE);
     },
     setBasemaps: (basemaps: InitialState['basemaps']) => set(() => ({ basemaps })),
-    setBufferGeom: (bufferGeom: InitialState['bufferGeom']) => set(() => ({ bufferGeom })),
     setFeatures: (features: InitialState['features']) => set(() => ({ features })),
     setLayers: (layers: InitialState['layers']) => set(() => ({ layers })),
     setReport: (report: Report) => set(() => ({ report })),
+    setTicketBufferGeom: (ticketBufferGeom: InitialState['ticketBufferGeom']) =>
+      set(() => ({ ticketBufferGeom })),
     setTicketGeom: (ticketGeom: InitialState['ticketGeom']) => set(() => ({ ticketGeom })),
     setTicketNumber: (ticketNumber: InitialState['ticketNumber']) => set(() => ({ ticketNumber })),
     toggleBasemap: (id: BasemapID) =>
