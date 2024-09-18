@@ -1,6 +1,6 @@
 import React from 'react';
 import { DialogBase } from '@components';
-import { Badge, Box, Card, Flex, Heading, IconButton, Tooltip } from '@radix-ui/themes';
+import { Badge, Box, Card, Flex, Heading, IconButton, Text, Tooltip } from '@radix-ui/themes';
 import { useTicketViewerStore } from '@store';
 import { Layer, LayerId, Owner, ReportLayer } from '@types';
 
@@ -49,8 +49,32 @@ const LayerButton: React.FC<LayerButtonProps> = ({ layer, toggleLayer }) => {
   );
 };
 
+interface AccuracyLayerButtonProps {
+  onClick: () => void;
+  active: boolean;
+}
+
+const AccuracyLayerButton: React.FC<AccuracyLayerButtonProps> = ({ onClick, active }) => (
+  <Card onClick={onClick} data-visible={active} className="list-item">
+    <Flex gap="1" direction="column">
+      <Flex gap="2">
+        <i className="fg-circle" style={{ color: '#808080' }} />
+        Accuracy
+      </Flex>
+      <Box>
+        <Text size="1">
+          Displays a buffer around a feature to indicate the accuracy of that feature&apos;s
+          placement on the map
+        </Text>
+      </Box>
+    </Flex>
+  </Card>
+);
+
 export const LayersDialog = () => {
   const toggleLayer = useTicketViewerStore((state) => state.toggleLayer);
+  const toggleAccuracyBuffer = useTicketViewerStore((state) => state.toggleAccuracyBuffer);
+  const showAccuracyBuffer = useTicketViewerStore((state) => state.showAccuracyBuffer);
   const layers = useTicketViewerStore((state) => state.layers);
 
   return (
@@ -72,6 +96,10 @@ export const LayersDialog = () => {
             {Object.values(layers).map((layer) => (
               <LayerButton key={layer.id} layer={layer} toggleLayer={toggleLayer} />
             ))}
+          </Flex>
+          <Heading size="4">Other Layers</Heading>
+          <Flex direction="column" gap="1">
+            <AccuracyLayerButton active={showAccuracyBuffer} onClick={toggleAccuracyBuffer} />
           </Flex>
         </Flex>
       }

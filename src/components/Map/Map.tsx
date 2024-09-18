@@ -47,6 +47,8 @@ interface Props {
   report?: Report;
   ticketBufferGeom?: FeatureCollection<Polygon | MultiPolygon>;
   ticketGeom?: TicketFeature;
+  setZoom: (zoom: number) => void;
+  showAccuracyBuffer: boolean;
 }
 
 interface State {
@@ -170,6 +172,13 @@ class MapBase extends React.Component<Props, State> {
         zoomControl: false,
       });
 
+      this.map.on('zoomend', () => {
+        const zoom = this.map?.getZoom();
+        if (zoom) {
+          this.props.setZoom(zoom);
+        }
+      });
+
       this.addMapControls();
       this.updateBBox();
       this.rebuildLayerGroup();
@@ -231,6 +240,8 @@ class MapBase extends React.Component<Props, State> {
     const ticketGeomChanged = prevProps.ticketGeom !== this.props.ticketGeom;
     const ticketBufferGeomChanged = prevProps.ticketBufferGeom !== this.props.ticketBufferGeom;
     const basemapsChanged = prevProps.basemaps !== this.props.basemaps;
+    const showAccuracyBufferChanged =
+      prevProps.showAccuracyBuffer !== this.props.showAccuracyBuffer;
 
     // if the report changes, it means the ticket has updated - update the
     // bounding box and fetch new features
@@ -257,7 +268,8 @@ class MapBase extends React.Component<Props, State> {
       layersChanged ||
       ticketGeomChanged ||
       ticketBufferGeomChanged ||
-      basemapsChanged
+      basemapsChanged ||
+      showAccuracyBufferChanged
     ) {
       this.rebuildLayerGroup();
     }
@@ -341,6 +353,7 @@ class MapBase extends React.Component<Props, State> {
     // Add data to their respective layers
     Object.entries(featuresByFeatureClass).forEach(([layerId, features]) => {
       const bufferedFeatures = features.map((feature) =>
+        // TODO: this should be based on feature accuracy
         buffer(feature, 0.005, { units: 'kilometers' }),
       );
       const fc = featureCollection(bufferedFeatures) as FeatureCollection;
@@ -413,12 +426,14 @@ class MapBase extends React.Component<Props, State> {
     });
 
     const accuracyLayers: L.GeoJSON[] = [];
-    this.forEachAccuracyLayer((layerId, layer) => {
-      const visible = this.props.layers[layerId].visible;
-      if (visible) {
-        accuracyLayers.push(layer);
-      }
-    });
+    if (this.props.showAccuracyBuffer) {
+      this.forEachAccuracyLayer((layerId, layer) => {
+        const visible = this.props.layers[layerId].visible;
+        if (visible) {
+          accuracyLayers.push(layer);
+        }
+      });
+    }
 
     const orderedLayers = [
       basemap,
@@ -500,18 +515,22 @@ export const Map = () => {
   const report = useTicketViewerStore((state) => state.report);
   const features = useTicketViewerStore((state) => state.features);
   const ticketGeom = useTicketViewerStore((state) => state.ticketGeom);
+  const showAccuracyBuffer = useTicketViewerStore((state) => state.showAccuracyBuffer);
   const ticketBufferGeom = useTicketViewerStore((state) => state.ticketBufferGeom);
   const addMessage = useTicketViewerStore((state) => state.addMessage);
+  const setZoom = useTicketViewerStore((state) => state.setZoom);
 
   return (
     <MapBase
       addMessage={addMessage}
+      setZoom={setZoom}
       basemaps={basemaps}
       features={features}
       layers={layers}
       report={report}
       ticketBufferGeom={ticketBufferGeom}
       ticketGeom={ticketGeom}
+      showAccuracyBuffer={showAccuracyBuffer}
     />
   );
 };

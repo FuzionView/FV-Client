@@ -21,9 +21,11 @@ export interface InitialState {
   layers: LayerStack;
   messages: Message[];
   report?: Report;
+  showAccuracyBuffer: boolean;
   ticketBufferGeom?: FeatureCollection<Polygon | MultiPolygon>;
   ticketGeom?: TicketFeature;
   ticketNumber?: string;
+  zoom?: number;
 }
 
 const INITIAL_STATE: InitialState = {
@@ -33,9 +35,11 @@ const INITIAL_STATE: InitialState = {
   layers: { ...LAYERS },
   messages: [],
   report: undefined,
+  showAccuracyBuffer: true,
   ticketBufferGeom: undefined,
   ticketGeom: undefined,
   ticketNumber: undefined,
+  zoom: undefined,
 };
 
 export const useTicketViewerStore = create(
@@ -69,6 +73,13 @@ export const useTicketViewerStore = create(
       set(() => ({ ticketBufferGeom })),
     setTicketGeom: (ticketGeom: InitialState['ticketGeom']) => set(() => ({ ticketGeom })),
     setTicketNumber: (ticketNumber: InitialState['ticketNumber']) => set(() => ({ ticketNumber })),
+    setZoom: (zoom: InitialState['zoom']) => set(() => ({ zoom })),
+    toggleAccuracyBuffer: () => {
+      set((state) => ({
+        ...state,
+        showAccuracyBuffer: !state.showAccuracyBuffer,
+      }));
+    },
     toggleBasemap: (id: BasemapID) =>
       set((state) => {
         const basemaps = {

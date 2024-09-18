@@ -141,6 +141,7 @@ export const ACCURACY_LAYER_STYLE = {
   name: 'accuracy-layer',
   style: (feature) => {
     if (!feature) return {};
+
     return {
       className: 'fv-feature fv-accuracy-polygon',
       interactive: false,

@@ -21,6 +21,7 @@ export const TicketViewer = () => {
   const clearAll = useTicketViewerStore((state) => state.clearAll);
   const basemaps = useTicketViewerStore((state) => state.basemaps);
   const alerts = useTicketViewerStore((state) => state.alerts);
+  const zoom = useTicketViewerStore((state) => state.zoom);
 
   const { ticketNumber } = useParams();
   const { data: report, isError: reportError } = useFetchReport(ticketNumber);
@@ -83,8 +84,8 @@ export const TicketViewer = () => {
 
   const className = useMemo(() => {
     const currentBasemap = Object.values(basemaps).find((b) => b.visible);
-    return ['app-container', `basemap-${currentBasemap?.id ?? 'none'}`].join(' ');
-  }, [basemaps]);
+    return ['app-container', `basemap-${currentBasemap?.id ?? 'none'}`, `zoom-${zoom}`].join(' ');
+  }, [basemaps, zoom]);
 
   return (
     <div className={className}>
