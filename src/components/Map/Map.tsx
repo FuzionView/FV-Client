@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTicketViewerStore } from '@store';
 import { featureCollection } from '@turf/helpers';
+import { buffer } from '@turf/turf';
 import {
   BasemapID,
   BasemapStack,
@@ -27,6 +28,7 @@ import {
   ZoomToTicketControl,
 } from './controls';
 import {
+  ACCURACY_LAYER_STYLE,
   FEATURE_LAYER_STYLE,
   getFeaturesByFeatureClass,
   getTicketBufferLayer,
@@ -38,13 +40,13 @@ import '../../packages/LeafletMeasure/src/leaflet.measure.css';
 import './Map.scss';
 
 interface Props {
-  layers: LayerStack;
-  basemaps: BasemapStack;
-  report?: Report;
-  features?: FeatureCollection[];
-  ticketGeom?: TicketFeature;
-  ticketBufferGeom?: FeatureCollection<Polygon | MultiPolygon>;
   addMessage: (message: Omit<Message, 'id'>) => void;
+  basemaps: BasemapStack;
+  features?: FeatureCollection[];
+  layers: LayerStack;
+  report?: Report;
+  ticketBufferGeom?: FeatureCollection<Polygon | MultiPolygon>;
+  ticketGeom?: TicketFeature;
 }
 
 interface State {
@@ -117,12 +119,23 @@ class MapBase extends React.Component<Props, State> {
     survey: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
   };
 
+  accuracyLayers: Record<LayerId, L.GeoJSON> = {
+    comm_cable_conduit: L.geoJSON(undefined, ACCURACY_LAYER_STYLE),
+    electric: L.geoJSON(undefined, ACCURACY_LAYER_STYLE),
+    oil_gas_steam: L.geoJSON(undefined, ACCURACY_LAYER_STYLE),
+    potable_water: L.geoJSON(undefined, ACCURACY_LAYER_STYLE),
+    reclaimed_water: L.geoJSON(undefined, ACCURACY_LAYER_STYLE),
+    reference: L.geoJSON(undefined, ACCURACY_LAYER_STYLE),
+    sewers_drains: L.geoJSON(undefined, ACCURACY_LAYER_STYLE),
+    survey: L.geoJSON(undefined, ACCURACY_LAYER_STYLE),
+  };
+
   ticketLayer: L.GeoJSON = L.geoJSON(undefined, FEATURE_LAYER_STYLE);
 
   ticketBufferLayer: L.GeoJSON = L.geoJSON(undefined, FEATURE_LAYER_STYLE);
 
   // Empty until ticket number loads
-  wmsFeatureLayer: L.TileLayer = L.tileLayer('');
+  // wmsFeatureLayer: L.TileLayer = L.tileLayer('');
 
   /** Master layer control */
   layerControl = L.layerGroup();
@@ -227,6 +240,7 @@ class MapBase extends React.Component<Props, State> {
 
     if (featuresChanged) {
       this.createFeatureLayers();
+      this.createAccuracyLayers();
     }
 
     if (ticketGeomChanged) {
@@ -291,18 +305,46 @@ class MapBase extends React.Component<Props, State> {
     // clear data from layer
     this.forEachFeatureLayer((_, layer) => layer.clearLayers());
 
-    // features are fetched by geometry type, we're going to separate them
-    // based on their feature class
-    const featuresByFeatureClass = getFeaturesByFeatureClass([
+    const allFeatures = [
       ...(this.props.features[0]?.features ?? []),
       ...(this.props.features[1]?.features ?? []),
       ...(this.props.features[2]?.features ?? []),
-    ] as MUMPFeature[]);
+    ] as MUMPFeature[];
+
+    // features are fetched by geometry type, we're going to separate them
+    // based on their feature class
+    const featuresByFeatureClass = getFeaturesByFeatureClass(allFeatures);
 
     // Add data to their respective layers
     Object.entries(featuresByFeatureClass).forEach(([layerId, features]) => {
       const fc = featureCollection(features) as FeatureCollection;
       this.featureLayers[layerId as LayerId].addData(fc);
+    });
+  };
+
+  createAccuracyLayers = () => {
+    if (!this.props.features) return;
+
+    // clear data from each layer
+    this.forEachAccuracyLayer((_, layer) => layer.clearLayers());
+
+    const allFeatures = [
+      ...(this.props.features[0]?.features ?? []),
+      ...(this.props.features[1]?.features ?? []),
+      ...(this.props.features[2]?.features ?? []),
+    ] as MUMPFeature[];
+
+    // features are fetched by geometry type, we're going to separate them
+    // based on their feature class
+    const featuresByFeatureClass = getFeaturesByFeatureClass(allFeatures);
+
+    // Add data to their respective layers
+    Object.entries(featuresByFeatureClass).forEach(([layerId, features]) => {
+      const bufferedFeatures = features.map((feature) =>
+        buffer(feature, 0.005, { units: 'kilometers' }),
+      );
+      const fc = featureCollection(bufferedFeatures) as FeatureCollection;
+      this.accuracyLayers[layerId as LayerId].addData(fc);
     });
   };
 
@@ -344,6 +386,13 @@ class MapBase extends React.Component<Props, State> {
       }
     });
 
+  forEachAccuracyLayer = (callback: (layerId: LayerId, layer: L.GeoJSON) => void) =>
+    Object.entries(this.accuracyLayers).forEach(([layerId, layer]) => {
+      if (layer) {
+        callback(layerId as LayerId, layer);
+      }
+    });
+
   /** Rebuilds the layer group that manages layer ordering and visibility */
   rebuildLayerGroup = () => {
     if (!this.map) return;
@@ -363,11 +412,19 @@ class MapBase extends React.Component<Props, State> {
       }
     });
 
+    const accuracyLayers: L.GeoJSON[] = [];
+    this.forEachAccuracyLayer((layerId, layer) => {
+      const visible = this.props.layers[layerId].visible;
+      if (visible) {
+        accuracyLayers.push(layer);
+      }
+    });
+
     const orderedLayers = [
       basemap,
       this.ticketBufferLayer,
       this.ticketLayer,
-      this.wmsFeatureLayer,
+      ...accuracyLayers,
       ...featureLayers,
     ];
 
@@ -448,13 +505,13 @@ export const Map = () => {
 
   return (
     <MapBase
-      layers={layers}
-      basemaps={basemaps}
-      report={report}
-      features={features}
-      ticketGeom={ticketGeom}
-      ticketBufferGeom={ticketBufferGeom}
       addMessage={addMessage}
+      basemaps={basemaps}
+      features={features}
+      layers={layers}
+      report={report}
+      ticketBufferGeom={ticketBufferGeom}
+      ticketGeom={ticketGeom}
     />
   );
 };

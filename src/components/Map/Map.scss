@@ -41,9 +41,15 @@
 }
 
 $osmDropShadowLight: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5));
-$osmDropShadowDark: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
-$aerialDropShadowLight: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.8));
-$aerialDropShadowDark: drop-shadow(2px 2px 4px rgba(0, 0, 0, 1));
+$osmDropShadowDark: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.8))
+  drop-shadow(-2px 2px 2px rgba(0, 0, 0, 0.8)) drop-shadow(-2px -2px 2px rgba(0, 0, 0, 0.8))
+  drop-shadow(2px -2px 2px rgba(0, 0, 0, 0.8));
+
+$aerialDropShadowLight: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.9));
+$aerialDropShadowDark: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.8))
+  drop-shadow(-2px 2px 2px rgba(0, 0, 0, 0.8)) drop-shadow(-2px -2px 2px rgba(0, 0, 0, 0.8))
+  drop-shadow(2px -2px 2px rgba(0, 0, 0, 0.8));
+
 $pointFeatureStrokeColor: #000;
 $ticketFeatureStrokeColor: #000;
 
@@ -78,6 +84,10 @@ $ticketFeatureStrokeColor: #000;
       fill: #000;
       fill-opacity: 0.1;
     }
+    &.fv-accuracy-polygon {
+      fill: #808080;
+      fill-opacity: 0.6;
+    }
   }
 }
 
@@ -111,6 +121,10 @@ $ticketFeatureStrokeColor: #000;
       stroke-opacity: 1;
       fill: #fff;
       fill-opacity: 0.4;
+    }
+    &.fv-accuracy-polygon {
+      fill: #808080;
+      fill-opacity: 0.6;
     }
   }
 }

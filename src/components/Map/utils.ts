@@ -42,7 +42,7 @@ export const DEFAULT_POINT_STYLE = {
 
 export const DEFAULT_LINE_STYLE = {
   className: 'fv-feature fv-line',
-  weight: 5,
+  weight: 6,
 };
 
 export const DEFAULT_POLYGON_STYLE = {
@@ -57,6 +57,7 @@ const getPopupMaxWidth = () => {
 };
 
 export const FEATURE_LAYER_STYLE = {
+  name: 'feature-layer',
   onEachFeature: (feature: MUMPFeature, layer: L.Path) => {
     // Create a placeholder popup (we'll modify the content in the onClick handler)
     layer.bindPopup('loading', { maxWidth: getPopupMaxWidth() });
@@ -136,12 +137,25 @@ export const FEATURE_LAYER_STYLE = {
   },
 } as L.GeoJSONOptions;
 
+export const ACCURACY_LAYER_STYLE = {
+  name: 'accuracy-layer',
+  style: (feature) => {
+    if (!feature) return {};
+    return {
+      className: 'fv-feature fv-accuracy-polygon',
+      interactive: false,
+      weight: 0,
+    };
+  },
+} as L.GeoJSONOptions;
+
 export const getTicketLayer = (ticketGeom: TicketFeature) =>
   L.geoJSON(ticketGeom, {
     style: () => ({
       className: 'fv-feature fv-ticket',
       fill: false,
       interactive: false,
+      name: 'ticket-layer',
       weight: 5,
     }),
   });
@@ -153,6 +167,7 @@ export const getTicketBufferLayer = (ticketBufferGeom: FeatureCollection<Polygon
       dashArray: '5 10',
       fill: true,
       interactive: false,
+      name: 'ticket-buffer-layer',
       weight: 3,
     }),
   });

@@ -15,15 +15,15 @@ import { create } from 'zustand';
 import { combine } from 'zustand/middleware';
 
 export interface InitialState {
-  layers: LayerStack;
-  basemaps: BasemapStack;
-  ticketBufferGeom?: FeatureCollection<Polygon | MultiPolygon>;
-  messages: Message[];
   alerts: Alert[];
-  ticketNumber?: string;
-  report?: Report;
-  ticketGeom?: TicketFeature;
+  basemaps: BasemapStack;
   features?: FeatureCollection[];
+  layers: LayerStack;
+  messages: Message[];
+  report?: Report;
+  ticketBufferGeom?: FeatureCollection<Polygon | MultiPolygon>;
+  ticketGeom?: TicketFeature;
+  ticketNumber?: string;
 }
 
 const INITIAL_STATE: InitialState = {
