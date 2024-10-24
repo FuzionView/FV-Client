@@ -76,8 +76,11 @@ export const FeaturePopup = ({ feature, intersections }: FeaturePopupProps) => {
     status,
     ticket_no,
     updated_at,
+    size,
+    depth,
     id,
   } = feature.properties;
+
   const color = LAYERS[feature_class as LayerId].color;
   return (
     <Flex className="feature-popup" gap="2" direction="column">
@@ -109,6 +112,8 @@ export const FeaturePopup = ({ feature, intersections }: FeaturePopupProps) => {
         <Row label="Updated At" property={updated_at} />
         <Row label="Description" property={description} />
         <Row label="Accuracy" property={accuracy_value} />
+        <Row label="Size" property={size} />
+        <Row label="Depth" property={depth} />
       </Table.Root>
       {!!intersections?.length && (
         <Flex gap="1" align="baseline" wrap="wrap">

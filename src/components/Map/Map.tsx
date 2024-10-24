@@ -354,7 +354,7 @@ class MapBase extends React.Component<Props, State> {
     Object.entries(featuresByFeatureClass).forEach(([layerId, features]) => {
       const bufferedFeatures = features.map((feature) =>
         // TODO: this should be based on feature accuracy
-        buffer(feature, 0.005, { units: 'kilometers' }),
+        buffer(feature, 2, { units: 'feet' }),
       );
       const fc = featureCollection(bufferedFeatures) as FeatureCollection;
       this.accuracyLayers[layerId as LayerId].addData(fc);
