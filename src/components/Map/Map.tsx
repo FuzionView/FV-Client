@@ -47,7 +47,7 @@ interface Props {
   ticketBufferGeom?: FeatureCollection<Polygon | MultiPolygon>;
   ticketGeom?: TicketFeature;
   setZoom: (zoom: number) => void;
-  showDigLayer: boolean;
+  digLayerVisible: boolean;
   selectedFeature?: MUMPFeature;
 }
 
@@ -231,7 +231,7 @@ class MapBase extends React.Component<Props, State> {
     const ticketGeomChanged = prevProps.ticketGeom !== this.props.ticketGeom;
     const ticketBufferGeomChanged = prevProps.ticketBufferGeom !== this.props.ticketBufferGeom;
     const basemapsChanged = prevProps.basemaps !== this.props.basemaps;
-    const showDigLayerChanged = prevProps.showDigLayer !== this.props.showDigLayer;
+    const digLayerVisibleChanged = prevProps.digLayerVisible !== this.props.digLayerVisible;
 
     // if the report changes, it means the ticket has updated - update the
     // bounding box and fetch new features
@@ -259,7 +259,7 @@ class MapBase extends React.Component<Props, State> {
       ticketGeomChanged ||
       ticketBufferGeomChanged ||
       basemapsChanged ||
-      showDigLayerChanged
+      digLayerVisibleChanged
     ) {
       this.rebuildLayerGroup();
     }
@@ -491,7 +491,7 @@ export const Map = () => {
   const report = useTicketViewerStore((state) => state.report);
   const features = useTicketViewerStore((state) => state.features);
   const ticketGeom = useTicketViewerStore((state) => state.ticketGeom);
-  const showDigLayer = useTicketViewerStore((state) => state.digLayerVisible);
+  const digLayerVisible = useTicketViewerStore((state) => state.digLayerVisible);
   const ticketBufferGeom = useTicketViewerStore((state) => state.ticketBufferGeom);
   const addMessage = useTicketViewerStore((state) => state.addMessage);
   const setZoom = useTicketViewerStore((state) => state.setZoom);
@@ -506,7 +506,7 @@ export const Map = () => {
       report={report}
       ticketBufferGeom={ticketBufferGeom}
       ticketGeom={ticketGeom}
-      showDigLayer={showDigLayer}
+      digLayerVisible={digLayerVisible}
       selectedFeature={selectedFeature}
     />
   );
