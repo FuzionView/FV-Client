@@ -13,7 +13,7 @@ import {
   TicketFeature,
 } from '@types';
 import { getApiPrefix } from '@utils';
-import { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
+import { FeatureCollection, GeoJsonObject, MultiPolygon, Polygon } from 'geojson';
 import L from 'leaflet';
 import { debounce } from 'lodash';
 import proj4 from 'proj4';
@@ -48,6 +48,7 @@ interface Props {
   ticketGeom?: TicketFeature;
   setZoom: (zoom: number) => void;
   showAccuracyBuffer: boolean;
+  selectedFeature?: MUMPFeature;
 }
 
 interface State {
@@ -344,13 +345,12 @@ class MapBase extends React.Component<Props, State> {
     );
 
     // assemble all buffered features into a feature collection
-    const fc = featureCollection(bufferedFeatures) as FeatureCollection;
+    const fc = featureCollection(bufferedFeatures);
 
     // combine all features into a single multipolygon
     const combined = union(fc);
 
-    console.log(combined);
-    this.digLayer.addData(combined);
+    this.digLayer.addData(combined as GeoJsonObject);
   };
 
   createTicketLayer = () => {
@@ -487,6 +487,7 @@ class MapBase extends React.Component<Props, State> {
 
 export const Map = () => {
   const layers = useTicketViewerStore((state) => state.layers);
+  const selectedFeature = useTicketViewerStore((state) => state.selectedFeature);
   const basemaps = useTicketViewerStore((state) => state.basemaps);
   const report = useTicketViewerStore((state) => state.report);
   const features = useTicketViewerStore((state) => state.features);
@@ -507,6 +508,7 @@ export const Map = () => {
       ticketBufferGeom={ticketBufferGeom}
       ticketGeom={ticketGeom}
       showAccuracyBuffer={showAccuracyBuffer}
+      selectedFeature={selectedFeature}
     />
   );
 };
