@@ -205,7 +205,7 @@ class MapBase extends React.Component<Props, State> {
       });
       node.addEventListener('mouseout', (evt: MouseEvent) => {
         const featureId = getNearbyFeatureId(evt);
-        if (featureId) this.blurNearbyFeature(Number(featureId));
+        if (featureId) this.reorderLayers();
       });
     });
   };
@@ -406,12 +406,8 @@ class MapBase extends React.Component<Props, State> {
       }
     });
 
-  /** Rebuilds the layer group that manages layer ordering and visibility */
-  rebuildLayerGroup = () => {
-    if (!this.map) return;
-
-    this.map.removeLayer(this.layerControl);
-
+  /** Get all map layers in the order they should be displayed  */
+  getOrderedLayers = () => {
     // get visible basemap
     const newBasemap = Object.values(this.props.basemaps).find((b) => b.visible);
     const basemap = newBasemap ? this.basemaps[newBasemap.id] : L.geoJson();
@@ -425,6 +421,7 @@ class MapBase extends React.Component<Props, State> {
       }
     });
 
+    // get accuracy layers
     const accuracyLayers: L.GeoJSON[] = [];
     if (this.props.showAccuracyBuffer) {
       this.forEachAccuracyLayer((layerId, layer) => {
@@ -435,13 +432,24 @@ class MapBase extends React.Component<Props, State> {
       });
     }
 
-    const orderedLayers = [
-      basemap,
-      this.ticketBufferLayer,
-      this.ticketLayer,
-      ...accuracyLayers,
-      ...featureLayers,
-    ];
+    return [basemap, this.ticketBufferLayer, this.ticketLayer, ...accuracyLayers, ...featureLayers];
+  };
+
+  /** Reorders layers without rebuilding the layer group */
+  reorderLayers = () => {
+    const orderedLayers = this.getOrderedLayers();
+
+    // @ts-expect-error bringToFront does exist on Layer
+    orderedLayers.forEach((l) => l.bringToFront());
+  };
+
+  /** Rebuilds the layer group that manages layer ordering then reorders layers */
+  rebuildLayerGroup = () => {
+    if (!this.map) return;
+
+    this.map.removeLayer(this.layerControl);
+
+    const orderedLayers = this.getOrderedLayers();
 
     // Add all layers to layer group
     this.layerControl = L.layerGroup(orderedLayers);
@@ -484,12 +492,6 @@ class MapBase extends React.Component<Props, State> {
     const layer = this.getLayerWithFeatureId(featureId);
     // @ts-expect-error bringToFront exists
     layer?.bringToFront();
-  };
-
-  blurNearbyFeature = (featureId: number) => {
-    const layer = this.getLayerWithFeatureId(featureId);
-    // @ts-expect-error bringToFront exists
-    layer?.bringToBack();
   };
 
   render() {
