@@ -70,8 +70,8 @@ const DigLayerButton: React.FC<DigLayerButtonProps> = ({ onClick, active }) => (
 
 export const LayersDialog = () => {
   const toggleLayer = useTicketViewerStore((state) => state.toggleLayer);
-  const toggleAccuracyBuffer = useTicketViewerStore((state) => state.toggleAccuracyBuffer);
-  const showAccuracyBuffer = useTicketViewerStore((state) => state.showAccuracyBuffer);
+  const toggleDigLayer = useTicketViewerStore((state) => state.toggleDigLayer);
+  const digLayerVisible = useTicketViewerStore((state) => state.digLayerVisible);
   const layers = useTicketViewerStore((state) => state.layers);
 
   return (
@@ -96,7 +96,7 @@ export const LayersDialog = () => {
           </Flex>
           <Heading size="4">Other Layers</Heading>
           <Flex direction="column" gap="1">
-            <DigLayerButton active={showAccuracyBuffer} onClick={toggleAccuracyBuffer} />
+            <DigLayerButton active={digLayerVisible} onClick={toggleDigLayer} />
           </Flex>
         </Flex>
       }

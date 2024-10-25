@@ -23,7 +23,7 @@ export interface InitialState {
   messages: Message[];
   report?: Report;
   selectedFeature?: MUMPFeature;
-  showAccuracyBuffer: boolean;
+  digLayerVisible: boolean;
   ticketBufferGeom?: FeatureCollection<Polygon | MultiPolygon>;
   ticketGeom?: TicketFeature;
   ticketNumber?: string;
@@ -33,12 +33,12 @@ export interface InitialState {
 const INITIAL_STATE: InitialState = {
   alerts: [],
   basemaps: { ...BASEMAPS },
+  digLayerVisible: true,
   features: undefined,
   layers: { ...LAYERS },
   messages: [],
   report: undefined,
   selectedFeature: undefined,
-  showAccuracyBuffer: true,
   ticketBufferGeom: undefined,
   ticketGeom: undefined,
   ticketNumber: undefined,
@@ -87,12 +87,6 @@ export const useTicketViewerStore = create(
     setTicketGeom: (ticketGeom: InitialState['ticketGeom']) => set(() => ({ ticketGeom })),
     setTicketNumber: (ticketNumber: InitialState['ticketNumber']) => set(() => ({ ticketNumber })),
     setZoom: (zoom: InitialState['zoom']) => set(() => ({ zoom })),
-    toggleAccuracyBuffer: () => {
-      set((state) => ({
-        ...state,
-        showAccuracyBuffer: !state.showAccuracyBuffer,
-      }));
-    },
     toggleBasemap: (id: BasemapID) =>
       set((state) => {
         const basemaps = {
@@ -104,6 +98,12 @@ export const useTicketViewerStore = create(
         basemaps[id as BasemapID].visible = true;
         return { basemaps };
       }),
+    toggleDigLayer: () => {
+      set((state) => ({
+        ...state,
+        digLayerVisible: !state.digLayerVisible,
+      }));
+    },
     toggleLayer: (id: LayerId) =>
       set((state) => ({
         layers: {

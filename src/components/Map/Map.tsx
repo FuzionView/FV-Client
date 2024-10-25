@@ -47,7 +47,7 @@ interface Props {
   ticketBufferGeom?: FeatureCollection<Polygon | MultiPolygon>;
   ticketGeom?: TicketFeature;
   setZoom: (zoom: number) => void;
-  showAccuracyBuffer: boolean;
+  showDigLayer: boolean;
   selectedFeature?: MUMPFeature;
 }
 
@@ -231,8 +231,7 @@ class MapBase extends React.Component<Props, State> {
     const ticketGeomChanged = prevProps.ticketGeom !== this.props.ticketGeom;
     const ticketBufferGeomChanged = prevProps.ticketBufferGeom !== this.props.ticketBufferGeom;
     const basemapsChanged = prevProps.basemaps !== this.props.basemaps;
-    const showAccuracyBufferChanged =
-      prevProps.showAccuracyBuffer !== this.props.showAccuracyBuffer;
+    const showDigLayerChanged = prevProps.showDigLayer !== this.props.showDigLayer;
 
     // if the report changes, it means the ticket has updated - update the
     // bounding box and fetch new features
@@ -260,7 +259,7 @@ class MapBase extends React.Component<Props, State> {
       ticketGeomChanged ||
       ticketBufferGeomChanged ||
       basemapsChanged ||
-      showAccuracyBufferChanged
+      showDigLayerChanged
     ) {
       this.rebuildLayerGroup();
     }
@@ -492,7 +491,7 @@ export const Map = () => {
   const report = useTicketViewerStore((state) => state.report);
   const features = useTicketViewerStore((state) => state.features);
   const ticketGeom = useTicketViewerStore((state) => state.ticketGeom);
-  const showAccuracyBuffer = useTicketViewerStore((state) => state.showAccuracyBuffer);
+  const showDigLayer = useTicketViewerStore((state) => state.digLayerVisible);
   const ticketBufferGeom = useTicketViewerStore((state) => state.ticketBufferGeom);
   const addMessage = useTicketViewerStore((state) => state.addMessage);
   const setZoom = useTicketViewerStore((state) => state.setZoom);
@@ -507,7 +506,7 @@ export const Map = () => {
       report={report}
       ticketBufferGeom={ticketBufferGeom}
       ticketGeom={ticketGeom}
-      showAccuracyBuffer={showAccuracyBuffer}
+      showDigLayer={showDigLayer}
       selectedFeature={selectedFeature}
     />
   );
