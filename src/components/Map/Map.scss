@@ -130,7 +130,7 @@ $ticketFeatureStrokeColor: #000;
 @for $i from 1 through 19 {
   .app-container {
     &.zoom-#{$i} {
-      .fv-accuracy-polygon {
+      .fv-dig-polygon {
         fill: #808080;
         fill-opacity: 0.3;
       }
@@ -140,7 +140,7 @@ $ticketFeatureStrokeColor: #000;
 
 .app-container {
   &.zoom-20 {
-    .fv-accuracy-polygon {
+    .fv-dig-polygon {
       fill: url(#diagonalHatch);
       fill-opacity: 0.2;
     }
