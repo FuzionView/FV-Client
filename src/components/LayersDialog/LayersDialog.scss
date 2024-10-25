@@ -8,4 +8,10 @@
       cursor: pointer;
     }
   }
+
+  .dig-layer-icon {
+    width: 30px;
+    height: 30px;
+    background-image: repeating-linear-gradient(-45deg, #ccc, #ccc 4px, #fff 4px, #fff 8px);
+  }
 }

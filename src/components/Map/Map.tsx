@@ -1,7 +1,6 @@
 import React from 'react';
 import { useTicketViewerStore } from '@store';
-import { featureCollection } from '@turf/helpers';
-import { buffer } from '@turf/turf';
+import { buffer, featureCollection, union } from '@turf/turf';
 import {
   BasemapID,
   BasemapStack,
@@ -28,7 +27,7 @@ import {
   ZoomToTicketControl,
 } from './controls';
 import {
-  ACCURACY_LAYER_STYLE,
+  DIG_LAYER_STYLE,
   FEATURE_LAYER_STYLE,
   getFeaturesByFeatureClass,
   getTicketBufferLayer,
@@ -121,16 +120,7 @@ class MapBase extends React.Component<Props, State> {
     survey: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
   };
 
-  accuracyLayers: Record<LayerId, L.GeoJSON> = {
-    comm_cable_conduit: L.geoJSON(undefined, ACCURACY_LAYER_STYLE),
-    electric: L.geoJSON(undefined, ACCURACY_LAYER_STYLE),
-    oil_gas_steam: L.geoJSON(undefined, ACCURACY_LAYER_STYLE),
-    potable_water: L.geoJSON(undefined, ACCURACY_LAYER_STYLE),
-    reclaimed_water: L.geoJSON(undefined, ACCURACY_LAYER_STYLE),
-    reference: L.geoJSON(undefined, ACCURACY_LAYER_STYLE),
-    sewers_drains: L.geoJSON(undefined, ACCURACY_LAYER_STYLE),
-    survey: L.geoJSON(undefined, ACCURACY_LAYER_STYLE),
-  };
+  digLayer = L.geoJSON(undefined, DIG_LAYER_STYLE);
 
   ticketLayer: L.GeoJSON = L.geoJSON(undefined, FEATURE_LAYER_STYLE);
 
@@ -188,7 +178,7 @@ class MapBase extends React.Component<Props, State> {
     window.addEventListener('resize', this.debouncedResize);
   }
 
-  /** Enables clicking on a nearby feature link in a feature popup.  */
+  /** Enables clicking on a "nearby feature" link in a feature popup.  */
   enableNearbyFeatures = () => {
     if (!this.map) return;
 
@@ -251,7 +241,7 @@ class MapBase extends React.Component<Props, State> {
 
     if (featuresChanged) {
       this.createFeatureLayers();
-      this.createAccuracyLayers();
+      this.createDigLayer();
     }
 
     if (ticketGeomChanged) {
@@ -334,11 +324,12 @@ class MapBase extends React.Component<Props, State> {
     });
   };
 
-  createAccuracyLayers = () => {
+  // Creates a layer that indicates to customers where they can (technically,
+  // where they can't) dig safely
+  createDigLayer = () => {
     if (!this.props.features) return;
 
-    // clear data from each layer
-    this.forEachAccuracyLayer((_, layer) => layer.clearLayers());
+    this.digLayer.clearLayers();
 
     const allFeatures = [
       ...(this.props.features[0]?.features ?? []),
@@ -346,19 +337,20 @@ class MapBase extends React.Component<Props, State> {
       ...(this.props.features[2]?.features ?? []),
     ] as MUMPFeature[];
 
-    // features are fetched by geometry type, we're going to separate them
-    // based on their feature class
-    const featuresByFeatureClass = getFeaturesByFeatureClass(allFeatures);
+    const bufferedFeatures = allFeatures.map((feature) =>
+      // TODO: this is arbitrary currently. It should be a combination of
+      // feature width and accuracy
+      buffer(feature, 2, { units: 'feet' }),
+    );
 
-    // Add data to their respective layers
-    Object.entries(featuresByFeatureClass).forEach(([layerId, features]) => {
-      const bufferedFeatures = features.map((feature) =>
-        // TODO: this should be based on feature accuracy
-        buffer(feature, 2, { units: 'feet' }),
-      );
-      const fc = featureCollection(bufferedFeatures) as FeatureCollection;
-      this.accuracyLayers[layerId as LayerId].addData(fc);
-    });
+    // assemble all buffered features into a feature collection
+    const fc = featureCollection(bufferedFeatures) as FeatureCollection;
+
+    // combine all features into a single multipolygon
+    const combined = union(fc);
+
+    console.log(combined);
+    this.digLayer.addData(combined);
   };
 
   createTicketLayer = () => {
@@ -399,13 +391,6 @@ class MapBase extends React.Component<Props, State> {
       }
     });
 
-  forEachAccuracyLayer = (callback: (layerId: LayerId, layer: L.GeoJSON) => void) =>
-    Object.entries(this.accuracyLayers).forEach(([layerId, layer]) => {
-      if (layer) {
-        callback(layerId as LayerId, layer);
-      }
-    });
-
   /** Get all map layers in the order they should be displayed  */
   getOrderedLayers = () => {
     // get visible basemap
@@ -421,21 +406,10 @@ class MapBase extends React.Component<Props, State> {
       }
     });
 
-    // get accuracy layers
-    const accuracyLayers: L.GeoJSON[] = [];
-    if (this.props.showAccuracyBuffer) {
-      this.forEachAccuracyLayer((layerId, layer) => {
-        const visible = this.props.layers[layerId].visible;
-        if (visible) {
-          accuracyLayers.push(layer);
-        }
-      });
-    }
-
-    return [basemap, this.ticketBufferLayer, this.ticketLayer, ...accuracyLayers, ...featureLayers];
+    return [basemap, this.ticketBufferLayer, this.ticketLayer, this.digLayer, ...featureLayers];
   };
 
-  /** Reorders layers without rebuilding the layer group */
+  /** Visually reorders layers according to `this.getOrderedLayers` without rebuilding the layer group */
   reorderLayers = () => {
     const orderedLayers = this.getOrderedLayers();
 

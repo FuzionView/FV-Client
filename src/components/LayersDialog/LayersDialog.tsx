@@ -49,23 +49,20 @@ const LayerButton: React.FC<LayerButtonProps> = ({ layer, toggleLayer }) => {
   );
 };
 
-interface AccuracyLayerButtonProps {
+interface DigLayerButtonProps {
   onClick: () => void;
   active: boolean;
 }
 
-const AccuracyLayerButton: React.FC<AccuracyLayerButtonProps> = ({ onClick, active }) => (
+const DigLayerButton: React.FC<DigLayerButtonProps> = ({ onClick, active }) => (
   <Card onClick={onClick} data-visible={active} className="list-item">
     <Flex gap="1" direction="column">
       <Flex gap="2">
-        <i className="fg-circle" style={{ color: '#808080' }} />
-        Accuracy
+        <div className="dig-layer-icon"></div>
+        No-Dig Zones
       </Flex>
       <Box>
-        <Text size="1">
-          Displays a buffer around a feature to indicate the accuracy of that feature&apos;s
-          placement on the map
-        </Text>
+        <Text size="1">An estimate of areas that are unsafe to dig</Text>
       </Box>
     </Flex>
   </Card>
@@ -99,7 +96,7 @@ export const LayersDialog = () => {
           </Flex>
           <Heading size="4">Other Layers</Heading>
           <Flex direction="column" gap="1">
-            <AccuracyLayerButton active={showAccuracyBuffer} onClick={toggleAccuracyBuffer} />
+            <DigLayerButton active={showAccuracyBuffer} onClick={toggleAccuracyBuffer} />
           </Flex>
         </Flex>
       }

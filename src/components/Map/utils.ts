@@ -73,6 +73,11 @@ export const FEATURE_LAYER_STYLE = {
       // @ts-expect-error _path exists
       const svg = layer._path as SVGElement;
       svg.classList.add('popup-open');
+
+      // persist which feature has been selected in the state so we can display
+      // additional (accuracy, width) layers
+      const { setSelectedFeature } = useTicketViewerStore.getState();
+      setSelectedFeature(feature);
     });
     layer.on('popupclose', () => {
       // Leaflet doesn't allow dynamically updating classnames with builtin
@@ -80,6 +85,9 @@ export const FEATURE_LAYER_STYLE = {
       // @ts-expect-error _path exists
       const svg = layer._path as SVGElement;
       svg.classList.remove('popup-open');
+
+      const { removeSelectedFeature } = useTicketViewerStore.getState();
+      removeSelectedFeature();
     });
     layer.on('click', (e) => {
       const latlng = e.latlng ?? e.target.getCenter?.() ?? e.target._latlng;
@@ -137,13 +145,13 @@ export const FEATURE_LAYER_STYLE = {
   },
 } as L.GeoJSONOptions;
 
-export const ACCURACY_LAYER_STYLE = {
-  name: 'accuracy-layer',
+export const DIG_LAYER_STYLE = {
+  name: 'dig-layer',
   style: (feature) => {
     if (!feature) return {};
 
     return {
-      className: 'fv-feature fv-accuracy-polygon',
+      className: 'fv-feature fv-dig-polygon',
       interactive: false,
       weight: 0,
     };

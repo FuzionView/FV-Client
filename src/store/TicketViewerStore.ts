@@ -6,6 +6,7 @@ import {
   LayerId,
   LayerStack,
   Message,
+  MUMPFeature,
   Report,
   TicketFeature,
 } from '@types';
@@ -21,6 +22,7 @@ export interface InitialState {
   layers: LayerStack;
   messages: Message[];
   report?: Report;
+  selectedFeature?: MUMPFeature;
   showAccuracyBuffer: boolean;
   ticketBufferGeom?: FeatureCollection<Polygon | MultiPolygon>;
   ticketGeom?: TicketFeature;
@@ -35,6 +37,7 @@ const INITIAL_STATE: InitialState = {
   layers: { ...LAYERS },
   messages: [],
   report: undefined,
+  selectedFeature: undefined,
   showAccuracyBuffer: true,
   ticketBufferGeom: undefined,
   ticketGeom: undefined,
@@ -65,10 +68,20 @@ export const useTicketViewerStore = create(
     clearAll: () => {
       set(INITIAL_STATE);
     },
+    removeSelectedFeature: () => {
+      set(() => ({
+        selectedFeature: undefined,
+      }));
+    },
     setBasemaps: (basemaps: InitialState['basemaps']) => set(() => ({ basemaps })),
     setFeatures: (features: InitialState['features']) => set(() => ({ features })),
     setLayers: (layers: InitialState['layers']) => set(() => ({ layers })),
     setReport: (report: Report) => set(() => ({ report })),
+    setSelectedFeature: (selectedFeature: MUMPFeature) => {
+      set(() => ({
+        selectedFeature,
+      }));
+    },
     setTicketBufferGeom: (ticketBufferGeom: InitialState['ticketBufferGeom']) =>
       set(() => ({ ticketBufferGeom })),
     setTicketGeom: (ticketGeom: InitialState['ticketGeom']) => set(() => ({ ticketGeom })),
