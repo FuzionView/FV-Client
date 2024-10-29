@@ -2,7 +2,6 @@ import React from 'react';
 import { useTicketViewerStore } from '@store';
 import { buffer, featureCollection, union } from '@turf/turf';
 import {
-  BasemapID,
   BasemapStack,
   LayerId,
   LayerStack,
@@ -12,7 +11,6 @@ import {
   Report,
   TicketFeature,
 } from '@types';
-import { getApiPrefix } from '@utils';
 import { FeatureCollection, GeoJsonObject, MultiPolygon, Polygon } from 'geojson';
 import L from 'leaflet';
 import { debounce } from 'lodash';
@@ -26,15 +24,8 @@ import {
   ZoomToTicketComponent,
   ZoomToTicketControl,
 } from './controls';
-import {
-  DIG_LAYER_STYLE,
-  FEATURE_BUFFER_LAYER_STYLE,
-  FEATURE_LAYER_STYLE,
-  getFeaturesByFeatureClass,
-  getTicketBufferLayer,
-  getTicketLayer,
-  MINNESOTA_BBOX,
-} from './utils';
+import { LAYERS, MASTER_LAYER } from './layers.js';
+import { getFeaturesByFeatureClass, MINNESOTA_BBOX } from './utils';
 
 import '../../packages/LeafletMeasure/src/leaflet.measure.css';
 import './Map.scss';
@@ -84,57 +75,6 @@ class MapBase extends React.Component<Props, State> {
       width: '500px',
     },
   };
-
-  // map layers
-  basemaps: Record<BasemapID, L.Layer> = {
-    aerial: L.tileLayer.wms(`${getApiPrefix()}/maps/demo/wms/wms_proxy.map?`, {
-      crs: L.CRS.EPSG4326,
-      format: 'image/png',
-      layers: 'mncomp',
-      maxZoom: 25,
-      tileSize: 1024,
-      transparent: true,
-    }),
-    osm: L.tileLayer.wms(`https://maps.sharedgeo.org/datasets/basemaps/osm-default.map?`, {
-      crs: L.CRS.EPSG4326,
-      format: 'image/png',
-      layers: 'default',
-      maxZoom: 25,
-      tileSize: 1024,
-      transparent: true,
-    }),
-    // fallback for when the SharedGeo osm tiles are not loading
-    // osm: tileLayerOffline('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    //   attribution:
-    //     '&copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap contributors</a>',
-    //   maxZoom: 19,
-    // }),
-  };
-
-  featureLayers: Record<LayerId, L.GeoJSON> = {
-    comm_cable_conduit: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
-    electric: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
-    oil_gas_steam: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
-    potable_water: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
-    reclaimed_water: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
-    reference: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
-    sewers_drains: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
-    survey: L.geoJSON(undefined, FEATURE_LAYER_STYLE),
-  };
-
-  digLayer = L.geoJSON(undefined, DIG_LAYER_STYLE);
-
-  ticketLayer: L.GeoJSON = L.geoJSON(undefined, FEATURE_LAYER_STYLE);
-
-  ticketBufferLayer: L.GeoJSON = L.geoJSON(undefined, FEATURE_LAYER_STYLE);
-
-  featureBufferLayer: L.GeoJSON = L.geoJSON(undefined, FEATURE_BUFFER_LAYER_STYLE);
-
-  // Empty until ticket number loads
-  // wmsFeatureLayer: L.TileLayer = L.tileLayer('');
-
-  /** Master layer control */
-  layerControl = L.layerGroup();
 
   handleWindowResize = () => {
     const mapWrapper = document.querySelector('.map-wrapper');
@@ -225,6 +165,8 @@ class MapBase extends React.Component<Props, State> {
 
     // @ts-expect-error .measure exists
     L.control.measure({ position: 'bottomleft' }).addTo(this.map);
+
+    MASTER_LAYER.addTo(this.map);
   }
 
   componentDidUpdate(prevProps: Props) {
@@ -328,7 +270,7 @@ class MapBase extends React.Component<Props, State> {
     // Add data to their respective layers
     Object.entries(featuresByFeatureClass).forEach(([layerId, features]) => {
       const fc = featureCollection(features) as FeatureCollection;
-      this.featureLayers[layerId as LayerId].addData(fc);
+      LAYERS.featureLayers[layerId as LayerId].addData(fc);
     });
   };
 
@@ -337,7 +279,7 @@ class MapBase extends React.Component<Props, State> {
   createDigLayer = () => {
     if (!this.props.features) return;
 
-    this.digLayer.clearLayers();
+    LAYERS.digLayer.clearLayers();
 
     const allFeatures = [
       ...(this.props.features[0]?.features ?? []),
@@ -357,28 +299,30 @@ class MapBase extends React.Component<Props, State> {
     // combine all features into a single multipolygon
     const combined = union(fc);
 
-    this.digLayer.addData(combined as GeoJsonObject);
+    LAYERS.digLayer.addData(combined as GeoJsonObject);
   };
 
   /** The geometry of the submitted ticket */
   createTicketLayer = () => {
     if (!this.props.ticketGeom) return;
 
-    this.ticketLayer = getTicketLayer(this.props.ticketGeom);
+    LAYERS.ticketLayer.clearLayers();
+    LAYERS.ticketLayer.addData(this.props.ticketGeom);
   };
 
   /** Currently a 100-foot buffer around the ticket's boundary */
   createTicketBufferLayer = () => {
     if (!this.props.ticketBufferGeom) return;
 
-    this.ticketBufferLayer = getTicketBufferLayer(this.props.ticketBufferGeom);
+    LAYERS.ticketBufferLayer.clearLayers();
+    LAYERS.ticketBufferLayer.addData(this.props.ticketBufferGeom);
   };
 
   /** A layer that appears when the user clicks on the feature. Contains
    * features that represent the width and the accuracy of the feature. */
   createFeatureBufferLayer = () => {
     if (!this.props.selectedFeature) {
-      this.featureBufferLayer.clearLayers();
+      LAYERS.featureBufferLayer.clearLayers();
       return;
     }
 
@@ -403,33 +347,14 @@ class MapBase extends React.Component<Props, State> {
       bufferType: 'width',
     };
 
-    this.featureBufferLayer.addData(widthBuffer);
-    this.featureBufferLayer.addData(accuracyBuffer);
+    LAYERS.featureBufferLayer.addData(widthBuffer);
+    LAYERS.featureBufferLayer.addData(accuracyBuffer);
 
     this.reorderLayers();
   };
 
-  // rebuildWMSFeatureLayer = () => {
-  //   const ticketNumber = this.props.report?.ticket_number;
-  //   if (!ticketNumber) return;
-
-  //   this.map?.removeLayer(this.wmsFeatureLayer);
-
-  //   const wmsOptions: L.WMSOptions = {
-  //     format: 'image/png',
-  //     layers: 'features',
-  //     transparent: true,
-  //     version: '1.1.1',
-  //   };
-
-  //   this.wmsFeatureLayer = L.tileLayer.wms(
-  //     `${getApiPrefix()}/api/tickets/${ticketNumber}/wms`,
-  //     wmsOptions,
-  //   );
-  // };
-
   forEachFeatureLayer = (callback: (layerId: LayerId, layer: L.GeoJSON) => void) =>
-    Object.entries(this.featureLayers).forEach(([layerId, layer]) => {
+    Object.entries(LAYERS.featureLayers).forEach(([layerId, layer]) => {
       if (layer) {
         callback(layerId as LayerId, layer);
       }
@@ -439,7 +364,7 @@ class MapBase extends React.Component<Props, State> {
   getOrderedLayers = () => {
     // get visible basemap
     const newBasemap = Object.values(this.props.basemaps).find((b) => b.visible);
-    const basemap = newBasemap ? this.basemaps[newBasemap.id] : L.geoJson();
+    const basemap = newBasemap ? LAYERS.basemaps[newBasemap.id] : L.geoJson();
 
     // get visible feature layers
     const featureLayers: L.GeoJSON[] = [];
@@ -450,14 +375,14 @@ class MapBase extends React.Component<Props, State> {
       }
     });
 
-    const digLayer = this.props.digLayerVisible ? this.digLayer : L.geoJson();
+    const digLayer = this.props.digLayerVisible ? LAYERS.digLayer : L.geoJson();
 
     return [
       basemap,
-      this.ticketBufferLayer,
-      this.ticketLayer,
+      LAYERS.ticketBufferLayer,
+      LAYERS.ticketLayer,
       digLayer,
-      this.featureBufferLayer,
+      LAYERS.featureBufferLayer,
       ...featureLayers,
     ];
   };
@@ -466,7 +391,6 @@ class MapBase extends React.Component<Props, State> {
   reorderLayers = () => {
     const orderedLayers = this.getOrderedLayers();
 
-    // @ts-expect-error bringToFront does exist on Layer
     orderedLayers.forEach((l) => l.bringToFront());
   };
 
@@ -474,16 +398,12 @@ class MapBase extends React.Component<Props, State> {
   rebuildLayerGroup = () => {
     if (!this.map) return;
 
-    this.map.removeLayer(this.layerControl);
+    MASTER_LAYER.clearLayers();
 
     const orderedLayers = this.getOrderedLayers();
-
-    // Add all layers to layer group
-    this.layerControl = L.layerGroup(orderedLayers);
-    this.layerControl.addTo(this.map);
+    orderedLayers.forEach((layer) => MASTER_LAYER.addLayer(layer));
 
     // enforce layer ordering (since LayerGroup doesn't respect order)
-    // @ts-expect-error bringToFront does exist on Layer
     orderedLayers.forEach((l) => l.bringToFront());
   };
 
@@ -491,7 +411,7 @@ class MapBase extends React.Component<Props, State> {
     const featureId = Number(id);
     let matchingLayer: L.Layer;
 
-    Object.values(this.featureLayers).forEach((layerGroup) => {
+    Object.values(LAYERS.featureLayers).forEach((layerGroup) => {
       layerGroup.eachLayer((layer) => {
         // @ts-expect-error _mumpID will be defined on layer add
         if (Number(layer._mumpID) === featureId) {
