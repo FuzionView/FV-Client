@@ -158,6 +158,19 @@ export const DIG_LAYER_STYLE = {
   },
 } as L.GeoJSONOptions;
 
+export const FEATURE_BUFFER_LAYER_STYLE = {
+  name: 'feature-buffer-layer',
+  style: (feature) => {
+    if (!feature) return {};
+
+    return {
+      className: 'fv-feature fv-feature-buffer-polygon',
+      interactive: false,
+      weight: 0,
+    };
+  },
+} as L.GeoJSONOptions;
+
 export const getTicketLayer = (ticketGeom: TicketFeature) =>
   L.geoJSON(ticketGeom, {
     style: () => ({

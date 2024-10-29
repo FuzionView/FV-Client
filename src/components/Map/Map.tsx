@@ -28,6 +28,7 @@ import {
 } from './controls';
 import {
   DIG_LAYER_STYLE,
+  FEATURE_BUFFER_LAYER_STYLE,
   FEATURE_LAYER_STYLE,
   getFeaturesByFeatureClass,
   getTicketBufferLayer,
@@ -126,6 +127,8 @@ class MapBase extends React.Component<Props, State> {
   ticketLayer: L.GeoJSON = L.geoJSON(undefined, FEATURE_LAYER_STYLE);
 
   ticketBufferLayer: L.GeoJSON = L.geoJSON(undefined, FEATURE_LAYER_STYLE);
+
+  featureBufferLayer: L.GeoJSON = L.geoJSON(undefined, FEATURE_BUFFER_LAYER_STYLE);
 
   // Empty until ticket number loads
   // wmsFeatureLayer: L.TileLayer = L.tileLayer('');
@@ -232,6 +235,7 @@ class MapBase extends React.Component<Props, State> {
     const ticketBufferGeomChanged = prevProps.ticketBufferGeom !== this.props.ticketBufferGeom;
     const basemapsChanged = prevProps.basemaps !== this.props.basemaps;
     const digLayerVisibleChanged = prevProps.digLayerVisible !== this.props.digLayerVisible;
+    const selectedFeatureChanged = prevProps.selectedFeature !== this.props.selectedFeature;
 
     // if the report changes, it means the ticket has updated - update the
     // bounding box and fetch new features
@@ -250,6 +254,10 @@ class MapBase extends React.Component<Props, State> {
 
     if (ticketBufferGeomChanged) {
       this.createTicketBufferLayer();
+    }
+
+    if (selectedFeatureChanged) {
+      this.createFeatureBufferLayer();
     }
 
     if (
@@ -352,16 +360,53 @@ class MapBase extends React.Component<Props, State> {
     this.digLayer.addData(combined as GeoJsonObject);
   };
 
+  /** The geometry of the submitted ticket */
   createTicketLayer = () => {
     if (!this.props.ticketGeom) return;
 
     this.ticketLayer = getTicketLayer(this.props.ticketGeom);
   };
 
+  /** Currently a 100-foot buffer around the ticket's boundary */
   createTicketBufferLayer = () => {
     if (!this.props.ticketBufferGeom) return;
 
     this.ticketBufferLayer = getTicketBufferLayer(this.props.ticketBufferGeom);
+  };
+
+  /** A layer that appears when the user clicks on the feature. Contains
+   * features that represent the width and the accuracy of the feature. */
+  createFeatureBufferLayer = () => {
+    if (!this.props.selectedFeature) {
+      this.featureBufferLayer.clearLayers();
+      return;
+    }
+
+    // TODO: features will have a "size" attribute, that will be in meters, that
+    // will indicate the width of the feature. E.g. a sewer line 3 feet wide.
+    // Eventually we'll use this data to populate this layer. For now we're
+    // going to make it up.
+    const widthBuffer = buffer(this.props.selectedFeature, 2, { units: 'feet' });
+
+    // TODO: features will have an "accuracy" attribute, that will be in meters,
+    // indicating the accuracy of the location data. Eventually we'll use this
+    // data to populate this layer. For now we're going to make it up.
+    const accuracyBuffer = buffer(widthBuffer, 2, { units: 'feet' });
+
+    // Set some property values so we can style this feature in the map
+    widthBuffer.properties = {
+      ...widthBuffer.properties,
+      bufferType: 'width',
+    };
+    accuracyBuffer.properties = {
+      ...accuracyBuffer.properties,
+      bufferType: 'width',
+    };
+
+    this.featureBufferLayer.addData(widthBuffer);
+    this.featureBufferLayer.addData(accuracyBuffer);
+
+    this.reorderLayers();
   };
 
   // rebuildWMSFeatureLayer = () => {
@@ -405,7 +450,16 @@ class MapBase extends React.Component<Props, State> {
       }
     });
 
-    return [basemap, this.ticketBufferLayer, this.ticketLayer, this.digLayer, ...featureLayers];
+    const digLayer = this.props.digLayerVisible ? this.digLayer : L.geoJson();
+
+    return [
+      basemap,
+      this.ticketBufferLayer,
+      this.ticketLayer,
+      digLayer,
+      this.featureBufferLayer,
+      ...featureLayers,
+    ];
   };
 
   /** Visually reorders layers according to `this.getOrderedLayers` without rebuilding the layer group */
