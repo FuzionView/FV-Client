@@ -37,3 +37,25 @@ export const forEachFeatureLayer = (callback: (layerId: LayerId, layer: L.GeoJSO
       callback(layerId as LayerId, layer);
     }
   });
+
+export const getLayerWithFeatureId = (id: string | number) => {
+  const featureId = Number(id);
+  let matchingLayer: L.Layer;
+
+  Object.values(LAYERS.featureLayers).forEach((layerGroup) => {
+    layerGroup.eachLayer((layer) => {
+      // @ts-expect-error _mumpID will be defined on layer add
+      if (Number(layer._mumpID) === featureId) {
+        matchingLayer = layer;
+      }
+    });
+  });
+
+  // @ts-expect-error this will be defined above
+  if (!matchingLayer) {
+    console.error('Could not find feature layer.');
+    return;
+  }
+
+  return matchingLayer;
+};

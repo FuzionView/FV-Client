@@ -25,7 +25,12 @@ import {
   ZoomToTicketControl,
 } from './controls';
 import { LAYERS, MASTER_LAYER } from './layers.js';
-import { forEachFeatureLayer, getFeaturesByFeatureClass, MINNESOTA_BBOX } from './utils';
+import {
+  forEachFeatureLayer,
+  getFeaturesByFeatureClass,
+  getLayerWithFeatureId,
+  MINNESOTA_BBOX,
+} from './utils';
 
 import '../../packages/LeafletMeasure/src/leaflet.measure.css';
 import './Map.scss';
@@ -400,36 +405,14 @@ class MapBase extends React.Component<Props, State> {
     orderedLayers.forEach((l) => l.bringToFront());
   };
 
-  getLayerWithFeatureId = (id: string | number) => {
-    const featureId = Number(id);
-    let matchingLayer: L.Layer;
-
-    Object.values(LAYERS.featureLayers).forEach((layerGroup) => {
-      layerGroup.eachLayer((layer) => {
-        // @ts-expect-error _mumpID will be defined on layer add
-        if (Number(layer._mumpID) === featureId) {
-          matchingLayer = layer;
-        }
-      });
-    });
-
-    // @ts-expect-error this will be defined above
-    if (!matchingLayer) {
-      console.error('Could not find feature layer.');
-      return;
-    }
-
-    return matchingLayer;
-  };
-
   /** only used when user clicks "nearby feature" id within an existing popup */
   openPopupForNearbyFeature = (featureId: number) => {
-    const layer = this.getLayerWithFeatureId(featureId);
+    const layer = getLayerWithFeatureId(featureId);
     layer?.fireEvent('click');
   };
 
   hoverNearbyFeature = (featureId: number) => {
-    const layer = this.getLayerWithFeatureId(featureId);
+    const layer = getLayerWithFeatureId(featureId);
     // @ts-expect-error bringToFront exists
     layer?.bringToFront();
   };
