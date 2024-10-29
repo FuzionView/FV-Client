@@ -59,3 +59,15 @@ export const getLayerWithFeatureId = (id: string | number) => {
 
   return matchingLayer;
 };
+
+/** Used when user clicks "nearby feature" id within an existing popup */
+export const openPopupForNearbyFeature = (featureId: number) => {
+  const layer = getLayerWithFeatureId(featureId);
+  layer?.fireEvent('click');
+};
+
+export const hoverNearbyFeature = (featureId: number) => {
+  const layer = getLayerWithFeatureId(featureId);
+  // @ts-expect-error bringToFront exists
+  layer?.bringToFront();
+};

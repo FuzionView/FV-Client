@@ -29,7 +29,9 @@ import {
   forEachFeatureLayer,
   getFeaturesByFeatureClass,
   getLayerWithFeatureId,
+  hoverNearbyFeature,
   MINNESOTA_BBOX,
+  openPopupForNearbyFeature,
 } from './utils';
 
 import '../../packages/LeafletMeasure/src/leaflet.measure.css';
@@ -138,11 +140,11 @@ class MapBase extends React.Component<Props, State> {
       const node = e.popup._contentNode;
       node.addEventListener('click', (evt: MouseEvent) => {
         const featureId = getNearbyFeatureId(evt);
-        if (featureId) this.openPopupForNearbyFeature(Number(featureId));
+        if (featureId) openPopupForNearbyFeature(Number(featureId));
       });
       node.addEventListener('mouseover', (evt: MouseEvent) => {
         const featureId = getNearbyFeatureId(evt);
-        if (featureId) this.hoverNearbyFeature(Number(featureId));
+        if (featureId) hoverNearbyFeature(Number(featureId));
       });
       node.addEventListener('mouseout', (evt: MouseEvent) => {
         const featureId = getNearbyFeatureId(evt);
@@ -394,8 +396,6 @@ class MapBase extends React.Component<Props, State> {
 
   /** Rebuilds the layer group that manages layer ordering then reorders layers */
   rebuildLayerGroup = () => {
-    if (!this.map) return;
-
     MASTER_LAYER.clearLayers();
 
     const orderedLayers = this.getOrderedLayers();
@@ -403,18 +403,6 @@ class MapBase extends React.Component<Props, State> {
 
     // enforce layer ordering (since LayerGroup doesn't respect order)
     orderedLayers.forEach((l) => l.bringToFront());
-  };
-
-  /** only used when user clicks "nearby feature" id within an existing popup */
-  openPopupForNearbyFeature = (featureId: number) => {
-    const layer = getLayerWithFeatureId(featureId);
-    layer?.fireEvent('click');
-  };
-
-  hoverNearbyFeature = (featureId: number) => {
-    const layer = getLayerWithFeatureId(featureId);
-    // @ts-expect-error bringToFront exists
-    layer?.bringToFront();
   };
 
   render() {
