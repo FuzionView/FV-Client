@@ -1,9 +1,7 @@
 import React from 'react';
 import { useTicketViewerStore } from '@store';
-import { buffer, featureCollection, union } from '@turf/turf';
 import {
   BasemapStack,
-  LayerId,
   LayerStack,
   LeafletBBox,
   Message,
@@ -11,24 +9,25 @@ import {
   Report,
   TicketFeature,
 } from '@types';
-import { FeatureCollection, GeoJsonObject, MultiPolygon, Polygon } from 'geojson';
+import { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import L from 'leaflet';
 import { debounce } from 'lodash';
 import proj4 from 'proj4';
 
 import '../../packages/LeafletMeasure/src/leaflet.measure.js';
 
-import {
-  LocatorComponent,
-  LocatorControl,
-  ZoomToTicketComponent,
-  ZoomToTicketControl,
-} from './controls';
+import { LocatorComponent, ZoomToTicketComponent } from './controls';
 import { LAYERS, MASTER_LAYER } from './layers.js';
 import {
+  addMapControls,
+  createDigLayer,
+  createFeatureBufferLayer,
+  createFeatureLayers,
+  createTicketBufferLayer,
+  createTicketLayer,
   forEachFeatureLayer,
-  getFeaturesByFeatureClass,
-  getLayerWithFeatureId,
+  getBboxOptsFromReport,
+  getNearbyFeatureId,
   hoverNearbyFeature,
   MINNESOTA_BBOX,
   openPopupForNearbyFeature,
@@ -60,16 +59,6 @@ interface State {
     epsg3857?: LeafletBBox;
   };
 }
-
-/** If a user clicks within a popup and the target element is a link for a
- * nearby feature, get the feature ID associated with that feature */
-const getNearbyFeatureId = (evt: MouseEvent) => {
-  const { target } = evt;
-  if (target instanceof HTMLElement && target.classList.contains('nearby-feature-button')) {
-    return target.getAttribute('data-feature-id');
-  }
-  return null;
-};
 
 class MapBase extends React.Component<Props, State> {
   map: L.Map | null = null;
@@ -122,7 +111,7 @@ class MapBase extends React.Component<Props, State> {
 
       MASTER_LAYER.addTo(this.map);
 
-      this.addMapControls();
+      addMapControls(this.map);
       this.updateBBox();
       this.rebuildLayerGroup();
       this.enableNearbyFeatures();
@@ -153,29 +142,6 @@ class MapBase extends React.Component<Props, State> {
     });
   };
 
-  addMapControls() {
-    if (!this.map) return;
-
-    L.control
-      .zoom({
-        position: 'bottomleft',
-      })
-      .addTo(this.map);
-
-    L.control
-      .scale({
-        position: 'bottomright',
-      })
-      .addTo(this.map);
-
-    new LocatorControl({ position: 'bottomleft' }).addTo(this.map);
-
-    new ZoomToTicketControl({ position: 'bottomleft' }).addTo(this.map);
-
-    // @ts-expect-error .measure exists
-    L.control.measure({ position: 'bottomleft' }).addTo(this.map);
-  }
-
   componentDidUpdate(prevProps: Props) {
     const reportChanged = prevProps.report !== this.props.report;
     const featuresChanged = prevProps.features !== this.props.features;
@@ -193,20 +159,21 @@ class MapBase extends React.Component<Props, State> {
     }
 
     if (featuresChanged) {
-      this.createFeatureLayers();
-      this.createDigLayer();
+      createFeatureLayers(this.props.features);
+      createDigLayer(this.props.features);
     }
 
     if (ticketGeomChanged) {
-      this.createTicketLayer();
+      createTicketLayer(this.props.ticketGeom);
     }
 
     if (ticketBufferGeomChanged) {
-      this.createTicketBufferLayer();
+      createTicketBufferLayer(this.props.ticketBufferGeom);
     }
 
     if (selectedFeatureChanged) {
-      this.createFeatureBufferLayer();
+      createFeatureBufferLayer(this.props.selectedFeature);
+      this.reorderLayers();
     }
 
     if (
@@ -229,136 +196,19 @@ class MapBase extends React.Component<Props, State> {
       return;
     }
 
-    const { map_bbox } = this.props.report;
+    const { epsg3857, epsg4326 } = getBboxOptsFromReport(this.props.report);
 
-    const coordinates = map_bbox.replace(/BBOX=/g, '').split('%2C').map(Number);
+    if (epsg3857 && epsg4326) {
+      this.setState({
+        bbox: {
+          epsg3857,
+          epsg4326,
+        },
+      });
 
-    const bottomLeft = proj4('EPSG:3857', 'EPSG:4326', [coordinates[0], coordinates[1]]);
-    const topRight = proj4('EPSG:3857', 'EPSG:4326', [coordinates[2], coordinates[3]]);
-
-    const epsg3857 = [
-      [coordinates[0], coordinates[1]],
-      [coordinates[2], coordinates[3]],
-    ] as LeafletBBox;
-
-    // Save lat/lng since Leaflet expects it for `fitBounds`. Also, use lat,lng
-    // order instead of x,y
-    const epsg4326 = [
-      [bottomLeft[1], bottomLeft[0]],
-      [topRight[1], topRight[0]],
-    ] as LeafletBBox;
-
-    this.setState({
-      bbox: {
-        epsg3857,
-        epsg4326,
-      },
-    });
-
-    this.map?.fitBounds(epsg4326);
-  }
-
-  createFeatureLayers = () => {
-    if (!this.props.features) return;
-
-    // clear data from layer
-    forEachFeatureLayer((_, layer) => layer.clearLayers());
-
-    const allFeatures = [
-      ...(this.props.features[0]?.features ?? []),
-      ...(this.props.features[1]?.features ?? []),
-      ...(this.props.features[2]?.features ?? []),
-    ] as MUMPFeature[];
-
-    // features are fetched by geometry type, we're going to separate them
-    // based on their feature class
-    const featuresByFeatureClass = getFeaturesByFeatureClass(allFeatures);
-
-    // Add data to their respective layers
-    Object.entries(featuresByFeatureClass).forEach(([layerId, features]) => {
-      const fc = featureCollection(features) as FeatureCollection;
-      LAYERS.featureLayers[layerId as LayerId].addData(fc);
-    });
-  };
-
-  // Creates a layer that indicates to customers where they can (technically,
-  // where they can't) dig safely
-  createDigLayer = () => {
-    if (!this.props.features) return;
-
-    LAYERS.digLayer.clearLayers();
-
-    const allFeatures = [
-      ...(this.props.features[0]?.features ?? []),
-      ...(this.props.features[1]?.features ?? []),
-      ...(this.props.features[2]?.features ?? []),
-    ] as MUMPFeature[];
-
-    const bufferedFeatures = allFeatures.map((feature) =>
-      // TODO: this is arbitrary currently. It should be a combination of
-      // feature width and accuracy
-      buffer(feature, 2, { units: 'feet' }),
-    );
-
-    // assemble all buffered features into a feature collection
-    const fc = featureCollection(bufferedFeatures);
-
-    // combine all features into a single multipolygon
-    const combined = union(fc);
-
-    LAYERS.digLayer.addData(combined as GeoJsonObject);
-  };
-
-  /** The geometry of the submitted ticket */
-  createTicketLayer = () => {
-    if (!this.props.ticketGeom) return;
-
-    LAYERS.ticketLayer.clearLayers();
-    LAYERS.ticketLayer.addData(this.props.ticketGeom);
-  };
-
-  /** Currently a 100-foot buffer around the ticket's boundary */
-  createTicketBufferLayer = () => {
-    if (!this.props.ticketBufferGeom) return;
-
-    LAYERS.ticketBufferLayer.clearLayers();
-    LAYERS.ticketBufferLayer.addData(this.props.ticketBufferGeom);
-  };
-
-  /** A layer that appears when the user clicks on the feature. Contains
-   * features that represent the width and the accuracy of the feature. */
-  createFeatureBufferLayer = () => {
-    if (!this.props.selectedFeature) {
-      LAYERS.featureBufferLayer.clearLayers();
-      return;
+      this.map?.fitBounds(epsg4326);
     }
-
-    // TODO: features will have a "size" attribute, that will be in meters, that
-    // will indicate the width of the feature. E.g. a sewer line 3 feet wide.
-    // Eventually we'll use this data to populate this layer. For now we're
-    // going to make it up.
-    const widthBuffer = buffer(this.props.selectedFeature, 2, { units: 'feet' });
-
-    // TODO: features will have an "accuracy" attribute, that will be in meters,
-    // indicating the accuracy of the location data. Eventually we'll use this
-    // data to populate this layer. For now we're going to make it up.
-    const accuracyBuffer = buffer(widthBuffer, 2, { units: 'feet' });
-
-    // Set some property values so we can style this feature in the map
-    widthBuffer.properties = {
-      ...widthBuffer.properties,
-      bufferType: 'width',
-    };
-    accuracyBuffer.properties = {
-      ...accuracyBuffer.properties,
-      bufferType: 'width',
-    };
-
-    LAYERS.featureBufferLayer.addData(widthBuffer);
-    LAYERS.featureBufferLayer.addData(accuracyBuffer);
-
-    this.reorderLayers();
-  };
+  }
 
   /** Get all map layers in the order they should be displayed  */
   getOrderedLayers = () => {

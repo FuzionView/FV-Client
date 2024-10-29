@@ -1,5 +1,10 @@
-import { LayerId, MUMPFeature } from '@types';
+import { buffer, featureCollection, union } from '@turf/turf';
+import { LayerId, LeafletBBox, MUMPFeature, Report, TicketFeature } from '@types';
+import { FeatureCollection, GeoJsonObject, MultiPolygon, Polygon } from 'geojson';
+import L from 'leaflet';
+import proj4 from 'proj4';
 
+import { LocatorControl, ZoomToTicketControl } from './controls';
 import { LAYERS } from './layers';
 
 export const MINNESOTA_BBOX: [[number, number], [number, number]] = [
@@ -70,4 +75,168 @@ export const hoverNearbyFeature = (featureId: number) => {
   const layer = getLayerWithFeatureId(featureId);
   // @ts-expect-error bringToFront exists
   layer?.bringToFront();
+};
+
+export const addMapControls = (map?: L.Map) => {
+  if (!map) return;
+
+  L.control
+    .zoom({
+      position: 'bottomleft',
+    })
+    .addTo(map);
+
+  L.control
+    .scale({
+      position: 'bottomright',
+    })
+    .addTo(map);
+
+  new LocatorControl({ position: 'bottomleft' }).addTo(map);
+
+  new ZoomToTicketControl({ position: 'bottomleft' }).addTo(map);
+
+  // @ts-expect-error .measure exists
+  L.control.measure({ position: 'bottomleft' }).addTo(map);
+};
+
+/** Populates layers for all underground features we want to map */
+export const createFeatureLayers = (features?: FeatureCollection[]) => {
+  if (!features) return;
+
+  // clear data from layer
+  forEachFeatureLayer((_, layer) => layer.clearLayers());
+
+  const allFeatures = [
+    ...(features[0]?.features ?? []),
+    ...(features[1]?.features ?? []),
+    ...(features[2]?.features ?? []),
+  ] as MUMPFeature[];
+
+  // features are fetched by geometry type, we're going to separate them
+  // based on their feature class
+  const featuresByFeatureClass = getFeaturesByFeatureClass(allFeatures);
+
+  // Add data to their respective layers
+  Object.entries(featuresByFeatureClass).forEach(([layerId, features]) => {
+    const fc = featureCollection(features) as FeatureCollection;
+    LAYERS.featureLayers[layerId as LayerId].addData(fc);
+  });
+};
+
+/** Populates a layer that indicates to customers where they can (technically,
+ * where they can't) dig safely */
+export const createDigLayer = (features?: FeatureCollection[]) => {
+  if (!features) return;
+
+  LAYERS.digLayer.clearLayers();
+
+  const allFeatures = [
+    ...(features[0]?.features ?? []),
+    ...(features[1]?.features ?? []),
+    ...(features[2]?.features ?? []),
+  ] as MUMPFeature[];
+
+  const bufferedFeatures = allFeatures.map((feature) =>
+    // TODO: this is arbitrary currently. It should be a combination of
+    // feature width and accuracy
+    buffer(feature, 2, { units: 'feet' }),
+  );
+
+  // assemble all buffered features into a feature collection
+  const fc = featureCollection(bufferedFeatures);
+
+  // combine all features into a single multipolygon
+  const combined = union(fc);
+
+  LAYERS.digLayer.addData(combined as GeoJsonObject);
+};
+
+/** Clear and re-add the geometry of the submitted ticket to the ticket layer */
+export const createTicketLayer = (ticketGeom?: TicketFeature) => {
+  if (!ticketGeom) return;
+
+  LAYERS.ticketLayer.clearLayers();
+  LAYERS.ticketLayer.addData(ticketGeom);
+};
+
+/** Currently a 100-foot buffer around the ticket's boundary */
+export const createTicketBufferLayer = (
+  ticketBufferGeom?: FeatureCollection<Polygon | MultiPolygon>,
+) => {
+  if (!ticketBufferGeom) return;
+
+  LAYERS.ticketBufferLayer.clearLayers();
+  LAYERS.ticketBufferLayer.addData(ticketBufferGeom);
+};
+
+/** A layer that appears when the user clicks on the feature. Contains
+ * features that represent the width and the accuracy of the feature. */
+export const createFeatureBufferLayer = (selectedFeature?: MUMPFeature) => {
+  if (!selectedFeature) {
+    LAYERS.featureBufferLayer.clearLayers();
+    return;
+  }
+
+  // TODO: features will have a "size" attribute, that will be in meters, that
+  // will indicate the width of the feature. E.g. a sewer line 3 feet wide.
+  // Eventually we'll use this data to populate this layer. For now we're
+  // going to make it up.
+  const widthBuffer = buffer(selectedFeature, 2, { units: 'feet' });
+
+  // TODO: features will have an "accuracy" attribute, that will be in meters,
+  // indicating the accuracy of the location data. Eventually we'll use this
+  // data to populate this layer. For now we're going to make it up.
+  const accuracyBuffer = buffer(widthBuffer, 2, { units: 'feet' });
+
+  // Set some property values so we can style this feature in the map
+  widthBuffer.properties = {
+    ...widthBuffer.properties,
+    bufferType: 'width',
+  };
+  accuracyBuffer.properties = {
+    ...accuracyBuffer.properties,
+    bufferType: 'width',
+  };
+
+  LAYERS.featureBufferLayer.addData(widthBuffer);
+  LAYERS.featureBufferLayer.addData(accuracyBuffer);
+};
+
+/** If a user clicks within a popup and the target element is a link for a
+ * nearby feature, get the feature ID associated with that feature */
+export const getNearbyFeatureId = (evt: MouseEvent) => {
+  const { target } = evt;
+  if (target instanceof HTMLElement && target.classList.contains('nearby-feature-button')) {
+    return target.getAttribute('data-feature-id');
+  }
+  return null;
+};
+
+export const getBboxOptsFromReport = (report?: Report) => {
+  if (!report) return {};
+
+  const { map_bbox } = report;
+
+  const coordinates = map_bbox.replace(/BBOX=/g, '').split('%2C').map(Number);
+
+  const bottomLeft = proj4('EPSG:3857', 'EPSG:4326', [coordinates[0], coordinates[1]]);
+  const topRight = proj4('EPSG:3857', 'EPSG:4326', [coordinates[2], coordinates[3]]);
+
+  const epsg3857 = [
+    [coordinates[0], coordinates[1]],
+    [coordinates[2], coordinates[3]],
+  ] as LeafletBBox;
+
+  // Save lat/lng since Leaflet expects it for `fitBounds`. Also, use lat,lng
+  // order instead of x,y
+  const epsg4326 = [
+    [bottomLeft[1], bottomLeft[0]],
+    [topRight[1], topRight[0]],
+  ] as LeafletBBox;
+
+  return {
+    epsg3857,
+    epsg4326,
+  };
 };
