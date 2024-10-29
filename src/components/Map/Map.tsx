@@ -113,6 +113,8 @@ class MapBase extends React.Component<Props, State> {
         }
       });
 
+      MASTER_LAYER.addTo(this.map);
+
       this.addMapControls();
       this.updateBBox();
       this.rebuildLayerGroup();
@@ -165,8 +167,6 @@ class MapBase extends React.Component<Props, State> {
 
     // @ts-expect-error .measure exists
     L.control.measure({ position: 'bottomleft' }).addTo(this.map);
-
-    MASTER_LAYER.addTo(this.map);
   }
 
   componentDidUpdate(prevProps: Props) {
