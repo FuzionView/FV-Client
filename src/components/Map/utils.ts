@@ -1,3 +1,4 @@
+import { useTicketViewerStore } from '@store';
 import { buffer, featureCollection, union } from '@turf/turf';
 import { LayerId, LeafletBBox, MUMPFeature, Report, TicketFeature } from '@types';
 import { FeatureCollection, GeoJsonObject, MultiPolygon, Polygon } from 'geojson';
@@ -5,7 +6,7 @@ import L from 'leaflet';
 import proj4 from 'proj4';
 
 import { LocatorControl, ZoomToTicketControl } from './controls';
-import { LAYERS } from './layers';
+import { LAYERS, MASTER_LAYER } from './layers';
 
 export const MINNESOTA_BBOX: [[number, number], [number, number]] = [
   [43.49926865177651, -97.23965108111081],
@@ -239,4 +240,76 @@ export const getBboxOptsFromReport = (report?: Report) => {
     epsg3857,
     epsg4326,
   };
+};
+
+/** Get all map layers in the order they should be displayed  */
+export const getOrderedLayers = () => {
+  const {
+    basemaps: BASEMAP_STATE,
+    layers: LAYER_STATE,
+    digLayerVisible,
+  } = useTicketViewerStore.getState();
+
+  // get visible basemap
+  const newBasemap = Object.values(BASEMAP_STATE).find((b) => b.visible);
+  const basemap = newBasemap ? LAYERS.basemaps[newBasemap.id] : L.geoJson();
+
+  // get visible feature layers
+  const featureLayers: L.GeoJSON[] = [];
+  forEachFeatureLayer((layerId, layer) => {
+    const visible = LAYER_STATE[layerId].visible;
+    if (visible) {
+      featureLayers.push(layer);
+    }
+  });
+
+  const digLayer = digLayerVisible ? LAYERS.digLayer : L.geoJson();
+
+  return [
+    basemap,
+    LAYERS.ticketBufferLayer,
+    LAYERS.ticketLayer,
+    digLayer,
+    LAYERS.featureBufferLayer,
+    ...featureLayers,
+  ];
+};
+
+/** Visually reorders layers according to `this.getOrderedLayers` without rebuilding the layer group */
+export const reorderLayers = () => {
+  const orderedLayers = getOrderedLayers();
+  orderedLayers.forEach((l) => l.bringToFront());
+};
+
+/** Rebuilds the layer group that manages layer ordering then reorders layers */
+export const rebuildLayerGroup = () => {
+  MASTER_LAYER.clearLayers();
+
+  const orderedLayers = getOrderedLayers();
+  orderedLayers.forEach((layer) => MASTER_LAYER.addLayer(layer));
+
+  // enforce layer ordering (since LayerGroup doesn't respect order)
+  orderedLayers.forEach((l) => l.bringToFront());
+};
+
+/** Enables clicking on a "nearby feature" link in a feature popup.  */
+export const enableNearbyFeatures = (map?: L.Map) => {
+  if (!map) return;
+
+  map.on('popupopen', (e) => {
+    // @ts-expect-error _contentNode does exist
+    const node = e.popup._contentNode;
+    node.addEventListener('click', (evt: MouseEvent) => {
+      const featureId = getNearbyFeatureId(evt);
+      if (featureId) openPopupForNearbyFeature(Number(featureId));
+    });
+    node.addEventListener('mouseover', (evt: MouseEvent) => {
+      const featureId = getNearbyFeatureId(evt);
+      if (featureId) hoverNearbyFeature(Number(featureId));
+    });
+    node.addEventListener('mouseout', (evt: MouseEvent) => {
+      const featureId = getNearbyFeatureId(evt);
+      if (featureId) reorderLayers();
+    });
+  });
 };

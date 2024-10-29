@@ -12,12 +12,11 @@ import {
 import { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import L from 'leaflet';
 import { debounce } from 'lodash';
-import proj4 from 'proj4';
 
 import '../../packages/LeafletMeasure/src/leaflet.measure.js';
 
 import { LocatorComponent, ZoomToTicketComponent } from './controls';
-import { LAYERS, MASTER_LAYER } from './layers.js';
+import { MASTER_LAYER } from './layers.js';
 import {
   addMapControls,
   createDigLayer,
@@ -25,12 +24,11 @@ import {
   createFeatureLayers,
   createTicketBufferLayer,
   createTicketLayer,
-  forEachFeatureLayer,
+  enableNearbyFeatures,
   getBboxOptsFromReport,
-  getNearbyFeatureId,
-  hoverNearbyFeature,
   MINNESOTA_BBOX,
-  openPopupForNearbyFeature,
+  rebuildLayerGroup,
+  reorderLayers,
 } from './utils';
 
 import '../../packages/LeafletMeasure/src/leaflet.measure.css';
@@ -113,34 +111,12 @@ class MapBase extends React.Component<Props, State> {
 
       addMapControls(this.map);
       this.updateBBox();
-      this.rebuildLayerGroup();
-      this.enableNearbyFeatures();
+      rebuildLayerGroup();
+      enableNearbyFeatures();
     }
 
     window.addEventListener('resize', this.debouncedResize);
   }
-
-  /** Enables clicking on a "nearby feature" link in a feature popup.  */
-  enableNearbyFeatures = () => {
-    if (!this.map) return;
-
-    this.map.on('popupopen', (e) => {
-      // @ts-expect-error _contentNode does exist
-      const node = e.popup._contentNode;
-      node.addEventListener('click', (evt: MouseEvent) => {
-        const featureId = getNearbyFeatureId(evt);
-        if (featureId) openPopupForNearbyFeature(Number(featureId));
-      });
-      node.addEventListener('mouseover', (evt: MouseEvent) => {
-        const featureId = getNearbyFeatureId(evt);
-        if (featureId) hoverNearbyFeature(Number(featureId));
-      });
-      node.addEventListener('mouseout', (evt: MouseEvent) => {
-        const featureId = getNearbyFeatureId(evt);
-        if (featureId) this.reorderLayers();
-      });
-    });
-  };
 
   componentDidUpdate(prevProps: Props) {
     const reportChanged = prevProps.report !== this.props.report;
@@ -173,7 +149,7 @@ class MapBase extends React.Component<Props, State> {
 
     if (selectedFeatureChanged) {
       createFeatureBufferLayer(this.props.selectedFeature);
-      this.reorderLayers();
+      reorderLayers();
     }
 
     if (
@@ -185,7 +161,7 @@ class MapBase extends React.Component<Props, State> {
       basemapsChanged ||
       digLayerVisibleChanged
     ) {
-      this.rebuildLayerGroup();
+      rebuildLayerGroup();
     }
   }
 
@@ -209,51 +185,6 @@ class MapBase extends React.Component<Props, State> {
       this.map?.fitBounds(epsg4326);
     }
   }
-
-  /** Get all map layers in the order they should be displayed  */
-  getOrderedLayers = () => {
-    // get visible basemap
-    const newBasemap = Object.values(this.props.basemaps).find((b) => b.visible);
-    const basemap = newBasemap ? LAYERS.basemaps[newBasemap.id] : L.geoJson();
-
-    // get visible feature layers
-    const featureLayers: L.GeoJSON[] = [];
-    forEachFeatureLayer((layerId, layer) => {
-      const visible = this.props.layers[layerId].visible;
-      if (visible) {
-        featureLayers.push(layer);
-      }
-    });
-
-    const digLayer = this.props.digLayerVisible ? LAYERS.digLayer : L.geoJson();
-
-    return [
-      basemap,
-      LAYERS.ticketBufferLayer,
-      LAYERS.ticketLayer,
-      digLayer,
-      LAYERS.featureBufferLayer,
-      ...featureLayers,
-    ];
-  };
-
-  /** Visually reorders layers according to `this.getOrderedLayers` without rebuilding the layer group */
-  reorderLayers = () => {
-    const orderedLayers = this.getOrderedLayers();
-
-    orderedLayers.forEach((l) => l.bringToFront());
-  };
-
-  /** Rebuilds the layer group that manages layer ordering then reorders layers */
-  rebuildLayerGroup = () => {
-    MASTER_LAYER.clearLayers();
-
-    const orderedLayers = this.getOrderedLayers();
-    orderedLayers.forEach((layer) => MASTER_LAYER.addLayer(layer));
-
-    // enforce layer ordering (since LayerGroup doesn't respect order)
-    orderedLayers.forEach((l) => l.bringToFront());
-  };
 
   render() {
     return (
