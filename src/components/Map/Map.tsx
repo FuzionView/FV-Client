@@ -25,7 +25,7 @@ import {
   ZoomToTicketControl,
 } from './controls';
 import { LAYERS, MASTER_LAYER } from './layers.js';
-import { getFeaturesByFeatureClass, MINNESOTA_BBOX } from './utils';
+import { forEachFeatureLayer, getFeaturesByFeatureClass, MINNESOTA_BBOX } from './utils';
 
 import '../../packages/LeafletMeasure/src/leaflet.measure.css';
 import './Map.scss';
@@ -255,7 +255,7 @@ class MapBase extends React.Component<Props, State> {
     if (!this.props.features) return;
 
     // clear data from layer
-    this.forEachFeatureLayer((_, layer) => layer.clearLayers());
+    forEachFeatureLayer((_, layer) => layer.clearLayers());
 
     const allFeatures = [
       ...(this.props.features[0]?.features ?? []),
@@ -353,13 +353,6 @@ class MapBase extends React.Component<Props, State> {
     this.reorderLayers();
   };
 
-  forEachFeatureLayer = (callback: (layerId: LayerId, layer: L.GeoJSON) => void) =>
-    Object.entries(LAYERS.featureLayers).forEach(([layerId, layer]) => {
-      if (layer) {
-        callback(layerId as LayerId, layer);
-      }
-    });
-
   /** Get all map layers in the order they should be displayed  */
   getOrderedLayers = () => {
     // get visible basemap
@@ -368,7 +361,7 @@ class MapBase extends React.Component<Props, State> {
 
     // get visible feature layers
     const featureLayers: L.GeoJSON[] = [];
-    this.forEachFeatureLayer((layerId, layer) => {
+    forEachFeatureLayer((layerId, layer) => {
       const visible = this.props.layers[layerId].visible;
       if (visible) {
         featureLayers.push(layer);

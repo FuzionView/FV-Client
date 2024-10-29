@@ -1,4 +1,6 @@
-import { MUMPFeature } from '@types';
+import { LayerId, MUMPFeature } from '@types';
+
+import { LAYERS } from './layers';
 
 export const MINNESOTA_BBOX: [[number, number], [number, number]] = [
   [43.49926865177651, -97.23965108111081],
@@ -28,3 +30,10 @@ export const getPopupMaxWidth = () => {
   }
   return 300;
 };
+
+export const forEachFeatureLayer = (callback: (layerId: LayerId, layer: L.GeoJSON) => void) =>
+  Object.entries(LAYERS.featureLayers).forEach(([layerId, layer]) => {
+    if (layer) {
+      callback(layerId as LayerId, layer);
+    }
+  });
