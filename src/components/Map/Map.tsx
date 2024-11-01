@@ -58,9 +58,9 @@ interface State {
   };
 }
 
-class MapBase extends React.Component<Props, State> {
-  map: L.Map | null = null;
+let map: L.Map | null = null;
 
+class MapBase extends React.Component<Props, State> {
   state: State = {
     bbox: undefined,
     style: {
@@ -81,7 +81,7 @@ class MapBase extends React.Component<Props, State> {
         },
       },
       () => {
-        if (this.map) this.map.invalidateSize();
+        if (map) map.invalidateSize();
       },
     );
   };
@@ -93,23 +93,23 @@ class MapBase extends React.Component<Props, State> {
   }
 
   componentDidMount() {
-    if (!this.map) {
+    if (!map) {
       this.handleWindowResize();
 
-      this.map = L.map('map', {
+      map = L.map('map', {
         zoomControl: false,
       });
 
-      this.map.on('zoomend', () => {
-        const zoom = this.map?.getZoom();
+      map.on('zoomend', () => {
+        const zoom = map?.getZoom();
         if (zoom) {
           this.props.setZoom(zoom);
         }
       });
 
-      MASTER_LAYER.addTo(this.map);
+      MASTER_LAYER.addTo(map);
 
-      addMapControls(this.map);
+      addMapControls(map);
       this.updateBBox();
       rebuildLayerGroup();
       enableNearbyFeatures();
@@ -168,7 +168,7 @@ class MapBase extends React.Component<Props, State> {
   updateBBox() {
     if (!this.props.report) {
       this.setState({ bbox: undefined });
-      this.map?.fitBounds(MINNESOTA_BBOX);
+      map?.fitBounds(MINNESOTA_BBOX);
       return;
     }
 
@@ -182,7 +182,7 @@ class MapBase extends React.Component<Props, State> {
         },
       });
 
-      this.map?.fitBounds(epsg4326);
+      map?.fitBounds(epsg4326);
     }
   }
 
@@ -192,9 +192,9 @@ class MapBase extends React.Component<Props, State> {
         <div className="map-wrapper">
           <div id="map" style={this.state.style} role="main" />
         </div>
-        <LocatorComponent map={this.map} addMessage={this.props.addMessage} />
+        <LocatorComponent map={map} addMessage={this.props.addMessage} />
         <ZoomToTicketComponent
-          map={this.map}
+          map={map}
           addMessage={this.props.addMessage}
           bbox={this.state.bbox?.epsg4326}
         />
