@@ -125,8 +125,16 @@ export const createFeatureLayers = (features?: FeatureCollection[]) => {
   });
 };
 
-/** Populates a layer that indicates to customers where they can (technically,
- * where they can't) dig safely */
+/**
+ * Populates a layer that indicates to customers where they can (technically,
+ * where they can't) dig safely.
+ *
+ * Takes all features, buffers them, combines them into a single multipolygon,
+ * and creates a layer that can be toggled in the map.
+ *
+ * Buffer width - (will eventually be) a combination of feature width and GPS
+ * accuracy
+ * */
 export const createDigLayer = (features?: FeatureCollection[]) => {
   if (!features) return;
 
@@ -147,10 +155,16 @@ export const createDigLayer = (features?: FeatureCollection[]) => {
   // assemble all buffered features into a feature collection
   const fc = featureCollection(bufferedFeatures);
 
-  // combine all features into a single multipolygon
-  const combined = union(fc);
-
-  LAYERS.digLayer.addData(combined as GeoJsonObject);
+  // `union` throws an error if there are less than two features in the feature
+  // collection, so if theres 1 or less features, add that directly to the map.
+  // Otherwise, combine all buffered features into a single combined feature.
+  if (fc.features.length < 2) {
+    LAYERS.digLayer.addData(fc as GeoJsonObject);
+  } else {
+    // combine all features into a single multipolygon, then add to map
+    const combined = union(fc);
+    LAYERS.digLayer.addData(combined as GeoJsonObject);
+  }
 };
 
 /** Clear and re-add the geometry of the submitted ticket to the ticket layer */
