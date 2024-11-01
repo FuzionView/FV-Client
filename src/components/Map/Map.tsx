@@ -1,15 +1,6 @@
-import React from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTicketViewerStore } from '@store';
-import {
-  BasemapStack,
-  LayerStack,
-  LeafletBBox,
-  Message,
-  MUMPFeature,
-  Report,
-  TicketFeature,
-} from '@types';
-import { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
+import { LeafletBBox } from '@types';
 import L from 'leaflet';
 import { debounce } from 'lodash';
 
@@ -34,174 +25,7 @@ import {
 import '../../packages/LeafletMeasure/src/leaflet.measure.css';
 import './Map.scss';
 
-interface Props {
-  addMessage: (message: Omit<Message, 'id'>) => void;
-  basemaps: BasemapStack;
-  features?: FeatureCollection[];
-  layers: LayerStack;
-  report?: Report;
-  ticketBufferGeom?: FeatureCollection<Polygon | MultiPolygon>;
-  ticketGeom?: TicketFeature;
-  setZoom: (zoom: number) => void;
-  digLayerVisible: boolean;
-  selectedFeature?: MUMPFeature;
-}
-
-interface State {
-  style: {
-    width: string;
-    height: string;
-  };
-  bbox?: {
-    epsg4326?: LeafletBBox;
-    epsg3857?: LeafletBBox;
-  };
-}
-
 let map: L.Map | null = null;
-
-class MapBase extends React.Component<Props, State> {
-  state: State = {
-    bbox: undefined,
-    style: {
-      // placeholder values that will get updated on render
-      height: '500px',
-      width: '500px',
-    },
-  };
-
-  handleWindowResize = () => {
-    const mapWrapper = document.querySelector('.map-wrapper');
-
-    this.setState(
-      {
-        style: {
-          height: `${mapWrapper?.clientHeight}px`,
-          width: `${mapWrapper?.clientWidth}px`,
-        },
-      },
-      () => {
-        if (map) map.invalidateSize();
-      },
-    );
-  };
-
-  debouncedResize = debounce(this.handleWindowResize, 500);
-
-  componentWillUnmount(): void {
-    window.removeEventListener('resize', this.debouncedResize);
-  }
-
-  componentDidMount() {
-    if (!map) {
-      this.handleWindowResize();
-
-      map = L.map('map', {
-        zoomControl: false,
-      });
-
-      map.on('zoomend', () => {
-        const zoom = map?.getZoom();
-        if (zoom) {
-          this.props.setZoom(zoom);
-        }
-      });
-
-      MASTER_LAYER.addTo(map);
-
-      addMapControls(map);
-      this.updateBBox();
-      rebuildLayerGroup();
-      enableNearbyFeatures();
-    }
-
-    window.addEventListener('resize', this.debouncedResize);
-  }
-
-  componentDidUpdate(prevProps: Props) {
-    const reportChanged = prevProps.report !== this.props.report;
-    const featuresChanged = prevProps.features !== this.props.features;
-    const layersChanged = prevProps.layers !== this.props.layers;
-    const ticketGeomChanged = prevProps.ticketGeom !== this.props.ticketGeom;
-    const ticketBufferGeomChanged = prevProps.ticketBufferGeom !== this.props.ticketBufferGeom;
-    const basemapsChanged = prevProps.basemaps !== this.props.basemaps;
-    const digLayerVisibleChanged = prevProps.digLayerVisible !== this.props.digLayerVisible;
-    const selectedFeatureChanged = prevProps.selectedFeature !== this.props.selectedFeature;
-
-    // if the report changes, it means the ticket has updated - update the
-    // bounding box and fetch new features
-    if (reportChanged) {
-      this.updateBBox();
-    }
-
-    if (featuresChanged) {
-      createFeatureLayers(this.props.features);
-      createDigLayer(this.props.features);
-    }
-
-    if (ticketGeomChanged) {
-      createTicketLayer(this.props.ticketGeom);
-    }
-
-    if (ticketBufferGeomChanged) {
-      createTicketBufferLayer(this.props.ticketBufferGeom);
-    }
-
-    if (selectedFeatureChanged) {
-      createFeatureBufferLayer(this.props.selectedFeature);
-      reorderLayers();
-    }
-
-    if (
-      reportChanged ||
-      featuresChanged ||
-      layersChanged ||
-      ticketGeomChanged ||
-      ticketBufferGeomChanged ||
-      basemapsChanged ||
-      digLayerVisibleChanged
-    ) {
-      rebuildLayerGroup();
-    }
-  }
-
-  updateBBox() {
-    if (!this.props.report) {
-      this.setState({ bbox: undefined });
-      map?.fitBounds(MINNESOTA_BBOX);
-      return;
-    }
-
-    const { epsg3857, epsg4326 } = getBboxOptsFromReport(this.props.report);
-
-    if (epsg3857 && epsg4326) {
-      this.setState({
-        bbox: {
-          epsg3857,
-          epsg4326,
-        },
-      });
-
-      map?.fitBounds(epsg4326);
-    }
-  }
-
-  render() {
-    return (
-      <>
-        <div className="map-wrapper">
-          <div id="map" style={this.state.style} role="main" />
-        </div>
-        <LocatorComponent map={map} addMessage={this.props.addMessage} />
-        <ZoomToTicketComponent
-          map={map}
-          addMessage={this.props.addMessage}
-          bbox={this.state.bbox?.epsg4326}
-        />
-      </>
-    );
-  }
-}
 
 export const Map = () => {
   const layers = useTicketViewerStore((state) => state.layers);
@@ -215,18 +39,114 @@ export const Map = () => {
   const addMessage = useTicketViewerStore((state) => state.addMessage);
   const setZoom = useTicketViewerStore((state) => state.setZoom);
 
+  // Starts with placeholder values that will get updated on render
+  const [mapStyle, setMapStyle] = useState<{
+    width: string;
+    height: string;
+  }>({ height: '500px', width: '500px' });
+
+  const [mapBbox, setMapBbox] = useState<{
+    epsg4326: LeafletBBox;
+    epsg3857: LeafletBBox;
+  } | null>(null);
+
+  const handleWindowResize = useCallback(() => {
+    const mapWrapper = document.querySelector('.map-wrapper');
+
+    setMapStyle({
+      height: `${mapWrapper?.clientHeight}px`,
+      width: `${mapWrapper?.clientWidth}px`,
+    });
+  }, []);
+
+  const debouncedResize = useCallback(debounce(handleWindowResize, 500), [handleWindowResize]);
+
+  const updateBBox = useCallback(() => {
+    if (!report) {
+      setMapBbox(null);
+      map?.fitBounds(MINNESOTA_BBOX);
+      return;
+    }
+
+    const { epsg3857, epsg4326 } = getBboxOptsFromReport(report);
+
+    if (epsg3857 && epsg4326) {
+      setMapBbox({
+        epsg3857,
+        epsg4326,
+      });
+
+      map?.fitBounds(epsg4326);
+    }
+  }, [setMapBbox]);
+
+  useEffect(() => {
+    if (map) map.invalidateSize();
+  }, [mapStyle]);
+
+  useEffect(() => {
+    if (!map) {
+      handleWindowResize();
+
+      map = L.map('map', {
+        zoomControl: false,
+      });
+
+      map.on('zoomend', () => {
+        const zoom = map?.getZoom();
+        if (zoom) {
+          setZoom(zoom);
+        }
+      });
+
+      MASTER_LAYER.addTo(map);
+
+      addMapControls(map);
+      updateBBox();
+      rebuildLayerGroup();
+      enableNearbyFeatures();
+    }
+
+    window.addEventListener('resize', debouncedResize);
+
+    return () => {
+      window.removeEventListener('resize', debouncedResize);
+    };
+  }, []);
+
+  useEffect(() => {
+    updateBBox();
+  }, [report]);
+
+  useEffect(() => {
+    rebuildLayerGroup();
+  }, [report, features, layers, ticketGeom, ticketBufferGeom, basemaps, digLayerVisible]);
+
+  useEffect(() => {
+    createFeatureLayers(features);
+    createDigLayer(features);
+  }, [features]);
+
+  useEffect(() => {
+    createTicketLayer(ticketGeom);
+  }, [ticketGeom]);
+
+  useEffect(() => {
+    createTicketBufferLayer(ticketBufferGeom);
+  }, [ticketBufferGeom]);
+
+  useEffect(() => {
+    createFeatureBufferLayer(selectedFeature);
+    reorderLayers();
+  }, [selectedFeature]);
+
   return (
-    <MapBase
-      addMessage={addMessage}
-      setZoom={setZoom}
-      basemaps={basemaps}
-      features={features}
-      layers={layers}
-      report={report}
-      ticketBufferGeom={ticketBufferGeom}
-      ticketGeom={ticketGeom}
-      digLayerVisible={digLayerVisible}
-      selectedFeature={selectedFeature}
-    />
+    <>
+      <div className="map-wrapper">
+        <div id="map" style={mapStyle} role="main" />
+      </div>
+      <LocatorComponent map={map} addMessage={addMessage} />
+      <ZoomToTicketComponent map={map} addMessage={addMessage} bbox={mapBbox?.epsg4326} />
+    </>
   );
 };
