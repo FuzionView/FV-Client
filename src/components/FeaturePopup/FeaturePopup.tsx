@@ -8,16 +8,18 @@ import './FeaturePopup.scss';
 
 interface RowProps {
   label: string;
-  property: MUMPFeature['properties'][keyof MUMPFeature['properties']];
+  value: MUMPFeature['properties'][keyof MUMPFeature['properties']];
+  showNullValues?: true;
 }
 
-const Row = ({ label, property }: RowProps) => {
-  const value = !property || property.length === 0 ? '(null)' : property;
+const Row = ({ label, value, showNullValues }: RowProps) => {
+  // if showNullValues is falsy and there's no value, don't show this row
+  if (!showNullValues && !value) return null;
 
   return (
     <Table.Row>
       <Table.Cell>{label}</Table.Cell>
-      <Table.Cell>{value}</Table.Cell>
+      <Table.Cell>{value ?? '(null'}</Table.Cell>
     </Table.Row>
   );
 };
@@ -104,16 +106,16 @@ export const FeaturePopup = ({ feature, intersections }: FeaturePopupProps) => {
         </Flex>
       </Heading>
       <Table.Root variant="surface" size="1">
-        <Row label="Feature Class" property={feature_class_name} />
-        <Row label="Dataset" property={dataset_name} />
-        <Row label="Data Owner" property={owner_name} />
-        <Row label="Status (OCC)" property={status} />
-        <Row label="Ticket Number" property={ticket_no} />
-        <Row label="Updated At" property={updated_at} />
-        <Row label="Description" property={description} />
-        <Row label="Accuracy" property={accuracy_value} />
-        <Row label="Size" property={size} />
-        <Row label="Depth" property={depth} />
+        <Row label="Feature Class" value={feature_class_name} />
+        <Row label="Dataset" value={dataset_name} />
+        <Row label="Data Owner" value={owner_name} />
+        <Row label="Status (OCC)" value={status} />
+        <Row label="Ticket Number" value={ticket_no} />
+        <Row label="Updated At" value={updated_at} />
+        <Row label="Description" value={description} />
+        <Row label="Accuracy" value={accuracy_value} />
+        <Row label="Size" value={size} />
+        <Row label="Depth" value={depth} />
       </Table.Root>
       {!!intersections?.length && (
         <Flex gap="1" align="baseline" wrap="wrap">
