@@ -3,6 +3,7 @@ import { DialogBase } from '@components';
 import { Badge, Box, Card, Flex, Heading, IconButton, Text, Tooltip } from '@radix-ui/themes';
 import { useTicketViewerStore } from '@store';
 import { Layer, LayerId, Owner, ReportLayer } from '@types';
+import { noop } from 'lodash';
 
 import './LayersDialog.scss';
 
@@ -52,10 +53,15 @@ const LayerButton: React.FC<LayerButtonProps> = ({ layer, toggleLayer }) => {
 interface DigLayerButtonProps {
   onClick: () => void;
   active: boolean;
+  disabled?: boolean;
 }
 
-const DigLayerButton: React.FC<DigLayerButtonProps> = ({ onClick, active }) => (
-  <Card onClick={onClick} data-visible={active} className="list-item">
+const DigLayerButton: React.FC<DigLayerButtonProps> = ({ onClick, active, disabled }) => (
+  <Card
+    onClick={disabled ? noop : onClick}
+    data-visible={!disabled && active}
+    className="list-item"
+  >
     <Flex gap="1" direction="column">
       <Flex gap="2">
         <div className="dig-layer-icon"></div>
@@ -73,6 +79,10 @@ export const LayersDialog = () => {
   const toggleDigLayer = useTicketViewerStore((state) => state.toggleDigLayer);
   const digLayerVisible = useTicketViewerStore((state) => state.digLayerVisible);
   const layers = useTicketViewerStore((state) => state.layers);
+  const features = useTicketViewerStore((state) => state.features);
+
+  // Dig zones shouild be disabled if there are no features
+  const mapHasFeatures = features?.some((fc) => fc.features.length > 0);
 
   return (
     <DialogBase
@@ -96,7 +106,11 @@ export const LayersDialog = () => {
           </Flex>
           <Heading size="4">Other Layers</Heading>
           <Flex direction="column" gap="1">
-            <DigLayerButton active={digLayerVisible} onClick={toggleDigLayer} />
+            <DigLayerButton
+              active={digLayerVisible}
+              onClick={toggleDigLayer}
+              disabled={!mapHasFeatures}
+            />
           </Flex>
         </Flex>
       }
