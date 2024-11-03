@@ -34,8 +34,10 @@ export const TicketViewer = () => {
     } else {
       addMessage({ content: 'No ticket number specified', intent: 'error', title: 'Error' });
     }
-  }, [ticketNumber]);
+  }, [addMessage, setTicketNumber, ticketNumber]);
 
+  // After fetching the report, check the report. If it's the appropriate
+  // format, set the report in zustand store.
   useEffect(() => {
     if (report) {
       if ('summary_stats' in report && !!report.summary_stats) {
@@ -52,13 +54,13 @@ export const TicketViewer = () => {
         addMessage({ content: 'No Data', intent: 'warning', title: 'Warning' });
       }
     }
-  }, [report]);
+  }, [addMessage, setReport, setLayers, report]);
 
   useEffect(() => {
     if (reportError) {
       addMessage({ content: 'Could not fetch report', intent: 'error', title: 'Error' });
     }
-  }, [reportError]);
+  }, [reportError, addMessage]);
 
   useEffect(() => {
     if (ticketGeom) {
@@ -66,20 +68,20 @@ export const TicketViewer = () => {
       setTicketGeom(ticketGeom);
       setTicketBufferGeom(bufferGeom);
     }
-  }, [ticketGeom]);
+  }, [ticketGeom, setTicketGeom, setTicketBufferGeom]);
 
   useEffect(() => {
     if (features) {
       setFeatures(features);
     }
-  }, [features]);
+  }, [features, setFeatures]);
 
   useEffect(
     () =>
       // clear state on unmount
       () =>
         clearAll(),
-    [],
+    [clearAll],
   );
 
   const className = useMemo(() => {

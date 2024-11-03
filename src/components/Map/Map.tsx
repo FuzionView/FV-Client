@@ -25,8 +25,6 @@ import {
 import '../../packages/LeafletMeasure/src/leaflet.measure.css';
 import './Map.scss';
 
-let map: L.Map | null = null;
-
 export const Map = () => {
   const layers = useTicketViewerStore((state) => state.layers);
   const selectedFeature = useTicketViewerStore((state) => state.selectedFeature);
@@ -39,6 +37,8 @@ export const Map = () => {
   const addMessage = useTicketViewerStore((state) => state.addMessage);
   const setZoom = useTicketViewerStore((state) => state.setZoom);
 
+  const [map, setMap] = useState<L.Map | null>(null);
+
   // Starts with placeholder values that will get updated on render
   const [mapStyle, setMapStyle] = useState<{
     width: string;
@@ -50,7 +50,22 @@ export const Map = () => {
     epsg3857: LeafletBBox;
   } | null>(null);
 
-  const handleWindowResize = useCallback(() => {
+  // On component mount, create the map, add our layers, and set the map in
+  // state
+  useEffect(() => {
+    const newMap = L.map('map', {
+      zoomControl: false,
+    });
+    MASTER_LAYER.addTo(newMap);
+
+    setMap(newMap);
+
+    return () => {
+      newMap?.remove();
+    };
+  }, []);
+
+  const resizeMap = useCallback(() => {
     const mapWrapper = document.querySelector('.map-wrapper');
 
     setMapStyle({
@@ -59,65 +74,65 @@ export const Map = () => {
     });
   }, []);
 
-  const debouncedResize = useCallback(debounce(handleWindowResize, 500), [handleWindowResize]);
+  const debouncedResize = useCallback(() => debounce(resizeMap, 500), [resizeMap]);
 
   const updateBBox = useCallback(() => {
     if (!report) {
       setMapBbox(null);
+    } else {
+      const { epsg3857, epsg4326 } = getBboxOptsFromReport(report);
+
+      if (epsg3857 && epsg4326) {
+        setMapBbox({
+          epsg3857,
+          epsg4326,
+        });
+      } else {
+        console.error('Could not get bbox from report');
+      }
+    }
+  }, [setMapBbox, report]);
+
+  // When bounding box of report changes, zoom the map
+  useEffect(() => {
+    if (!mapBbox) {
       map?.fitBounds(MINNESOTA_BBOX);
-      return;
+    } else {
+      map?.fitBounds(mapBbox.epsg4326);
     }
-
-    const { epsg3857, epsg4326 } = getBboxOptsFromReport(report);
-
-    if (epsg3857 && epsg4326) {
-      setMapBbox({
-        epsg3857,
-        epsg4326,
-      });
-
-      map?.fitBounds(epsg4326);
-    }
-  }, [setMapBbox]);
+  }, [map, mapBbox]);
 
   useEffect(() => {
     if (map) map.invalidateSize();
-  }, [mapStyle]);
+  }, [map, mapStyle]);
 
+  // When a new map is instantiated, set up the map
   useEffect(() => {
-    if (!map) {
-      handleWindowResize();
-
-      map = L.map('map', {
-        zoomControl: false,
-      });
-
+    if (map) {
       map.on('zoomend', () => {
         const zoom = map?.getZoom();
         if (zoom) {
           setZoom(zoom);
         }
       });
-
-      MASTER_LAYER.addTo(map);
-
+      resizeMap();
       addMapControls(map);
       updateBBox();
       rebuildLayerGroup();
-      enableNearbyFeatures();
+      enableNearbyFeatures(map);
+      window.addEventListener('resize', debouncedResize);
     }
-
-    window.addEventListener('resize', debouncedResize);
 
     return () => {
       window.removeEventListener('resize', debouncedResize);
       map?.remove();
     };
-  }, []);
+  }, [map, debouncedResize, resizeMap, updateBBox, setZoom]);
 
+  // Update bounding box when report changes
   useEffect(() => {
     updateBBox();
-  }, [report]);
+  }, [report, updateBBox]);
 
   useEffect(() => {
     rebuildLayerGroup();

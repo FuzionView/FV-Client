@@ -78,7 +78,7 @@ export const hoverNearbyFeature = (featureId: number) => {
   layer?.bringToFront();
 };
 
-export const addMapControls = (map?: L.Map) => {
+export const addMapControls = (map: L.Map | null) => {
   if (!map) return;
 
   L.control
@@ -307,7 +307,7 @@ export const rebuildLayerGroup = () => {
 };
 
 /** Enables clicking on a "nearby feature" link in a feature popup.  */
-export const enableNearbyFeatures = (map?: L.Map) => {
+export const enableNearbyFeatures = (map: L.Map | null) => {
   if (!map) return;
 
   map.on('popupopen', (e) => {
