@@ -256,7 +256,20 @@ export const getBboxOptsFromReport = (report?: Report) => {
   };
 };
 
-/** Get all map layers in the order they should be displayed  */
+/**
+ * Using the app state, get all _visible_ map layers in the order they should be displayed
+ *
+ * **ORDER** (starting from the bottom-most layer)
+ *  - Basemaps
+ *  - Ticket buffer layer
+ *  - Ticket layer
+ *  - "Dig exclusion" layer
+ *  - Feature Buffer layer (layers that appear when a feature is clicked)
+ *  - Feature layers
+ *    - Polygons
+ *    - Lines
+ *    - Points
+ */
 export const getOrderedLayers = () => {
   const {
     basemaps: BASEMAP_STATE,

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTicketViewerStore } from '@store';
 import { LeafletBBox } from '@types';
 import L from 'leaflet';
@@ -25,6 +25,8 @@ import {
 import '../../packages/LeafletMeasure/src/leaflet.measure.css';
 import './Map.scss';
 
+let map: L.Map | null = null;
+
 export const Map = () => {
   const layers = useTicketViewerStore((state) => state.layers);
   const selectedFeature = useTicketViewerStore((state) => state.selectedFeature);
@@ -37,10 +39,10 @@ export const Map = () => {
   const addMessage = useTicketViewerStore((state) => state.addMessage);
   const setZoom = useTicketViewerStore((state) => state.setZoom);
 
-  const [map, setMap] = useState<L.Map | null>(null);
+  const isMountedRef = useRef(false);
 
   // Starts with placeholder values that will get updated on render
-  const [mapStyle, setMapStyle] = useState<{
+  const [mapSize, setMapSize] = useState<{
     width: string;
     height: string;
   }>({ height: '500px', width: '500px' });
@@ -50,31 +52,23 @@ export const Map = () => {
     epsg3857: LeafletBBox;
   } | null>(null);
 
-  // On component mount, create the map, add our layers, and set the map in
-  // state
+  // Keep track of whether this component is mounted
   useEffect(() => {
-    const newMap = L.map('map', {
-      zoomControl: false,
-    });
-    MASTER_LAYER.addTo(newMap);
-
-    setMap(newMap);
+    isMountedRef.current = true;
 
     return () => {
-      newMap?.remove();
+      isMountedRef.current = false;
     };
   }, []);
 
   const resizeMap = useCallback(() => {
     const mapWrapper = document.querySelector('.map-wrapper');
 
-    setMapStyle({
+    setMapSize({
       height: `${mapWrapper?.clientHeight}px`,
       width: `${mapWrapper?.clientWidth}px`,
     });
   }, []);
-
-  const debouncedResize = useCallback(() => debounce(resizeMap, 500), [resizeMap]);
 
   const updateBBox = useCallback(() => {
     if (!report) {
@@ -93,64 +87,89 @@ export const Map = () => {
     }
   }, [setMapBbox, report]);
 
+  // On component mount, create the map, add our master layer, and set the map
+  // in state
+  useEffect(() => {
+    map = L.map('map', {
+      layers: [MASTER_LAYER],
+      zoomControl: false,
+    });
+    map.on('zoomend', () => {
+      const zoom = map?.getZoom();
+      if (zoom) {
+        setZoom(zoom);
+      }
+    });
+    resizeMap();
+    addMapControls(map);
+    updateBBox();
+    rebuildLayerGroup();
+    enableNearbyFeatures(map);
+
+    // On component unmount, remove map
+    return () => {
+      map?.remove();
+      map = null;
+    };
+  }, [resizeMap, setZoom, updateBBox]);
+
+  const debouncedResize = useCallback(() => debounce(resizeMap, 500), [resizeMap]);
+
   // When bounding box of report changes, zoom the map
   useEffect(() => {
-    if (!mapBbox) {
-      map?.fitBounds(MINNESOTA_BBOX);
-    } else {
-      map?.fitBounds(mapBbox.epsg4326);
+    if (isMountedRef.current) {
+      if (!mapBbox) {
+        map?.fitBounds(MINNESOTA_BBOX);
+      } else {
+        map?.fitBounds(mapBbox.epsg4326);
+      }
     }
-  }, [map, mapBbox]);
+  }, [mapBbox]);
 
+  // If mapStyle changes ()
   useEffect(() => {
     if (map) map.invalidateSize();
-  }, [map, mapStyle]);
+  }, [mapSize]);
 
-  // When a new map is instantiated, set up the map
+  // On component mount, listen for resize events
   useEffect(() => {
-    if (map) {
-      map.on('zoomend', () => {
-        const zoom = map?.getZoom();
-        if (zoom) {
-          setZoom(zoom);
-        }
-      });
-      resizeMap();
-      addMapControls(map);
-      updateBBox();
-      rebuildLayerGroup();
-      enableNearbyFeatures(map);
-      window.addEventListener('resize', debouncedResize);
-    }
+    window.addEventListener('resize', debouncedResize);
 
     return () => {
       window.removeEventListener('resize', debouncedResize);
-      map?.remove();
     };
-  }, [map, debouncedResize, resizeMap, updateBBox, setZoom]);
+  }, [debouncedResize]);
 
   // Update bounding box when report changes
   useEffect(() => {
     updateBBox();
   }, [report, updateBBox]);
 
+  // When the report / features / layers, etc change, get an ordered list of the
+  // layers we need to display and re-add them to the master layer group
   useEffect(() => {
     rebuildLayerGroup();
   }, [report, features, layers, ticketGeom, ticketBufferGeom, basemaps, digLayerVisible]);
 
+  // When the features change, make the Leaflet layers to display them (as well
+  // as the dig layer)
   useEffect(() => {
     createFeatureLayers(features);
     createDigLayer(features);
   }, [features]);
 
+  // When the ticket geometry changes, make the leaflet ticket layer
   useEffect(() => {
     createTicketLayer(ticketGeom);
   }, [ticketGeom]);
 
+  // When the ticket buffer geometry changes, make the leaflet ticket buffer layer
   useEffect(() => {
     createTicketBufferLayer(ticketBufferGeom);
   }, [ticketBufferGeom]);
 
+  // When the user clicks on a feature, make the buffer layers that appear
+  // beneath the feature (accuracy, feature width)
   useEffect(() => {
     createFeatureBufferLayer(selectedFeature);
     reorderLayers();
@@ -159,7 +178,7 @@ export const Map = () => {
   return (
     <>
       <div className="map-wrapper">
-        <div id="map" style={mapStyle} role="main" />
+        <div id="map" style={mapSize} role="main" />
       </div>
       <LocatorComponent map={map} addMessage={addMessage} />
       <ZoomToTicketComponent map={map} addMessage={addMessage} bbox={mapBbox?.epsg4326} />
