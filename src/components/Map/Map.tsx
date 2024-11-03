@@ -111,6 +111,7 @@ export const Map = () => {
 
     return () => {
       window.removeEventListener('resize', debouncedResize);
+      map?.remove();
     };
   }, []);
 
