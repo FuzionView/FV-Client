@@ -105,10 +105,16 @@ const FEATURE_LAYER_STYLE = {
     }
 
     if (geometry.type === 'LineString' || geometry.type === 'MultiLineString') {
-      return {
+      const lineStyle: L.PathOptions = {
         ...DEFAULT_LINE_STYLE,
         color: color_hex || '#eeeeee',
       };
+
+      if (feature.properties.status === 'abandoned') {
+        lineStyle.dashArray = '3 10';
+      }
+
+      return lineStyle;
     }
 
     return {
