@@ -16,6 +16,26 @@ const Row = ({ label, value, showNullValues }: RowProps) => {
   // if showNullValues is falsy and there's no value, don't show this row
   if (!showNullValues && !value) return null;
 
+  // Show a chip for OCC status
+  if (label === 'Status (OCC)') {
+    let statusColor: 'gray' | 'green' | 'red' = 'gray' as const;
+    if (value === 'active') {
+      statusColor = 'green' as const;
+    }
+    if (value === 'abandoned') {
+      statusColor = 'red' as const;
+    }
+
+    return (
+      <Table.Row>
+        <Table.Cell>{label}</Table.Cell>
+        <Table.Cell>
+          <Badge color={statusColor}>{value}</Badge>
+        </Table.Cell>
+      </Table.Row>
+    );
+  }
+
   return (
     <Table.Row>
       <Table.Cell>{label}</Table.Cell>
