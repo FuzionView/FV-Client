@@ -1,7 +1,7 @@
 import { useTicketViewerStore } from '@store';
 import { buffer, featureCollection, union } from '@turf/turf';
 import { LayerId, LeafletBBox, MUMPFeature, Report, TicketFeature } from '@types';
-import { FeatureCollection, GeoJsonObject, MultiPolygon, Polygon } from 'geojson';
+import { Feature, FeatureCollection, GeoJsonObject, MultiPolygon, Polygon } from 'geojson';
 import L from 'leaflet';
 import proj4 from 'proj4';
 
@@ -146,11 +146,13 @@ export const createDigLayer = (features?: FeatureCollection[]) => {
     ...(features[2]?.features ?? []),
   ] as MUMPFeature[];
 
-  const bufferedFeatures = allFeatures.map((feature) =>
-    // TODO: this is arbitrary currently. It should be a combination of
-    // feature width and accuracy
-    buffer(feature, 2, { units: 'feet' }),
-  );
+  const bufferedFeatures = allFeatures
+    .map((feature) =>
+      // TODO: this is arbitrary currently. It should be a combination of
+      // feature width and accuracy
+      buffer(feature, 2, { units: 'feet' }),
+    )
+    .filter(Boolean) as Feature<Polygon | MultiPolygon>[];
 
   // assemble all buffered features into a feature collection
   const fc = featureCollection(bufferedFeatures);
@@ -204,29 +206,43 @@ export const createFeatureBufferLayer = (selectedFeature?: MUMPFeature) => {
     return;
   }
 
-  // TODO: features will have a "size" attribute, that will be in meters, that
-  // will indicate the width of the feature. E.g. a sewer line 3 feet wide.
-  // Eventually we'll use this data to populate this layer. For now we're
-  // going to make it up.
-  const widthBuffer = buffer(selectedFeature, 2, { units: 'feet' });
+  let widthBuffer;
+  let accuracyBuffer;
 
-  // TODO: features will have an "accuracy" attribute, that will be in meters,
-  // indicating the accuracy of the location data. Eventually we'll use this
-  // data to populate this layer. For now we're going to make it up.
-  const accuracyBuffer = buffer(widthBuffer, 2, { units: 'feet' });
+  // Wrap this in a try/catch block because sometimes turf geometry operations
+  // don't like our geometries
+  try {
+    // TODO: features will have a "size" attribute, that will be in meters, that
+    // will indicate the width of the feature. E.g. a sewer line 3 feet wide.
+    // Eventually we'll use this data to populate this layer. For now we're
+    // going to make it up.
+    widthBuffer = buffer(selectedFeature, 2, { units: 'feet' });
 
-  // Set some property values so we can style this feature in the map
-  widthBuffer.properties = {
-    ...widthBuffer.properties,
-    bufferType: 'width',
-  };
-  accuracyBuffer.properties = {
-    ...accuracyBuffer.properties,
-    bufferType: 'width',
-  };
+    if (widthBuffer) {
+      // Set some property values so we can style this feature in the map
+      widthBuffer.properties = {
+        ...widthBuffer.properties,
+        bufferType: 'width',
+      };
 
-  LAYERS.featureBufferLayer.addData(widthBuffer);
-  LAYERS.featureBufferLayer.addData(accuracyBuffer);
+      // TODO: features will have an "accuracy" attribute, that will be in meters,
+      // indicating the accuracy of the location data. Eventually we'll use this
+      // data to populate this layer. For now we're going to make it up.
+      accuracyBuffer = buffer(widthBuffer, 2, { units: 'feet' });
+
+      if (accuracyBuffer) {
+        accuracyBuffer.properties = {
+          ...accuracyBuffer.properties,
+          bufferType: 'width',
+        };
+      }
+    }
+  } catch (e) {
+    console.error('Error making feature buffer layers', e);
+  }
+
+  widthBuffer && LAYERS.featureBufferLayer.addData(widthBuffer);
+  accuracyBuffer && LAYERS.featureBufferLayer.addData(accuracyBuffer);
 };
 
 /** If a user clicks within a popup and the target element is a link for a
