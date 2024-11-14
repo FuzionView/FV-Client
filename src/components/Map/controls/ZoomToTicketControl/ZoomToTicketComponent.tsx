@@ -10,11 +10,7 @@ interface Props {
   bbox?: LeafletBBox;
 }
 
-interface State {}
-
-export class ZoomToTicketComponent extends React.Component<Props, State> {
-  state = {};
-
+export class ZoomToTicketComponent extends React.Component<Props> {
   onClick = () => {
     if (this.props.map && this.props.bbox) {
       this.props.map?.fitBounds(this.props.bbox);

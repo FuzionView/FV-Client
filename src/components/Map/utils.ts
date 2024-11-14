@@ -169,7 +169,7 @@ export const createDigLayer = (features?: FeatureCollection[]) => {
     try {
       combined = union(fc);
     } catch (e) {
-      console.error('Failed to create dig layer');
+      console.error('Failed to create dig layer', e);
     }
 
     if (combined) {
