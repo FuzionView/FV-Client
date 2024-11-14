@@ -1,11 +1,11 @@
-@import '@styles/constants.scss';
+@use '@styles/constants.scss';
 
 .menu-bar {
   position: absolute;
   top: 0;
   right: 0;
   left: 0;
-  z-index: $z-index-menu-bar;
+  z-index: constants.$z-index-menu-bar;
 
   // allow user to click behind div to use map
   pointer-events: none;

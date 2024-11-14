@@ -1,4 +1,4 @@
-@import '../../styles/constants.scss';
+@use '@styles/constants.scss';
 
 .map-wrapper {
   flex: 1;
@@ -11,7 +11,7 @@
 }
 
 .leaflet-popup-content {
-  font-family: $font-family;
+  font-family: constants.$font-family;
   font-size: var(--font-size-1);
 
   table {
@@ -160,11 +160,11 @@ $ticketFeatureStrokeColor: #000;
 }
 
 .leaflet-container {
-  font-family: $font-family;
+  font-family: constants.$font-family;
 }
 
 .leaflet-control {
-  font-family: $font-family;
+  font-family: constants.$font-family;
 
   // all custom controls (Locator, ZoomToTicket, etc)
   &.custom-control {
@@ -172,7 +172,7 @@ $ticketFeatureStrokeColor: #000;
       border: 1px solid rgba(0, 0, 0, 0.2);
       &:hover {
         i {
-          color: $lightBlue;
+          color: constants.$lightBlue;
         }
       }
     }
@@ -206,7 +206,7 @@ $ticketFeatureStrokeColor: #000;
 
   &.locator-control {
     i.spin {
-      color: $lightBlue;
+      color: constants.$lightBlue;
       animation-name: spin;
       animation-duration: 2000ms;
       animation-iteration-count: infinite;

@@ -1,7 +1,7 @@
-@import url('@styles/fonts/material-symbols-outlined.css');
-@import url('@modules/font-gis/css/font-gis.css');
-@import url('@modules/leaflet/dist/leaflet.css');
-@import 'constants.scss';
+@use '@styles/fonts/material-symbols-outlined.css';
+@use '@modules/font-gis/css/font-gis.css';
+@use '@modules/leaflet/dist/leaflet.css';
+@use 'constants.scss';
 
 /** Global styles shared by all frontend pages */
 

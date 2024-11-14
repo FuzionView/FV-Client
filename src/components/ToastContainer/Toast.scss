@@ -1,4 +1,4 @@
-@import '@styles/constants.scss';
+@use '@styles/constants.scss';
 
 $viewport-padding: 16px;
 $half-padding: 8px;
@@ -19,22 +19,22 @@ $half-padding: 8px;
     max-width: calc(100vw - $viewport-padding * 2);
     margin: 0;
     list-style: none;
-    z-index: $z-index-toast;
+    z-index: constants.$z-index-toast;
     outline: none;
   }
   &.root {
     background-color: white;
-    filter: $default-drop-shadow;
+    filter: constants.$default-drop-shadow;
     padding: $viewport-padding;
 
     /** Intents */
     &[data-intent='error'] {
-      background-color: $lightRed;
-      color: $lightGrey;
+      background-color: constants.$lightRed;
+      color: constants.$lightGrey;
     }
     &[data-intent='warning'] {
-      background-color: $lightOrange;
-      color: $lightGrey;
+      background-color: constants.$lightOrange;
+      color: constants.$lightGrey;
     }
 
     /** Animations / Transitions */
