@@ -162,8 +162,19 @@ export const createDigLayer = (features?: FeatureCollection[]) => {
     LAYERS.digLayer.addData(fc as GeoJsonObject);
   } else {
     // combine all features into a single multipolygon, then add to map
-    const combined = union(fc);
-    LAYERS.digLayer.addData(combined as GeoJsonObject);
+    let combined;
+
+    // Weird things can happen when we try to union a bunch of features. We'll
+    // give it our best shot.
+    try {
+      combined = union(fc);
+    } catch (e) {
+      console.error('Failed to create dig layer');
+    }
+
+    if (combined) {
+      LAYERS.digLayer.addData(combined as GeoJsonObject);
+    }
   }
 };
 
