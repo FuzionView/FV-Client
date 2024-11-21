@@ -10,8 +10,6 @@ import { LocatorComponent, ZoomToTicketComponent } from './controls';
 import { MASTER_LAYER } from './layers.js';
 import {
   addMapControls,
-  createDigLayer,
-  createFeatureBufferLayer,
   createFeatureLayers,
   createTicketBufferLayer,
   createTicketLayer,
@@ -34,7 +32,6 @@ export const Map = () => {
   const report = useTicketViewerStore((state) => state.report);
   const features = useTicketViewerStore((state) => state.features);
   const ticketGeom = useTicketViewerStore((state) => state.ticketGeom);
-  const digLayerVisible = useTicketViewerStore((state) => state.digLayerVisible);
   const ticketBufferGeom = useTicketViewerStore((state) => state.ticketBufferGeom);
   const addMessage = useTicketViewerStore((state) => state.addMessage);
   const setZoom = useTicketViewerStore((state) => state.setZoom);
@@ -149,13 +146,11 @@ export const Map = () => {
   // layers we need to display and re-add them to the master layer group
   useEffect(() => {
     rebuildLayerGroup();
-  }, [report, features, layers, ticketGeom, ticketBufferGeom, basemaps, digLayerVisible]);
+  }, [report, features, layers, ticketGeom, ticketBufferGeom, basemaps]);
 
-  // When the features change, make the Leaflet layers to display them (as well
-  // as the dig layer)
+  // When the features change, recreate the Leaflet layers to display them
   useEffect(() => {
     createFeatureLayers(features);
-    createDigLayer(features);
   }, [features]);
 
   // When the ticket geometry changes, make the leaflet ticket layer
@@ -168,10 +163,8 @@ export const Map = () => {
     createTicketBufferLayer(ticketBufferGeom);
   }, [ticketBufferGeom]);
 
-  // When the user clicks on a feature, make the buffer layers that appear
-  // beneath the feature (accuracy, feature width)
+  // When the user clicks on a feature, make sure the layers are in the correct order
   useEffect(() => {
-    createFeatureBufferLayer(selectedFeature);
     reorderLayers();
   }, [selectedFeature]);
 

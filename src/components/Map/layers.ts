@@ -124,32 +124,6 @@ const FEATURE_LAYER_STYLE = {
   },
 } as L.GeoJSONOptions;
 
-const DIG_LAYER_STYLE = {
-  name: 'dig-layer',
-  style: (feature) => {
-    if (!feature) return {};
-
-    return {
-      className: 'fv-feature fv-dig-polygon',
-      interactive: false,
-      weight: 0,
-    };
-  },
-} as L.GeoJSONOptions;
-
-const FEATURE_BUFFER_LAYER_STYLE = {
-  name: 'feature-buffer-layer',
-  style: (feature) => {
-    if (!feature) return {};
-
-    return {
-      className: 'fv-feature fv-feature-buffer-polygon',
-      interactive: false,
-      weight: 0,
-    };
-  },
-} as L.GeoJSONOptions;
-
 const TICKET_LAYER_STYLE = {
   className: 'fv-feature fv-ticket',
   fill: false,
@@ -186,9 +160,6 @@ export const LAYERS = {
       transparent: true,
     }),
   },
-  digLayer: L.geoJSON(undefined, DIG_LAYER_STYLE),
-
-  featureBufferLayer: L.geoJSON(undefined, FEATURE_BUFFER_LAYER_STYLE),
 
   featureLayers: {
     comm_cable_conduit: L.geoJSON(undefined, FEATURE_LAYER_STYLE),

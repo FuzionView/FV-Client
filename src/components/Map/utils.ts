@@ -1,7 +1,7 @@
 import { useTicketViewerStore } from '@store';
-import { buffer, featureCollection, union } from '@turf/turf';
+import { featureCollection } from '@turf/turf';
 import { LayerId, LeafletBBox, MUMPFeature, Report, TicketFeature } from '@types';
-import { Feature, FeatureCollection, GeoJsonObject, MultiPolygon, Polygon } from 'geojson';
+import { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import L from 'leaflet';
 import proj4 from 'proj4';
 
@@ -125,61 +125,6 @@ export const createFeatureLayers = (features?: FeatureCollection[]) => {
   });
 };
 
-/**
- * Populates a layer that indicates to customers where they can (technically,
- * where they can't) dig safely.
- *
- * Takes all features, buffers them, combines them into a single multipolygon,
- * and creates a layer that can be toggled in the map.
- *
- * Buffer width - (will eventually be) a combination of feature width and GPS
- * accuracy
- * */
-export const createDigLayer = (features?: FeatureCollection[]) => {
-  if (!features) return;
-
-  LAYERS.digLayer.clearLayers();
-
-  const allFeatures = [
-    ...(features[0]?.features ?? []),
-    ...(features[1]?.features ?? []),
-    ...(features[2]?.features ?? []),
-  ] as MUMPFeature[];
-
-  const bufferedFeatures = allFeatures
-    .map((feature) =>
-      // TODO: this is arbitrary currently. It should be a combination of
-      // feature width and accuracy
-      buffer(feature, 2, { units: 'feet' }),
-    )
-    .filter(Boolean) as Feature<Polygon | MultiPolygon>[];
-
-  // assemble all buffered features into a feature collection
-  const fc = featureCollection(bufferedFeatures);
-
-  // `union` throws an error if there are less than two features in the feature
-  // collection, so if theres 1 or less features, add that directly to the map.
-  // Otherwise, combine all buffered features into a single combined feature.
-  if (fc.features.length < 2) {
-    LAYERS.digLayer.addData(fc as GeoJsonObject);
-  } else {
-    // combine all features into a single multipolygon, then add to map
-    let combined;
-
-    // Weird things can happen when we try to union a bunch of features. We'll
-    // give it our best shot.
-    try {
-      combined = union(fc);
-    } catch (e) {
-      console.error('Failed to create dig layer', e);
-    }
-
-    if (combined) {
-      LAYERS.digLayer.addData(combined as GeoJsonObject);
-    }
-  }
-};
-
 /** Clear and re-add the geometry of the submitted ticket to the ticket layer */
 export const createTicketLayer = (ticketGeom?: TicketFeature) => {
   if (!ticketGeom) return;
@@ -196,53 +141,6 @@ export const createTicketBufferLayer = (
 
   LAYERS.ticketBufferLayer.clearLayers();
   LAYERS.ticketBufferLayer.addData(ticketBufferGeom);
-};
-
-/** A layer that appears when the user clicks on the feature. Contains
- * features that represent the width and the accuracy of the feature. */
-export const createFeatureBufferLayer = (selectedFeature?: MUMPFeature) => {
-  if (!selectedFeature) {
-    LAYERS.featureBufferLayer.clearLayers();
-    return;
-  }
-
-  let widthBuffer;
-  let accuracyBuffer;
-
-  // Wrap this in a try/catch block because sometimes turf geometry operations
-  // don't like our geometries
-  try {
-    // TODO: features will have a "size" attribute, that will be in meters, that
-    // will indicate the width of the feature. E.g. a sewer line 3 feet wide.
-    // Eventually we'll use this data to populate this layer. For now we're
-    // going to make it up.
-    widthBuffer = buffer(selectedFeature, 2, { units: 'feet' });
-
-    if (widthBuffer) {
-      // Set some property values so we can style this feature in the map
-      widthBuffer.properties = {
-        ...widthBuffer.properties,
-        bufferType: 'width',
-      };
-
-      // TODO: features will have an "accuracy" attribute, that will be in meters,
-      // indicating the accuracy of the location data. Eventually we'll use this
-      // data to populate this layer. For now we're going to make it up.
-      accuracyBuffer = buffer(widthBuffer, 2, { units: 'feet' });
-
-      if (accuracyBuffer) {
-        accuracyBuffer.properties = {
-          ...accuracyBuffer.properties,
-          bufferType: 'width',
-        };
-      }
-    }
-  } catch (e) {
-    console.error('Error making feature buffer layers', e);
-  }
-
-  widthBuffer && LAYERS.featureBufferLayer.addData(widthBuffer);
-  accuracyBuffer && LAYERS.featureBufferLayer.addData(accuracyBuffer);
 };
 
 /** If a user clicks within a popup and the target element is a link for a
@@ -290,19 +188,13 @@ export const getBboxOptsFromReport = (report?: Report) => {
  *  - Basemaps
  *  - Ticket buffer layer
  *  - Ticket layer
- *  - "Dig exclusion" layer
- *  - Feature Buffer layer (layers that appear when a feature is clicked)
  *  - Feature layers
  *    - Polygons
  *    - Lines
  *    - Points
  */
 export const getOrderedLayers = () => {
-  const {
-    basemaps: BASEMAP_STATE,
-    layers: LAYER_STATE,
-    digLayerVisible,
-  } = useTicketViewerStore.getState();
+  const { basemaps: BASEMAP_STATE, layers: LAYER_STATE } = useTicketViewerStore.getState();
 
   // get visible basemap
   const newBasemap = Object.values(BASEMAP_STATE).find((b) => b.visible);
@@ -317,16 +209,7 @@ export const getOrderedLayers = () => {
     }
   });
 
-  const digLayer = digLayerVisible ? LAYERS.digLayer : L.geoJson();
-
-  return [
-    basemap,
-    LAYERS.ticketBufferLayer,
-    LAYERS.ticketLayer,
-    digLayer,
-    LAYERS.featureBufferLayer,
-    ...featureLayers,
-  ];
+  return [basemap, LAYERS.ticketBufferLayer, LAYERS.ticketLayer, ...featureLayers];
 };
 
 /** Visually reorders layers according to `this.getOrderedLayers` without rebuilding the layer group */

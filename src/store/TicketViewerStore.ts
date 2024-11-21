@@ -23,7 +23,6 @@ export interface InitialState {
   messages: Message[];
   report?: Report;
   selectedFeature?: MUMPFeature;
-  digLayerVisible: boolean;
   ticketBufferGeom?: FeatureCollection<Polygon | MultiPolygon>;
   ticketGeom?: TicketFeature;
   ticketNumber?: string;
@@ -33,7 +32,6 @@ export interface InitialState {
 const INITIAL_STATE: InitialState = {
   alerts: [],
   basemaps: { ...BASEMAPS },
-  digLayerVisible: true,
   features: undefined,
   layers: { ...LAYERS },
   messages: [],
@@ -98,12 +96,6 @@ export const useTicketViewerStore = create(
         basemaps[id as BasemapID].visible = true;
         return { basemaps };
       }),
-    toggleDigLayer: () => {
-      set((state) => ({
-        ...state,
-        digLayerVisible: !state.digLayerVisible,
-      }));
-    },
     toggleLayer: (id: LayerId) =>
       set((state) => ({
         layers: {
