@@ -63,7 +63,7 @@ class TicketDialogBase extends React.Component<Props, State> {
     };
     const queryString = new URLSearchParams(options);
 
-    window.open(`https://uumpt.sharedgeo.net/tickets/${ticketNumber}/wms?${queryString}`);
+    window.open(`/api/tickets/${ticketNumber}/wms?${queryString}`);
   };
 
   onDownloadFormatChange = (value: string) => {
@@ -141,7 +141,7 @@ class TicketDialogBase extends React.Component<Props, State> {
               View GSOC Ticket
             </Button>
           </form>
-          <a href="https://fuzionview.github.io/FV-Docs/">
+          <a href="/docs/">
             <Button variant="soft">
               <span className="material-symbols-outlined">help</span>
               Help
