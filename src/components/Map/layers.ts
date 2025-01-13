@@ -141,6 +141,7 @@ const TICKET_BUFFER_STYLE = {
   weight: 3,
 };
 
+// TODO: the basemap layers should be configurable by the system admin.
 export const LAYERS = {
   basemaps: {
     aerial: L.tileLayer.wms(`https://maps.sharedgeo.org/datasets/mn/mncomp_proxy.map?`, {

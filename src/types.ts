@@ -8,6 +8,8 @@ export interface Layer {
   owners: Owner[];
 }
 // TODO: verify that all of these match API
+// TODO: This is a configurable list by the system admin,
+//       it can't be assumed to be static.
 export type LayerId =
   | 'comm_cable_conduit'
   | 'electric'
