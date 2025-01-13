@@ -34,6 +34,7 @@ export interface Report {
   ticket_type: string;
   ticket_type_color: string;
   ticket_type_desc: string;
+  ticket_url: string;
 }
 
 export interface ReportError {
