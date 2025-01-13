@@ -3,7 +3,7 @@ import { DialogBase, Select, SelectOption } from '@components';
 import { Button, Flex, Heading, IconButton, Table, Tooltip } from '@radix-ui/themes';
 import { useTicketViewerStore } from '@store';
 import { Report } from '@types';
-import { getBboxFromReport } from '@utils';
+import { getApiPrefix, getBboxFromReport } from '@utils';
 
 const DOWNLOAD_FORMAT_OPTIONS: SelectOption[] = [
   { label: 'GeoJSON', value: 'application/json' },
@@ -58,7 +58,7 @@ class TicketDialogBase extends React.Component<Props, State> {
     };
     const queryString = new URLSearchParams(options);
 
-    window.open(`/api/tickets/${ticketNumber}/wms?${queryString}`);
+    window.open(`${getApiPrefix()}/api/tickets/${ticketNumber}/wms?${queryString}`);
   };
 
   onDownloadFormatChange = (value: string) => {
