@@ -1,7 +1,6 @@
 import booleanIntersects from '@turf/boolean-intersects';
 import circle from '@turf/circle';
 import { MUMPFeature } from '@types';
-import { getApiPrefix } from '@utils';
 import L from 'leaflet';
 
 import { useTicketViewerStore } from '../../store/TicketViewerStore';
