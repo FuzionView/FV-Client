@@ -3,7 +3,7 @@ import { DialogBase, Select, SelectOption } from '@components';
 import { Button, Flex, Heading, IconButton, Table, Tooltip } from '@radix-ui/themes';
 import { useTicketViewerStore } from '@store';
 import { Report } from '@types';
-import { getBboxFromReport } from '@utils';
+import { getApiPrefix, getBboxFromReport } from '@utils';
 
 const DOWNLOAD_FORMAT_OPTIONS: SelectOption[] = [
   { label: 'GeoJSON', value: 'application/json' },
@@ -44,11 +44,6 @@ class TicketDialogBase extends React.Component<Props, State> {
     downloadFormat: DOWNLOAD_FORMAT_OPTIONS[0].value,
   };
 
-  submitTicketForm() {
-    const form = document.getElementById('#gsoc-form') as HTMLFormElement;
-    form?.submit();
-  }
-
   downloadData = (typename: string) => {
     if (!this.props.report) return;
 
@@ -63,7 +58,7 @@ class TicketDialogBase extends React.Component<Props, State> {
     };
     const queryString = new URLSearchParams(options);
 
-    window.open(`https://uumpt.sharedgeo.net/tickets/${ticketNumber}/wms?${queryString}`);
+    window.open(`${getApiPrefix()}/api/tickets/${ticketNumber}/wms?${queryString}`);
   };
 
   onDownloadFormatChange = (value: string) => {
@@ -123,25 +118,19 @@ class TicketDialogBase extends React.Component<Props, State> {
   }
 
   get links() {
+    if (!this.props.report) return null;
+
     return (
       <Flex direction="column" gap="1">
         <Heading size="4">Links</Heading>
         <Flex gap="1" wrap="wrap">
-          <form
-            target="_blank"
-            action="https://www.searchandstatus.com/morecApp/servlet/SearchAndStatus"
-            method="post"
-            id="gsoc-form"
-          >
-            <input type="hidden" name="ticketNumber" value={String(this.props.ticketNumber)} />
-            <input type="hidden" name="db" value="mn" />
-            <input type="hidden" name="Search" value="Search" />
-            <Button onClick={this.submitTicketForm} variant="soft">
+          <a href={String(this.props.report.ticket_url)} target="_blank">
+            <Button variant="soft">
               <span className="material-symbols-outlined">quick_reference_all</span>
-              View GSOC Ticket
+              View Ticket
             </Button>
-          </form>
-          <a href="https://fuzionview.github.io/FV-Docs/">
+          </a>
+          <a href="/docs/">
             <Button variant="soft">
               <span className="material-symbols-outlined">help</span>
               Help

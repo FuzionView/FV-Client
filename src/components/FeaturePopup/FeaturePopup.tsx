@@ -89,7 +89,7 @@ interface FeaturePopupProps {
 export const FeaturePopup = ({ feature, intersections }: FeaturePopupProps) => {
   const icon = getIconForFeature(feature);
   const {
-    accuracy_value,
+    accuracy_class,
     feature_class,
     feature_class_name,
     dataset_name,
@@ -133,7 +133,7 @@ export const FeaturePopup = ({ feature, intersections }: FeaturePopupProps) => {
         <Row label="Ticket Number" value={ticket_no} />
         <Row label="Updated At" value={updated_at} />
         <Row label="Description" value={description} />
-        <Row label="Accuracy" value={accuracy_value} />
+        <Row label="Accuracy" value={accuracy_class} />
         <Row label="Size" value={size} />
         <Row label="Depth" value={depth} />
       </Table.Root>
