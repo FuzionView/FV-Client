@@ -1,15 +1,5 @@
 @use '@styles/constants.scss';
 
-.map-wrapper {
-  flex: 1;
-  overflow: hidden;
-}
-
-#map {
-  background-color: #eee;
-  width: 100%;
-}
-
 .leaflet-popup-content {
   font-family: constants.$font-family;
   font-size: var(--font-size-1);

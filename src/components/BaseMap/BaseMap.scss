@@ -1,0 +1,11 @@
+@use '@styles/constants.scss';
+
+.map-wrapper {
+  flex: 1;
+  overflow: hidden;
+
+  .map {
+    background-color: #eee;
+    width: 100%;
+  }
+}

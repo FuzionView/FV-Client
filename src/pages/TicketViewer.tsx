@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { AlertDialog, Map, MenuBar, ToastContainer } from '@components';
+import { AlertDialog, MenuBar, TicketViewerMap, ToastContainer } from '@components';
 import { useTicketViewerStore } from '@store';
 import { buffer } from '@turf/turf';
 import { LayerStack } from '@types';
@@ -91,7 +91,7 @@ export const TicketViewer = () => {
 
   return (
     <div className={className}>
-      <Map />
+      <TicketViewerMap />
       <MenuBar />
       <ToastContainer />
       {alerts.map((alert) => (

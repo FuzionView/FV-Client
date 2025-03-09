@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTicketViewerStore } from '@store';
 import { LeafletBBox } from '@types';
 import L from 'leaflet';
-import { debounce } from 'lodash';
 
 import '../../packages/LeafletMeasure/src/leaflet.measure.js';
 
-import { LocatorComponent, ZoomToTicketComponent } from './controls';
+import { BaseMap } from '../BaseMap/BaseMap.js';
+
+import { LocatorComponent, ZoomToTicketComponent } from './controls/index.js';
 import { MASTER_LAYER } from './layers.js';
 import {
   addMapControls,
@@ -18,14 +19,20 @@ import {
   MINNESOTA_BBOX,
   rebuildLayerGroup,
   reorderLayers,
-} from './utils';
+} from './utils.js';
 
 import '../../packages/LeafletMeasure/src/leaflet.measure.css';
-import './Map.scss';
+import './TicketViewerMap.scss';
 
-let map: L.Map | null = null;
+const handleBboxChange = (map: L.Map | null, bbox: LeafletBBox | undefined) => {
+  if (map && bbox) {
+    map.fitBounds(bbox);
+  }
+};
 
-export const Map = () => {
+export const TicketViewerMap = () => {
+  const [map, setMap] = useState<L.Map | null>(null);
+
   const layers = useTicketViewerStore((state) => state.layers);
   const selectedFeature = useTicketViewerStore((state) => state.selectedFeature);
   const basemaps = useTicketViewerStore((state) => state.basemaps);
@@ -36,36 +43,10 @@ export const Map = () => {
   const addMessage = useTicketViewerStore((state) => state.addMessage);
   const setZoom = useTicketViewerStore((state) => state.setZoom);
 
-  const isMountedRef = useRef(false);
-
-  // Starts with placeholder values that will get updated on render
-  const [mapSize, setMapSize] = useState<{
-    width: string;
-    height: string;
-  }>({ height: '500px', width: '500px' });
-
   const [mapBbox, setMapBbox] = useState<{
     epsg4326: LeafletBBox;
     epsg3857: LeafletBBox;
   } | null>(null);
-
-  // Keep track of whether this component is mounted
-  useEffect(() => {
-    isMountedRef.current = true;
-
-    return () => {
-      isMountedRef.current = false;
-    };
-  }, []);
-
-  const resizeMap = useCallback(() => {
-    const mapWrapper = document.querySelector('.map-wrapper');
-
-    setMapSize({
-      height: `${mapWrapper?.clientHeight}px`,
-      width: `${mapWrapper?.clientWidth}px`,
-    });
-  }, []);
 
   const updateBBox = useCallback(() => {
     if (!report) {
@@ -84,58 +65,28 @@ export const Map = () => {
     }
   }, [setMapBbox, report]);
 
-  // On component mount, create the map, add our master layer, and set the map
-  // in state
-  useEffect(() => {
-    map = L.map('map', {
-      layers: [MASTER_LAYER],
-      zoomControl: false,
-    });
-    map.on('zoomend', () => {
-      const zoom = map?.getZoom();
-      if (zoom) {
-        setZoom(zoom);
-      }
-    });
-    resizeMap();
-    addMapControls(map);
-    updateBBox();
-    rebuildLayerGroup();
-    enableNearbyFeatures(map);
+  const onMapReady = useCallback(
+    (newMap: L.Map) => {
+      setMap(newMap);
+      addMapControls(newMap);
+      rebuildLayerGroup();
+      enableNearbyFeatures(newMap);
+      newMap.on('zoomend', () => {
+        const zoom = newMap.getZoom();
+        if (zoom) {
+          setZoom(zoom);
+        }
+      });
 
-    // On component unmount, remove map
-    return () => {
-      map?.remove();
-      map = null;
-    };
-  }, [resizeMap, setZoom, updateBBox]);
-
-  const debouncedResize = useCallback(() => debounce(resizeMap, 500), [resizeMap]);
+      handleBboxChange(newMap, mapBbox?.epsg4326 ?? MINNESOTA_BBOX);
+    },
+    [mapBbox],
+  );
 
   // When bounding box of report changes, zoom the map
   useEffect(() => {
-    if (isMountedRef.current) {
-      if (!mapBbox) {
-        map?.fitBounds(MINNESOTA_BBOX);
-      } else {
-        map?.fitBounds(mapBbox.epsg4326);
-      }
-    }
-  }, [mapBbox]);
-
-  // If mapStyle changes ()
-  useEffect(() => {
-    if (map) map.invalidateSize();
-  }, [mapSize]);
-
-  // On component mount, listen for resize events
-  useEffect(() => {
-    window.addEventListener('resize', debouncedResize);
-
-    return () => {
-      window.removeEventListener('resize', debouncedResize);
-    };
-  }, [debouncedResize]);
+    handleBboxChange(map, mapBbox?.epsg4326 ?? MINNESOTA_BBOX);
+  }, [mapBbox, map]);
 
   // Update bounding box when report changes
   useEffect(() => {
@@ -169,12 +120,16 @@ export const Map = () => {
   }, [selectedFeature]);
 
   return (
-    <>
-      <div className="map-wrapper">
-        <div id="map" style={mapSize} role="main" />
-      </div>
-      <LocatorComponent map={map} addMessage={addMessage} />
-      <ZoomToTicketComponent map={map} addMessage={addMessage} bbox={mapBbox?.epsg4326} />
-    </>
+    <BaseMap
+      mapId="ticket-viewer-map"
+      masterLayer={MASTER_LAYER}
+      onMapReady={onMapReady}
+      controls={
+        <>
+          <LocatorComponent map={map} addMessage={addMessage} />
+          <ZoomToTicketComponent map={map} addMessage={addMessage} bbox={mapBbox?.epsg4326} />
+        </>
+      }
+    />
   );
 };

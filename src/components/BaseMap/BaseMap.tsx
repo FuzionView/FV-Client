@@ -1,0 +1,89 @@
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import L, { LayerGroup } from 'leaflet';
+import { debounce } from 'lodash';
+
+import './BaseMap.scss';
+
+interface Props {
+  mapId: string;
+  masterLayer: LayerGroup;
+  onMapReady: (map: L.Map) => void;
+  controls?: ReactNode;
+}
+
+let map: L.Map | null = null;
+
+/**
+ * Wraps a Leaflet map in a react-friendly way. Additionally,
+ * - Creates a Leaflet map that fills the width of its container.
+ * - Accepts a single layer group to add to the map (props.masterLayer)
+ * - Passes a reference to the map in `onMapReady`.
+ * - Accepts react map controls.
+ */
+export const BaseMap = ({ mapId, masterLayer, controls, onMapReady }: Props) => {
+  const isMountedRef = useRef(false);
+  const [mapSize, setMapSize] = useState<{
+    width: string;
+    height: string;
+  }>({ height: '500px', width: '500px' });
+
+  // Keep track of whether this component is mounted
+  useEffect(() => {
+    isMountedRef.current = true;
+
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  const resizeMap = useCallback(() => {
+    const mapWrapper = document.querySelector('.map-wrapper');
+
+    setMapSize({
+      height: `${mapWrapper?.clientHeight}px`,
+      width: `${mapWrapper?.clientWidth}px`,
+    });
+  }, []);
+
+  const debouncedResize = useCallback(() => debounce(resizeMap, 500), [resizeMap]);
+
+  // If the map size changes, force a re-render
+  useEffect(() => {
+    if (map) map.invalidateSize();
+  }, [mapSize]);
+
+  // On component mount, listen for resize events
+  useEffect(() => {
+    window.addEventListener('resize', debouncedResize);
+
+    return () => {
+      window.removeEventListener('resize', debouncedResize);
+    };
+  }, [debouncedResize]);
+
+  // On component mount, create the map, add our master layer, and fire onReady
+  // callback. Also handle cleanup on unmount.
+  useEffect(() => {
+    map = L.map(mapId, {
+      layers: [masterLayer],
+      zoomControl: false,
+    });
+    resizeMap();
+    onMapReady(map);
+
+    // On component unmount, remove map
+    return () => {
+      map?.remove();
+      map = null;
+    };
+  }, [resizeMap]);
+
+  return (
+    <>
+      <div className="map-wrapper">
+        <div id={mapId} className="map" style={mapSize} role="main" />
+      </div>
+      {controls}
+    </>
+  );
+};
