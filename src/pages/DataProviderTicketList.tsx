@@ -3,7 +3,7 @@ import { Box, Table } from '@radix-ui/themes';
 
 import { useFetchDataProviderTickets } from '../api/hooks';
 
-import './DataProviders.scss';
+import './DataProviderTicketList.scss';
 
 const makePrettyDate = (dateString: string) =>
   new Date(dateString).toLocaleDateString('en-us', {
@@ -12,7 +12,7 @@ const makePrettyDate = (dateString: string) =>
     year: 'numeric',
   });
 
-export const DataProviders = () => {
+export const DataProviderTicketList = () => {
   const { dataProviderId } = useParams();
   const { data } = useFetchDataProviderTickets(dataProviderId);
 
