@@ -58,7 +58,7 @@ export type BBox = [number, number, number, number];
 export type LeafletBBox = [[number, number], [number, number]];
 
 export interface MUMPFeatureProperties {
-  accuracy_value: string;
+  accuracy_class: string;
   color_hex: string;
   color_mapserv: string;
   dataset_name: string;
