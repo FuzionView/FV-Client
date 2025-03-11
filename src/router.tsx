@@ -1,5 +1,12 @@
 import { createBrowserRouter, redirectDocument, RouteObject } from 'react-router-dom';
-import { Admin, DataProviderTicketList, Landing, NotFound, TicketViewer } from '@pages';
+import {
+  Admin,
+  DataProviderMapPage,
+  DataProviderTicketList,
+  Landing,
+  NotFound,
+  TicketViewer,
+} from '@pages';
 
 import { BASE_PATH } from './config';
 
@@ -25,6 +32,10 @@ const routes: RouteObject[] = [
   {
     element: <DataProviderTicketList />,
     path: '/ticket-list/:dataProviderId',
+  },
+  {
+    element: <DataProviderMapPage />,
+    path: '/data-provider-map/:dataProviderId',
   },
   {
     element: <Admin />,

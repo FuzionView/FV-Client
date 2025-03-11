@@ -9,6 +9,16 @@ import '@radix-ui/themes/styles.css';
 
 const queryClient = new QueryClient();
 
+const originalError = console.error;
+console.error = (message, ...args) => {
+  // Suppress warning about useLayoutEffect, which gets triggered when we render
+  // popups for leaflet via `renderToString` (which require strings, rather than
+  // react nodes)
+  if (!message.includes('useLayoutEffect does nothing on the server')) {
+    originalError(message, ...args);
+  }
+};
+
 ReactDOM.createRoot(document.getElementById('root') as Element).render(
   <QueryClientProvider client={queryClient}>
     <Theme className="app-theme">

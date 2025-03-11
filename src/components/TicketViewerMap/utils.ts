@@ -1,17 +1,12 @@
 import { useTicketViewerStore } from '@store';
 import { featureCollection } from '@turf/turf';
-import { LayerId, LeafletBBox, MUMPFeature, Report, TicketFeature } from '@types';
+import { LeafletBBox, MUMPFeature, Report, TicketFeature } from '@types';
 import { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import L from 'leaflet';
 import proj4 from 'proj4';
 
 import { LocatorControl, ZoomToTicketControl } from './controls';
 import { LAYERS, MASTER_LAYER } from './layers';
-
-export const MINNESOTA_BBOX: [[number, number], [number, number]] = [
-  [43.49926865177651, -97.23965108111081],
-  [49.384686592055914, -89.4903653503535],
-];
 
 /**
  * Takes a list of features and organizes them by feature class
@@ -37,10 +32,10 @@ export const getPopupMaxWidth = () => {
   return 300;
 };
 
-export const forEachFeatureLayer = (callback: (layerId: LayerId, layer: L.GeoJSON) => void) =>
+export const forEachFeatureLayer = (callback: (layerId: string, layer: L.GeoJSON) => void) =>
   Object.entries(LAYERS.featureLayers).forEach(([layerId, layer]) => {
     if (layer) {
-      callback(layerId as LayerId, layer);
+      callback(layerId, layer);
     }
   });
 
@@ -121,7 +116,10 @@ export const createFeatureLayers = (features?: FeatureCollection[]) => {
   // Add data to their respective layers
   Object.entries(featuresByFeatureClass).forEach(([layerId, features]) => {
     const fc = featureCollection(features) as FeatureCollection;
-    LAYERS.featureLayers[layerId as LayerId].addData(fc);
+
+    if (layerId in LAYERS.featureLayers) {
+      LAYERS.featureLayers[layerId as keyof typeof LAYERS.featureLayers].addData(fc);
+    }
   });
 };
 

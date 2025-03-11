@@ -1,7 +1,7 @@
 import { renderToString } from 'react-dom/server';
-import { LAYERS } from '@constants';
+import { TICKET_VIEWER_LAYERS } from '@constants';
 import { Badge, Box, Flex, Heading, Table } from '@radix-ui/themes';
-import { LayerId, MUMPFeature } from '@types';
+import { MUMPFeature } from '@types';
 import color from 'color';
 
 import './FeaturePopup.scss';
@@ -103,7 +103,7 @@ export const FeaturePopup = ({ feature, intersections }: FeaturePopupProps) => {
     id,
   } = feature.properties;
 
-  const color = LAYERS[feature_class as LayerId].color;
+  const color = TICKET_VIEWER_LAYERS[feature_class]?.color;
   return (
     <Flex className="feature-popup" gap="2" direction="column">
       <Heading size="5">

@@ -1,9 +1,8 @@
-import { BASEMAPS, LAYERS } from '@constants';
+import { BASEMAPS, TICKET_VIEWER_LAYERS } from '@constants';
 import {
   Alert,
   BasemapID,
   BasemapStack,
-  LayerId,
   LayerStack,
   Message,
   MUMPFeature,
@@ -33,7 +32,7 @@ const INITIAL_STATE: InitialState = {
   alerts: [],
   basemaps: { ...BASEMAPS },
   features: undefined,
-  layers: { ...LAYERS },
+  layers: { ...TICKET_VIEWER_LAYERS },
   messages: [],
   report: undefined,
   selectedFeature: undefined,
@@ -96,7 +95,7 @@ export const useTicketViewerStore = create(
         basemaps[id as BasemapID].visible = true;
         return { basemaps };
       }),
-    toggleLayer: (id: LayerId) =>
+    toggleLayer: (id: string) =>
       set((state) => ({
         layers: {
           ...state.layers,

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { MINNESOTA_BBOX } from '@constants';
 import { useTicketViewerStore } from '@store';
 import { LeafletBBox } from '@types';
 import L from 'leaflet';
@@ -16,7 +17,6 @@ import {
   createTicketLayer,
   enableNearbyFeatures,
   getBboxOptsFromReport,
-  MINNESOTA_BBOX,
   rebuildLayerGroup,
   reorderLayers,
 } from './utils.js';

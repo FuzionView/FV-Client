@@ -86,7 +86,11 @@ export const TicketViewer = () => {
 
   const className = useMemo(() => {
     const currentBasemap = Object.values(basemaps).find((b) => b.visible);
-    return ['app-container', `basemap-${currentBasemap?.id ?? 'none'}`, `zoom-${zoom}`].join(' ');
+    return [
+      'ticket-viewer-container',
+      `basemap-${currentBasemap?.id ?? 'none'}`,
+      `zoom-${zoom}`,
+    ].join(' ');
   }, [basemaps, zoom]);
 
   return (

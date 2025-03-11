@@ -1,26 +1,18 @@
 import { Feature, FeatureCollection, Geometry, MultiPolygon, Polygon } from 'geojson';
 
+/**
+ * Declarative layer definition. Ticket Viewer report will hydrate the "owners"
+ * field so we can display information about the dataset owners.
+ */
 export interface Layer {
-  id: LayerId;
+  id: string;
   visible: boolean;
   color: string;
   name: string;
-  owners: Owner[];
+  owners?: Owner[];
 }
-// TODO: verify that all of these match API
-// TODO: This is a configurable list by the system admin,
-//       it can't be assumed to be static.
-export type LayerId =
-  | 'comm_cable_conduit'
-  | 'electric'
-  | 'oil_gas_steam'
-  | 'potable_water'
-  | 'reclaimed_water'
-  | 'reference'
-  | 'sewers_drains'
-  | 'survey';
 
-export type LayerStack = Record<LayerId, Layer>;
+export type LayerStack = Record<string, Layer>;
 
 export interface Owner {
   datasets: { name: string; num_features: number }[];
@@ -29,9 +21,11 @@ export interface Owner {
 
 export type ReportLayer = Pick<Layer, 'color' | 'owners' | 'name'>;
 
+/** Each ticket in the Ticket Viewer will return a report with information about
+ * the contained ticket & ticket features. */
 export interface Report {
   map_bbox: string;
-  summary_stats: Record<LayerId, ReportLayer>;
+  summary_stats: Record<string, ReportLayer>;
   ticket_number: string;
   ticket_type: string;
   ticket_type_color: string;
@@ -42,16 +36,6 @@ export interface Report {
 export interface ReportError {
   error: 'invalid_ticket';
   status: 'error';
-}
-
-export interface FacilityOperator {
-  district: string;
-  company_name: string;
-  marking_concerns: string;
-  damage: string;
-  customer_service: string;
-  utility_types: string;
-  status: string;
 }
 
 export type BBox = [number, number, number, number];

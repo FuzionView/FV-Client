@@ -21,7 +21,7 @@ const BASE_DOWNLOAD_OPTIONS = {
 const getNumFeaturesByOwner = (report: Report | null) =>
   Object.values(report?.summary_stats ?? {}).reduce(
     (prev, utilityInfo) => {
-      utilityInfo.owners.forEach((owner) => {
+      utilityInfo.owners?.forEach((owner) => {
         prev[owner.name] ??= 0;
         prev[owner.name] += owner.datasets.reduce((total, d) => total + d.num_features, 0);
       });
@@ -124,7 +124,7 @@ class TicketDialogBase extends React.Component<Props, State> {
       <Flex direction="column" gap="1">
         <Heading size="4">Links</Heading>
         <Flex gap="1" wrap="wrap">
-          <a href={String(this.props.report.ticket_url)} target="_blank">
+          <a href={String(this.props.report.ticket_url)} target="_blank" rel="noreferrer">
             <Button variant="soft">
               <span className="material-symbols-outlined">quick_reference_all</span>
               View Ticket

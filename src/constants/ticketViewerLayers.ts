@@ -1,6 +1,6 @@
 import { LayerStack } from '@types';
 
-export const LAYERS: LayerStack = {
+export const TICKET_VIEWER_LAYERS: LayerStack = {
   comm_cable_conduit: {
     color: '#d3722e',
     id: 'comm_cable_conduit',

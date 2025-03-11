@@ -2,7 +2,7 @@ import React from 'react';
 import { DialogBase } from '@components';
 import { Badge, Box, Card, Flex, Heading, IconButton, Tooltip } from '@radix-ui/themes';
 import { useTicketViewerStore } from '@store';
-import { Layer, LayerId, Owner, ReportLayer } from '@types';
+import { Layer, Owner, ReportLayer } from '@types';
 
 import './LayersDialog.scss';
 
@@ -13,7 +13,7 @@ const getNumFeaturesForLayer = (layer: ReportLayer) =>
   layer.owners?.reduce((total, owner) => total + getNumFeaturesForOwner(owner), 0) ?? 0;
 
 interface LayerButtonProps {
-  toggleLayer: (id: LayerId) => void;
+  toggleLayer: (id: string) => void;
   layer: Layer;
 }
 

@@ -1,6 +1,21 @@
 @use '@styles/constants.scss';
 
-.leaflet-popup-content {
+// TODO: refactor all of this to be a subset of .ticket-viewer-container
+
+$osmDropShadowLight: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5));
+$osmDropShadowDark: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.8))
+  drop-shadow(-2px 2px 0 rgba(0, 0, 0, 0.8)) drop-shadow(-2px -2px 0 rgba(0, 0, 0, 0.8))
+  drop-shadow(2px -2px 0 rgba(0, 0, 0, 0.8));
+
+$aerialDropShadowLight: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.9));
+$aerialDropShadowDark: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.8))
+  drop-shadow(-2px 2px 0 rgba(0, 0, 0, 0.8)) drop-shadow(-2px -2px 0 rgba(0, 0, 0, 0.8))
+  drop-shadow(2px -2px 0 rgba(0, 0, 0, 0.8));
+
+$pointFeatureStrokeColor: #000;
+$ticketFeatureStrokeColor: #000;
+
+a .leaflet-popup-content {
   font-family: constants.$font-family;
   font-size: var(--font-size-1);
 
@@ -34,19 +49,6 @@
   background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxMCcgaGVpZ2h0PScxMCc+CiAgPHJlY3Qgd2lkdGg9JzEwJyBoZWlnaHQ9JzEwJyBmaWxsPSdibGFjaycvPgogIDxwYXRoIGQ9J00tMSwxIGwyLC0yCiAgICAgICAgICAgTTAsMTAgbDEwLC0xMAogICAgICAgICAgIE05LDExIGwyLC0yJyBzdHJva2U9J3doaXRlJyBzdHJva2Utd2lkdGg9JzInLz4KPC9zdmc+');
   background-repeat: repeat;
 }
-
-$osmDropShadowLight: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5));
-$osmDropShadowDark: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.8))
-  drop-shadow(-2px 2px 0 rgba(0, 0, 0, 0.8)) drop-shadow(-2px -2px 0 rgba(0, 0, 0, 0.8))
-  drop-shadow(2px -2px 0 rgba(0, 0, 0, 0.8));
-
-$aerialDropShadowLight: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.9));
-$aerialDropShadowDark: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.8))
-  drop-shadow(-2px 2px 0 rgba(0, 0, 0, 0.8)) drop-shadow(-2px -2px 0 rgba(0, 0, 0, 0.8))
-  drop-shadow(2px -2px 0 rgba(0, 0, 0, 0.8));
-
-$pointFeatureStrokeColor: #000;
-$ticketFeatureStrokeColor: #000;
 
 // Styles for the OSM basemap
 .basemap-osm {
@@ -118,7 +120,7 @@ $ticketFeatureStrokeColor: #000;
 
 // zoom-specific styles zoom 1 - 19
 @for $i from 1 through 19 {
-  .app-container {
+  .ticket-viewer-container {
     &.zoom-#{$i} {
       .fv-dig-polygon {
         fill: #808080;
@@ -128,7 +130,7 @@ $ticketFeatureStrokeColor: #000;
   }
 }
 
-.app-container {
+.ticket-viewer-container {
   &.zoom-20 {
     .fv-dig-polygon {
       fill: url(#diagonalHatch);
@@ -139,7 +141,7 @@ $ticketFeatureStrokeColor: #000;
 
 // zoom-specific styles zoom 19 - 20
 @for $i from 21 through 25 {
-  .app-container {
+  .ticket-viewer-container {
     &.zoom-#{$i} {
       .fv-dig-polygon {
         fill: url(#diagonalHatch2);

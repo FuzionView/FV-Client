@@ -64,12 +64,14 @@ export const BaseMap = ({ mapId, masterLayer, controls, onMapReady }: Props) => 
   // On component mount, create the map, add our master layer, and fire onReady
   // callback. Also handle cleanup on unmount.
   useEffect(() => {
-    map = L.map(mapId, {
-      layers: [masterLayer],
-      zoomControl: false,
-    });
-    resizeMap();
-    onMapReady(map);
+    if (!map) {
+      map = L.map(mapId, {
+        layers: [masterLayer],
+        zoomControl: false,
+      });
+      resizeMap();
+      onMapReady(map);
+    }
 
     // On component unmount, remove map
     return () => {

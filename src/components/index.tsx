@@ -1,5 +1,6 @@
 export { AlertDialog } from './AlertDialog/AlertDialog';
 export { BasemapPopover } from './BasemapPopover/BasemapPopover';
+export { DataProviderMap } from './DataProviderMap/DataProviderMap';
 export { DialogBase } from './DialogBase/DialogBase';
 export { LayersDialog } from './LayersDialog/LayersDialog';
 export { MenuBar } from './MenuBar/MenuBar';
