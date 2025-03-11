@@ -2,10 +2,12 @@ import { BasemapPopover, LayersDialog, TicketDialog } from '@components';
 import { Flex } from '@radix-ui/themes';
 import { useTicketViewerStore } from '@store';
 
-import './MenuBar.scss';
+import './TicketViewerMenuBar.scss';
 
-export const MenuBar = () => {
+export const TicketViewerMenuBar = () => {
   const ticketNumber = useTicketViewerStore((state) => state.ticketNumber);
+  const basemaps = useTicketViewerStore((state) => state.basemaps);
+  const toggleBasemap = useTicketViewerStore((state) => state.toggleBasemap);
 
   return (
     <div className="menu-bar">
@@ -17,7 +19,7 @@ export const MenuBar = () => {
       <Flex gap="1" className="menu-bar-buttons" direction="column" role="navigation">
         <TicketDialog />
         <LayersDialog />
-        <BasemapPopover />
+        <BasemapPopover basemaps={basemaps} toggleBasemap={toggleBasemap} />
       </Flex>
     </div>
   );

@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { Box, Flex, IconButton, Popover, RadioCards, Text, Tooltip } from '@radix-ui/themes';
-import { useTicketViewerStore } from '@store';
-import { Basemap, BasemapID } from '@types';
+import { Basemap, BasemapID, BasemapStack } from '@types';
 
 interface BasemapButtonProps {
   basemap: Basemap;
@@ -19,9 +18,12 @@ const BasemapButton = ({ basemap, toggleBasemap }: BasemapButtonProps) => {
   );
 };
 
-export const BasemapPopover = () => {
-  const basemaps = useTicketViewerStore((state) => state.basemaps);
-  const toggleBasemap = useTicketViewerStore((state) => state.toggleBasemap);
+interface Props {
+  basemaps: BasemapStack;
+  toggleBasemap: (id: BasemapID) => void;
+}
+
+export const BasemapPopover = ({ basemaps, toggleBasemap }: Props) => {
   const currentBasemap = useMemo(
     () => Object.values(basemaps).find((b) => !!b.visible)?.id,
     [basemaps],
