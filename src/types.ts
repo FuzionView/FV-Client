@@ -25,7 +25,8 @@ export type ReportLayer = Pick<Layer, 'color' | 'owners' | 'name'>;
  * the contained ticket & ticket features. */
 export interface Report {
   map_bbox: string;
-  summary_stats: Record<string, ReportLayer>;
+  /** Summary stats can sometimes be null if there are no features in the ticket */
+  summary_stats?: Record<string, ReportLayer>;
   ticket_number: string;
   ticket_type: string;
   ticket_type_color: string;

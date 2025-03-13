@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { AlertDialog, TicketViewerMap, TicketViewerMenuBar, ToastContainer } from '@components';
+import { TICKET_VIEWER_LAYERS } from '@constants';
 import { useTicketViewerStore } from '@store';
 import { buffer } from '@turf/turf';
 import { LayerStack } from '@types';
@@ -50,8 +51,14 @@ export const TicketViewer = () => {
           intent: 'error',
           title: 'Invalid Ticket',
         });
+      } else if ('map_bbox' in report && !!report.map_bbox) {
+        // Use just default layers if summary_stats are empty / ticket does not have features
+        const layers = { ...TICKET_VIEWER_LAYERS };
+        setReport(report);
+        setLayers(layers);
+        addMessage({ content: 'This ticket has no features', intent: 'warning', title: 'Warning' });
       } else {
-        addMessage({ content: 'No Data', intent: 'warning', title: 'Warning' });
+        addMessage({ content: 'Unknown ticket response', intent: 'warning', title: 'Warning' });
       }
     }
   }, [addMessage, setReport, setLayers, report]);
