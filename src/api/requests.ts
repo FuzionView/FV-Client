@@ -128,5 +128,5 @@ export const fetchDataProviderFeatureAtPoint = async (
   };
   return axios(endpoint, {
     params: options,
-  });
+  }).then(({ data }) => data);
 };
