@@ -14,9 +14,11 @@ console.error = (message, ...args) => {
   // Suppress warning about useLayoutEffect, which gets triggered when we render
   // popups for leaflet via `renderToString` (which require strings, rather than
   // react nodes)
-  if (!message.includes('useLayoutEffect does nothing on the server')) {
-    originalError(message, ...args);
+  if (message && message.includes('useLayoutEffect does nothing on the server')) {
+    return;
   }
+
+  originalError(message, ...args);
 };
 
 ReactDOM.createRoot(document.getElementById('root') as Element).render(
