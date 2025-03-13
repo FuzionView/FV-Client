@@ -5,7 +5,7 @@ export const DATA_PROVIDER_LAYERS: LayerStack = {
     color: '#000000',
     id: 'tickets',
     name: 'Tickets',
-    visible: false,
+    visible: true,
   },
   comm_cable_conduit: {
     color: '#d3722e',

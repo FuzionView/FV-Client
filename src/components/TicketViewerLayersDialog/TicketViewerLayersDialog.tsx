@@ -4,7 +4,7 @@ import { Badge, Box, Card, Flex, Heading, IconButton, Tooltip } from '@radix-ui/
 import { useTicketViewerStore } from '@store';
 import { Layer, Owner, ReportLayer } from '@types';
 
-import './LayersDialog.scss';
+import './TicketViewerLayersDialog.scss';
 
 const getNumFeaturesForOwner = (owner: Owner) =>
   owner.datasets.reduce((prev, curr) => prev + curr.num_features, 0);
@@ -49,7 +49,7 @@ const LayerButton: React.FC<LayerButtonProps> = ({ layer, toggleLayer }) => {
   );
 };
 
-export const LayersDialog = () => {
+export const TicketViewerLayersDialog = () => {
   const toggleLayer = useTicketViewerStore((state) => state.toggleLayer);
   const layers = useTicketViewerStore((state) => state.layers);
 

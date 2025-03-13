@@ -25,9 +25,10 @@ export const BASEMAPS = {
 };
 
 export const getFeatureLayer = (dataProviderId: string) => {
-  return L.tileLayer.wms(`https://uumpt.sharedgeo.net/api/owners/${dataProviderId}/wms`, {
+  return L.tileLayer.wms(`/api/api/owners/${dataProviderId}/wms`, {
     crs: L.CRS.EPSG4326,
     format: 'image/png',
+    // have tickets on by default
     layers: 'tickets',
     maxZoom: 25,
     tileSize: 1024,

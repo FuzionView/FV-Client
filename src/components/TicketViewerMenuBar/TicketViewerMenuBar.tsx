@@ -1,4 +1,4 @@
-import { BasemapPopover, LayersDialog, TicketDialog } from '@components';
+import { BasemapPopover, TicketDialog, TicketViewerLayersDialog } from '@components';
 import { Flex } from '@radix-ui/themes';
 import { useTicketViewerStore } from '@store';
 
@@ -18,7 +18,7 @@ export const TicketViewerMenuBar = () => {
       <div className="spacer" />
       <Flex gap="1" className="menu-bar-buttons" direction="column" role="navigation">
         <TicketDialog />
-        <LayersDialog />
+        <TicketViewerLayersDialog />
         <BasemapPopover basemaps={basemaps} toggleBasemap={toggleBasemap} />
       </Flex>
     </div>

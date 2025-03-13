@@ -1,12 +1,13 @@
 export { AlertDialog } from './AlertDialog/AlertDialog';
 export { BasemapPopover } from './BasemapPopover/BasemapPopover';
+export { DataProviderLayersDialog } from './DataProviderLayersDialog/DataProviderLayersDialog';
 export { DataProviderMap } from './DataProviderMap/DataProviderMap';
 export { DataProviderMenuBar } from './DataProviderMenuBar/DataProviderMenuBar';
 export { DialogBase } from './DialogBase/DialogBase';
-export { LayersDialog } from './LayersDialog/LayersDialog';
 export type { SelectOption } from './Select/Select';
 export { Select } from './Select/Select';
 export { TicketDialog } from './TicketDialog/TicketDialog';
+export { TicketViewerLayersDialog } from './TicketViewerLayersDialog/TicketViewerLayersDialog';
 export { TicketViewerMap } from './TicketViewerMap/TicketViewerMap';
 export { TicketViewerMenuBar } from './TicketViewerMenuBar/TicketViewerMenuBar';
 export { ToastContainer } from './ToastContainer/ToastContainer';
