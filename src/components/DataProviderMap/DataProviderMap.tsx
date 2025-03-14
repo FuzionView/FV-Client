@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { MINNESOTA_BBOX } from '@constants';
+import { GLENCOE_BBOX } from '@constants';
 import { LeafletBBox } from '@types';
 
 import { fetchDataProviderFeatureAtPoint } from '../../api/requests';
@@ -47,7 +47,6 @@ export const DataProviderMap = () => {
       if (dataProviderId) {
         rebuildLayerGroup(dataProviderId);
       }
-      handleBboxChange(newMap, MINNESOTA_BBOX);
     },
     [dataProviderId],
   );
@@ -61,7 +60,7 @@ export const DataProviderMap = () => {
   // On map ready, zoom to Minnesota
   useEffect(() => {
     if (map) {
-      handleBboxChange(map, MINNESOTA_BBOX);
+      handleBboxChange(map, GLENCOE_BBOX);
     }
   }, [map]);
 
