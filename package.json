@@ -7,7 +7,7 @@
     "dev": "vite --host",
     "start": "vite --host",
     "build": "tsc && vite build",
-    "build:docker": "export VITE_BASE_PATH='/dist/' tsc && vite build",
+    "build:docker": "tsc && VITE_BASE_PATH='/dist/' vite build",
     "lint": "eslint ./src",
     "lint-fix": "eslint ./src --fix",
     "preview": "vite preview",
