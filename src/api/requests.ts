@@ -1,15 +1,16 @@
+import { MINNESOTA_BBOX } from '@constants';
 import { AllTicketsGeoJSON, DatasetProvider, Report, ReportError, TicketFeature } from '@types';
 import { getWMSbbox } from '@utils';
 import axios from 'axios';
 import { FeatureCollection } from 'geojson';
-import { LatLngExpression } from 'leaflet';
+import { LatLng } from 'leaflet';
 
 import { getApiPrefix } from '../utils/getApiPrefix';
 import { getBboxFromReport } from '../utils/getBboxFromReport';
 
 const requestPrefix = getApiPrefix();
 
-const BASE_WMS_OPTIONS = {
+const BASE_WFS_OPTIONS = {
   outputFormat: 'application/json',
   request: 'GetFeature',
   service: 'WFS',
@@ -30,7 +31,7 @@ export const fetchTicketGeom = async (report: Report): Promise<TicketFeature> =>
   const bbox = getWMSbbox(rawBbox);
 
   const options = {
-    ...BASE_WMS_OPTIONS,
+    ...BASE_WFS_OPTIONS,
     bbox,
     typename: 'ms:tickets-real',
   };
@@ -46,7 +47,7 @@ export const fetchPoints = async (report: Report): Promise<FeatureCollection> =>
   const bbox = getWMSbbox(rawBbox);
 
   const options = {
-    ...BASE_WMS_OPTIONS,
+    ...BASE_WFS_OPTIONS,
     bbox,
     typename: 'ms:features_points',
   };
@@ -62,7 +63,7 @@ export const fetchPolygons = async (report: Report): Promise<FeatureCollection> 
   const bbox = getWMSbbox(rawBbox);
 
   const options = {
-    ...BASE_WMS_OPTIONS,
+    ...BASE_WFS_OPTIONS,
     bbox,
     typename: 'ms:features_polygons',
   };
@@ -77,7 +78,7 @@ export const fetchLines = async (report: Report): Promise<FeatureCollection> => 
   const bbox = getWMSbbox(rawBbox);
 
   const options = {
-    ...BASE_WMS_OPTIONS,
+    ...BASE_WFS_OPTIONS,
     bbox,
     typename: 'ms:features_lines',
   };
@@ -101,32 +102,33 @@ export const fetchAllTickets = async (): Promise<AllTicketsGeoJSON> => {
   return fetch(endpoint).then((response) => response.json());
 };
 
-export const fetchDataProviderFeatureAtPoint = async (
-  dataProviderId: string,
-  latLng: LatLngExpression,
-  map: L.Map,
-) => {
-  const point = map.latLngToLayerPoint(latLng);
-  const size = map.getSize();
-  const bbox = map.getBounds().toBBoxString();
+/** NOT USED - Fetches vector features for a given data provider */
+export const fetchDataProviderTicketFeatures = async (
+  providerId: string,
+): Promise<FeatureCollection> => {
+  const endpoint = `${requestPrefix}/api/owners/${providerId}/wms`;
+  return axios(endpoint, {
+    params: {
+      ...BASE_WFS_OPTIONS,
+      bbox: MINNESOTA_BBOX,
+      srs: 'EPSG:4326',
+      typename: 'tickets-real',
+    },
+  }).then(({ data }) => data);
+};
 
+export const fetchDataProviderFeatureAtPoint = async (dataProviderId: string, latLng: LatLng) => {
   const endpoint = `${requestPrefix}/api/owners/${dataProviderId}/wms`;
   const options = {
-    service: 'WMS',
-    version: '1.1.1',
-    request: 'GetFeatureInfo',
-    layers: 'tickets',
-    styles: '',
-    srs: 'EPSG:4326',
-    bbox,
-    width: size.x,
-    height: size.y,
-    query_layers: 'tickets',
-    x: point.x,
-    y: point.y,
+    service: 'WFS',
+    version: '1.0.0',
+    request: 'GetFeature',
+    typeName: 'tickets-real',
+    srsName: 'EPSG:4326',
+    cql_filter: `INTERSECTS(geom, POINT(${latLng.lng}, ${latLng.lat}))`,
     info_format: 'application/json',
   };
   return axios(endpoint, {
     params: options,
-  }).then(({ data }) => data);
+  });
 };

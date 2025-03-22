@@ -1,5 +1,7 @@
 import L from 'leaflet';
 
+import '../../utils/betterWMS';
+
 import { useDataProviderMapStore } from '../../store/DataProviderMapStore';
 
 /** Master layer group that contains all map layers */
@@ -25,7 +27,9 @@ export const BASEMAPS = {
 };
 
 export const getFeatureLayer = (dataProviderId: string) => {
-  return L.tileLayer.wms(`/api/api/owners/${dataProviderId}/wms`, {
+  // @ts-expect-error - We use the "betterWms" extension of the TileLayer class.
+  // This helps handle clicking on a feature and opening a popup.
+  return L.tileLayer.betterWms(`/api/api/owners/${dataProviderId}/wms`, {
     crs: L.CRS.EPSG4326,
     format: 'image/png',
     // have tickets on by default
@@ -33,6 +37,8 @@ export const getFeatureLayer = (dataProviderId: string) => {
     maxZoom: 25,
     tileSize: 1024,
     transparent: true,
+    styles: '',
+    version: '1.1.1',
   });
 };
 

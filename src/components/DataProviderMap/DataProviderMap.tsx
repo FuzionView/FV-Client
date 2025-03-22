@@ -3,7 +3,6 @@ import { useParams } from 'react-router-dom';
 import { GLENCOE_BBOX } from '@constants';
 import { LeafletBBox } from '@types';
 
-import { fetchDataProviderFeatureAtPoint } from '../../api/requests';
 import { useDataProviderMapStore } from '../../store/DataProviderMapStore';
 import { BaseMap } from '../BaseMap/BaseMap';
 
@@ -22,18 +21,6 @@ export const DataProviderMap = () => {
   const layers = useDataProviderMapStore((state) => state.layers);
   const basemaps = useDataProviderMapStore((state) => state.basemaps);
   const setZoom = useDataProviderMapStore((state) => state.setZoom);
-
-  const handleMapClick = useCallback(
-    (e: L.LeafletMouseEvent) => {
-      const latLng = e.latlng;
-      if (dataProviderId && map) {
-        fetchDataProviderFeatureAtPoint(dataProviderId, latLng, map).then((data) => {
-          console.log(data);
-        });
-      }
-    },
-    [dataProviderId, map],
-  );
 
   const onMapReady = useCallback(
     (newMap: L.Map) => {
@@ -63,16 +50,6 @@ export const DataProviderMap = () => {
       handleBboxChange(map, GLENCOE_BBOX);
     }
   }, [map]);
-
-  useEffect(() => {
-    if (map) {
-      map.on('click', handleMapClick);
-    }
-
-    return () => {
-      map?.off('click', handleMapClick);
-    };
-  }, [map, handleMapClick]);
 
   return <BaseMap mapId="data-provider-map" masterLayer={MASTER_LAYER} onMapReady={onMapReady} />;
 };

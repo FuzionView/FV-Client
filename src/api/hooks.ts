@@ -4,6 +4,7 @@ import { FeatureCollection } from 'geojson';
 
 import {
   fetchAllTickets,
+  fetchDataProviderTicketFeatures,
   fetchDataProviderTickets,
   fetchLines,
   fetchPoints,
@@ -49,4 +50,12 @@ export const useFetchAllTickets = () =>
   useQuery<AllTicketsGeoJSON>({
     queryFn: () => fetchAllTickets(),
     queryKey: ['fetch-all-tickets'],
+  });
+
+/** Fetches vector features for a given data provider */
+export const useFetchDataProviderTicketFeatures = (providerId?: string) =>
+  useQuery<FeatureCollection>({
+    enabled: !!providerId,
+    queryFn: () => fetchDataProviderTicketFeatures(providerId as string),
+    queryKey: ['fetch-dataset-provider-ticket-features', providerId],
   });
