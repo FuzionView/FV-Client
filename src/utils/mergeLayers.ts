@@ -6,7 +6,7 @@ import { LayerStack, Report } from '@types';
  * in output. */
 export const mergeLayers = (summaryStats: Report['summary_stats']): LayerStack => {
   const newLayers = { ...TICKET_VIEWER_LAYERS };
-  Object.entries(summaryStats).forEach(([layerId, layer]) => {
+  Object.entries(summaryStats ?? {}).forEach(([layerId, layer]) => {
     newLayers[layerId] = {
       ...newLayers[layerId],
       ...layer,
