@@ -6,7 +6,7 @@ import { nodePolyfills } from 'vite-plugin-node-polyfills';
 // https://vitejs.dev/config/
 export default ({ mode }) => {
   // Load app-level env vars to node-level env vars.
-  const { VITE_SHAREDGEO_SSO_USERNAME: SSO_USER = '', VITE_SHAREDGEO_SSO_PASSWORD: SSO_PASS = '' } =
+  const { VITE_SHAREDGEO_SSO_PASSWORD: SSO_PASS = '', VITE_SHAREDGEO_SSO_USERNAME: SSO_USER = '' } =
     {
       ...process.env,
       ...loadEnv(mode, process.cwd()),
@@ -14,6 +14,13 @@ export default ({ mode }) => {
 
   return defineConfig({
     base: './',
+    css: {
+      preprocessorOptions: {
+        scss: {
+          api: 'modern-compiler',
+        },
+      },
+    },
     plugins: [react(), nodePolyfills()],
     resolve: {
       alias: {
@@ -41,13 +48,6 @@ export default ({ mode }) => {
           rewrite: (path) => path.replace(/^\/api/, ''),
           secure: false,
           target: 'https://uumpt.sharedgeo.net',
-        },
-      },
-    },
-    css: {
-      preprocessorOptions: {
-        scss: {
-          api: 'modern-compiler',
         },
       },
     },

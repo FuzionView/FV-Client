@@ -1,14 +1,14 @@
-import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import L, { LayerGroup } from 'leaflet';
 import { debounce } from 'lodash';
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
 import './BaseMap.scss';
 
 interface Props {
+  controls?: ReactNode;
   mapId: string;
   masterLayer: LayerGroup;
   onMapReady: (map: L.Map) => void;
-  controls?: ReactNode;
 }
 
 let map: L.Map | null = null;
@@ -20,11 +20,11 @@ let map: L.Map | null = null;
  * - Passes a reference to the map in `onMapReady`.
  * - Accepts react map controls.
  */
-export const BaseMap = ({ mapId, masterLayer, controls, onMapReady }: Props) => {
+export const BaseMap = ({ controls, mapId, masterLayer, onMapReady }: Props) => {
   const isMountedRef = useRef(false);
   const [mapSize, setMapSize] = useState<{
-    width: string;
     height: string;
+    width: string;
   }>({ height: '500px', width: '500px' });
 
   // Keep track of whether this component is mounted
@@ -83,7 +83,7 @@ export const BaseMap = ({ mapId, masterLayer, controls, onMapReady }: Props) => 
   return (
     <>
       <div className="map-wrapper">
-        <div id={mapId} className="map" style={mapSize} role="main" />
+        <div className="map" id={mapId} role="main" style={mapSize} />
       </div>
       {controls}
     </>

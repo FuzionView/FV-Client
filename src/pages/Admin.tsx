@@ -2,8 +2,8 @@ import { useMemo } from 'react';
 import DataGrid from 'react-data-grid';
 
 import { useFetchAllTickets } from '../api/hooks';
-
 import './Admin.scss';
+
 import 'react-data-grid/lib/styles.css';
 
 const COLUMNS = [

@@ -120,13 +120,13 @@ export const fetchDataProviderTicketFeatures = async (
 export const fetchDataProviderFeatureAtPoint = async (dataProviderId: string, latLng: LatLng) => {
   const endpoint = `${requestPrefix}/api/owners/${dataProviderId}/wms`;
   const options = {
-    service: 'WFS',
-    version: '1.0.0',
-    request: 'GetFeature',
-    typeName: 'tickets-real',
-    srsName: 'EPSG:4326',
     cql_filter: `INTERSECTS(geom, POINT(${latLng.lng}, ${latLng.lat}))`,
     info_format: 'application/json',
+    request: 'GetFeature',
+    service: 'WFS',
+    srsName: 'EPSG:4326',
+    typeName: 'tickets-real',
+    version: '1.0.0',
   };
   return axios(endpoint, {
     params: options,

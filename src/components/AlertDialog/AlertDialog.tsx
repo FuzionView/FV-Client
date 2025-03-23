@@ -1,6 +1,6 @@
-import React from 'react';
 import { AlertDialog as A, Button, Flex } from '@radix-ui/themes';
 import { Alert } from '@types';
+import React from 'react';
 
 interface State {
   open: boolean;
@@ -27,9 +27,9 @@ export class AlertDialog extends React.Component<Alert> {
         <A.Content className="alert-dialog-content">
           <A.Title>{this.props.title}</A.Title>
           <A.Description>{this.props.description}</A.Description>
-          <Flex gap="3" mt="4" justify="end">
+          <Flex gap="3" justify="end" mt="4">
             <A.Action>
-              <Button variant="solid" onClick={this.close}>
+              <Button onClick={this.close} variant="solid">
                 Confirm
               </Button>
             </A.Action>

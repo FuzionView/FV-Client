@@ -5,11 +5,11 @@ import { Feature, FeatureCollection, Geometry, MultiPolygon, Polygon } from 'geo
  * field so we can display information about the dataset owners.
  */
 export interface Layer {
-  id: string;
-  visible: boolean;
   color: string;
+  id: string;
   name: string;
   owners?: Owner[];
+  visible: boolean;
 }
 
 export type LayerStack = Record<string, Layer>;
@@ -49,9 +49,9 @@ export interface MUMPFeatureProperties {
   dataset_name: string;
   depth: string;
   description: string;
+  feature_class: string;
   feature_class_code: string;
   feature_class_name: string;
-  feature_class: string;
   id: string;
   owner_name: string;
   size: string;
@@ -67,13 +67,13 @@ export type FeaturesByFeatureClass = Record<string, MUMPFeature[]>;
 export type TicketFeature = FeatureCollection<
   Polygon,
   {
-    id: string;
-    ticket_no: string;
     buffered_geom: string;
+    created_at: string;
+    id: string;
+    is_latest: string;
     publish_date: string;
     purge_date: string;
-    is_latest: string;
-    created_at: string;
+    ticket_no: string;
   }
 >;
 
@@ -86,17 +86,17 @@ export interface Basemap {
 export type BasemapStack = Record<BasemapID, Basemap>;
 
 export interface Message {
-  id: string;
   className?: string;
+  content: React.ReactNode | string;
+  id: string;
   intent?: 'info' | 'error' | 'warning' | 'loading';
   title: string;
-  content: React.ReactNode | string;
 }
 
 export interface Alert {
+  description: string;
   id: string;
   title: string;
-  description: string;
 }
 
 /** Dataset Owner Response Types */

@@ -11,12 +11,12 @@ export const TicketViewerMenuBar = () => {
 
   return (
     <div className="menu-bar">
-      <div className="menu-bar-title" role="heading" aria-level={1}>
+      <div aria-level={1} className="menu-bar-title" role="heading">
         <div className="title-label">Ticket #</div>
         <div className="title-number">{ticketNumber}</div>
       </div>
       <div className="spacer" />
-      <Flex gap="1" className="menu-bar-buttons" direction="column" role="navigation">
+      <Flex className="menu-bar-buttons" direction="column" gap="1" role="navigation">
         <TicketDialog />
         <TicketViewerLayersDialog />
         <BasemapPopover basemaps={basemaps} toggleBasemap={toggleBasemap} />

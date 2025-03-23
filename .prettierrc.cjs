@@ -1,6 +1,6 @@
 module.exports = {
-  tabWidth: 2,
+  printWidth: 100,
   semi: true,
   singleQuote: true,
-  printWidth: 100,
+  tabWidth: 2,
 };

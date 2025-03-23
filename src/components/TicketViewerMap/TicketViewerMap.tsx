@@ -1,13 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
 import { MINNESOTA_BBOX } from '@constants';
 import { useTicketViewerStore } from '@store';
 import { LeafletBBox } from '@types';
 import L from 'leaflet';
+import { useCallback, useEffect, useState } from 'react';
 
 import '../../packages/LeafletMeasure/src/leaflet.measure.js';
-
 import { BaseMap } from '../BaseMap/BaseMap.js';
-
 import { LocatorComponent, ZoomToTicketComponent } from './controls/index.js';
 import { MASTER_LAYER } from './layers.js';
 import {
@@ -20,7 +18,6 @@ import {
   rebuildLayerGroup,
   reorderLayers,
 } from './utils.js';
-
 import '../../packages/LeafletMeasure/src/leaflet.measure.css';
 import './TicketViewerMap.scss';
 
@@ -44,8 +41,8 @@ export const TicketViewerMap = () => {
   const setZoom = useTicketViewerStore((state) => state.setZoom);
 
   const [mapBbox, setMapBbox] = useState<{
-    epsg4326: LeafletBBox;
     epsg3857: LeafletBBox;
+    epsg4326: LeafletBBox;
   } | null>(null);
 
   const updateBBox = useCallback(() => {
@@ -121,15 +118,15 @@ export const TicketViewerMap = () => {
 
   return (
     <BaseMap
+      controls={
+        <>
+          <LocatorComponent addMessage={addMessage} map={map} />
+          <ZoomToTicketComponent addMessage={addMessage} bbox={mapBbox?.epsg4326} map={map} />
+        </>
+      }
       mapId="ticket-viewer-map"
       masterLayer={MASTER_LAYER}
       onMapReady={onMapReady}
-      controls={
-        <>
-          <LocatorComponent map={map} addMessage={addMessage} />
-          <ZoomToTicketComponent map={map} addMessage={addMessage} bbox={mapBbox?.epsg4326} />
-        </>
-      }
     />
   );
 };

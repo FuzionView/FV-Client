@@ -1,12 +1,6 @@
 import { LayerStack } from '@types';
 
 export const DATA_PROVIDER_LAYERS: LayerStack = {
-  tickets: {
-    color: '#000000',
-    id: 'tickets',
-    name: 'Tickets',
-    visible: true,
-  },
   comm_cable_conduit: {
     color: '#d3722e',
     id: 'comm_cable_conduit',
@@ -54,5 +48,11 @@ export const DATA_PROVIDER_LAYERS: LayerStack = {
     id: 'survey',
     name: 'Survey',
     visible: false,
+  },
+  tickets: {
+    color: '#000000',
+    id: 'tickets',
+    name: 'Tickets',
+    visible: true,
   },
 };

@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
 import { GLENCOE_BBOX } from '@constants';
 import { LeafletBBox } from '@types';
+import { useCallback, useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
 
 import { useDataProviderMapStore } from '../../store/DataProviderMapStore';
 import { BaseMap } from '../BaseMap/BaseMap';
-
 import { MASTER_LAYER, rebuildLayerGroup } from './layers';
 
 const handleBboxChange = (map: L.Map | null, bbox: LeafletBBox | undefined) => {

@@ -1,19 +1,19 @@
-import * as React from 'react';
 import * as T from '@radix-ui/react-toast';
 import { useTicketViewerStore } from '@store';
 import { Message } from '@types';
+import * as React from 'react';
 
 import './Toast.scss';
 
 interface ToastProps extends Message {
   className?: string;
 }
-const Toast: React.FC<ToastProps> = ({ className = '', title, content, intent, id }) => (
+const Toast: React.FC<ToastProps> = ({ className = '', content, id, intent, title }) => (
   <T.Root
-    key={id}
     className={`${className} toast root`}
     data-intent={intent ?? 'info'}
     duration={20000}
+    key={id}
   >
     <div className={`${className} toast top-row`}>
       <T.Title className={`${className} toast title`}>

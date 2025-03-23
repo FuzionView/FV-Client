@@ -3,7 +3,7 @@ import { Box, Code, Flex, Heading } from '@radix-ui/themes';
 import './Landing.scss';
 
 export const Landing = () => (
-  <Flex p="3" direction="column" gap="3">
+  <Flex direction="column" gap="3" p="3">
     <Heading>FuzionView Client</Heading>
 
     <Box>

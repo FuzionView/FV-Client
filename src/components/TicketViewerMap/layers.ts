@@ -5,7 +5,6 @@ import L from 'leaflet';
 
 import { useTicketViewerStore } from '../../store/TicketViewerStore';
 import { featurePopupToString } from '../FeaturePopup/FeaturePopup';
-
 import { getPopupMaxWidth } from './utils';
 
 /** Some of these styles may be overridden by CSS depending on what basemap is

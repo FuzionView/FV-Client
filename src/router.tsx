@@ -1,4 +1,3 @@
-import { createBrowserRouter, redirectDocument, RouteObject } from 'react-router-dom';
 import {
   Admin,
   DataProviderMapPage,
@@ -7,6 +6,7 @@ import {
   NotFound,
   TicketViewer,
 } from '@pages';
+import { createBrowserRouter, redirectDocument, RouteObject } from 'react-router-dom';
 
 import { BASE_PATH } from './config';
 

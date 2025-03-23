@@ -1,12 +1,12 @@
-import React, { ReactNode } from 'react';
 import { Button, Dialog, Flex } from '@radix-ui/themes';
+import React, { ReactNode } from 'react';
 
 interface Props {
   className: string;
+  content: ReactNode;
   icon?: ReactNode;
   title: ReactNode;
   trigger: ReactNode;
-  content: ReactNode;
 }
 
 export class DialogBase extends React.Component<Props> {
@@ -19,13 +19,13 @@ export class DialogBase extends React.Component<Props> {
   }
 
   render() {
-    const { icon, trigger, title, content } = this.props;
+    const { content, icon, title, trigger } = this.props;
     return (
       <Dialog.Root>
         <Dialog.Trigger className={`${this.className} dialog trigger`}>{trigger}</Dialog.Trigger>
         <Dialog.Content className={`${this.className} dialog content`}>
           <Flex direction="column" gap="2" width="100%">
-            <Dialog.Title className={`${this.className} dialog title`} as="h1">
+            <Dialog.Title as="h1" className={`${this.className} dialog title`}>
               <Flex align="center" gap="2">
                 {icon}
                 {title}
@@ -36,7 +36,7 @@ export class DialogBase extends React.Component<Props> {
             </div>
             <Flex justify="end">
               <Dialog.Close className={`${this.className} dialog close`}>
-                <Button variant="soft" color="gray">
+                <Button color="gray" variant="soft">
                   Close
                 </Button>
               </Dialog.Close>

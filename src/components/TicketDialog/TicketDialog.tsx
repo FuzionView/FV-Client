@@ -1,9 +1,9 @@
-import React from 'react';
 import { DialogBase, Select, SelectOption } from '@components';
 import { Button, Flex, Heading, IconButton, Table, Tooltip } from '@radix-ui/themes';
 import { useTicketViewerStore } from '@store';
 import { Report } from '@types';
 import { getApiPrefix, getBboxFromReport } from '@utils';
+import React from 'react';
 
 const DOWNLOAD_FORMAT_OPTIONS: SelectOption[] = [
   { label: 'GeoJSON', value: 'application/json' },
@@ -76,10 +76,10 @@ class TicketDialogBase extends React.Component<Props, State> {
   get trigger() {
     return (
       <IconButton
+        aria-label="Open Ticket Information Dialog"
+        color="gray"
         size="4"
         variant="surface"
-        color="gray"
-        aria-label="Open Ticket Information Dialog"
       >
         <Tooltip content="Ticket Info" side="left" sideOffset={16}>
           <span className="material-symbols-outlined">info</span>
@@ -94,7 +94,7 @@ class TicketDialogBase extends React.Component<Props, State> {
     const numFeaturesByOwner = getNumFeaturesByOwner(this.props.report);
 
     return (
-      <Flex gap="1" direction="column">
+      <Flex direction="column" gap="1">
         <Heading size="4">Dataset Providers</Heading>
         <Table.Root variant="surface">
           <Table.Header>
@@ -124,7 +124,7 @@ class TicketDialogBase extends React.Component<Props, State> {
       <Flex direction="column" gap="1">
         <Heading size="4">Links</Heading>
         <Flex gap="1" wrap="wrap">
-          <a href={String(this.props.report.ticket_url)} target="_blank" rel="noreferrer">
+          <a href={String(this.props.report.ticket_url)} rel="noreferrer" target="_blank">
             <Button variant="soft">
               <span className="material-symbols-outlined">quick_reference_all</span>
               View Ticket
@@ -143,7 +143,7 @@ class TicketDialogBase extends React.Component<Props, State> {
 
   get ticketMetadata() {
     return (
-      <Flex gap="1" direction="column">
+      <Flex direction="column" gap="1">
         <Heading size="4">Ticket Information</Heading>
         <Table.Root variant="surface">
           <Table.Body>
@@ -165,13 +165,13 @@ class TicketDialogBase extends React.Component<Props, State> {
     if (!this.props.report) return null;
 
     return (
-      <Flex gap="1" direction="column">
+      <Flex direction="column" gap="1">
         <Heading size="4">Downloads</Heading>
         <Flex gap="1" wrap="wrap">
           <Select
-            options={DOWNLOAD_FORMAT_OPTIONS}
             defaultValue={DOWNLOAD_FORMAT_OPTIONS[0]}
             onChange={this.onDownloadFormatChange}
+            options={DOWNLOAD_FORMAT_OPTIONS}
           />
           <Button onClick={this.downloadPoints} variant="soft">
             <span className="material-symbols-outlined">Download</span>
@@ -192,7 +192,7 @@ class TicketDialogBase extends React.Component<Props, State> {
 
   get content() {
     return (
-      <Flex gap="3" direction="column">
+      <Flex direction="column" gap="3">
         {this.ticketMetadata}
         {this.datasetProviderTable}
         {this.downloadButtons}
@@ -205,10 +205,10 @@ class TicketDialogBase extends React.Component<Props, State> {
     return (
       <DialogBase
         className="ticket-dialog"
+        content={this.content}
         icon={<span className="material-symbols-outlined">info</span>}
         title="Information"
         trigger={this.trigger}
-        content={this.content}
       />
     );
   }
@@ -218,5 +218,5 @@ export const TicketDialog = () => {
   const ticketNumber = useTicketViewerStore((state) => state.ticketNumber);
   const report = useTicketViewerStore((state) => state.report);
 
-  return <TicketDialogBase ticketNumber={ticketNumber} report={report} />;
+  return <TicketDialogBase report={report} ticketNumber={ticketNumber} />;
 };

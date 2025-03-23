@@ -1,8 +1,7 @@
-import { Link, useParams } from 'react-router-dom';
 import { Box, Table } from '@radix-ui/themes';
+import { Link, useParams } from 'react-router-dom';
 
 import { useFetchDataProviderTickets } from '../api/hooks';
-
 import './DataProviderTicketList.scss';
 
 const makePrettyDate = (dateString: string) =>

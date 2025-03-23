@@ -1,16 +1,16 @@
-import React from 'react';
 import { Select as S } from '@radix-ui/themes';
+import React from 'react';
 
 export type SelectOption = {
-  value: string;
   label: string;
+  value: string;
 };
 
 interface Props {
-  placeholder?: string;
-  options: SelectOption[];
   defaultValue: SelectOption;
   onChange: (value: string) => void;
+  options: SelectOption[];
+  placeholder?: string;
 }
 
 interface State {
@@ -44,7 +44,7 @@ export class Select extends React.Component<Props, State> {
           <S.Group className="select group">
             <S.Label className="select label">Select Data Type</S.Label>
             {this.props.options.map(({ label, value }) => (
-              <S.Item value={value} key={value}>
+              <S.Item key={value} value={value}>
                 {label}
               </S.Item>
             ))}

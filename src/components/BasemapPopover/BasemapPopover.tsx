@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
 import { Box, Flex, IconButton, Popover, RadioCards, Text, Tooltip } from '@radix-ui/themes';
 import { Basemap, BasemapID, BasemapStack } from '@types';
+import { useMemo } from 'react';
 
 interface BasemapButtonProps {
   basemap: Basemap;
@@ -11,7 +11,7 @@ const BasemapButton = ({ basemap, toggleBasemap }: BasemapButtonProps) => {
   const { id, name } = basemap;
   const onClick = () => toggleBasemap(id);
   return (
-    <RadioCards.Item key={id} value={id} onClick={onClick} style={{}}>
+    <RadioCards.Item key={id} onClick={onClick} style={{}} value={id}>
       <i className="fg-layer-landcover" />
       {name}
     </RadioCards.Item>
@@ -32,7 +32,7 @@ export const BasemapPopover = ({ basemaps, toggleBasemap }: Props) => {
   return (
     <Popover.Root>
       <Popover.Trigger className="basemap-popover trigger">
-        <IconButton size="4" variant="surface" color="gray" aria-label="Change Basemap">
+        <IconButton aria-label="Change Basemap" color="gray" size="4" variant="surface">
           <Tooltip content="Basemaps" side="left" sideOffset={16}>
             <i className="fg-layer-landcover" />
           </Tooltip>
@@ -43,9 +43,9 @@ export const BasemapPopover = ({ basemaps, toggleBasemap }: Props) => {
           <Box>
             <Text weight="bold">Basemaps</Text>
           </Box>
-          <RadioCards.Root value={currentBasemap} style={{ justifyContent: 'start' }} gap="2">
+          <RadioCards.Root gap="2" style={{ justifyContent: 'start' }} value={currentBasemap}>
             {Object.values(basemaps).map((basemap) => (
-              <BasemapButton key={basemap.id} basemap={basemap} toggleBasemap={toggleBasemap} />
+              <BasemapButton basemap={basemap} key={basemap.id} toggleBasemap={toggleBasemap} />
             ))}
           </RadioCards.Root>
         </Flex>

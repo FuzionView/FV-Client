@@ -1,7 +1,6 @@
 import L from 'leaflet';
 
 import '../../utils/betterWMS';
-
 import { useDataProviderMapStore } from '../../store/DataProviderMapStore';
 
 /** Master layer group that contains all map layers */
@@ -35,9 +34,9 @@ export const getFeatureLayer = (dataProviderId: string) => {
     // have tickets on by default
     layers: 'tickets',
     maxZoom: 25,
+    styles: '',
     tileSize: 1024,
     transparent: true,
-    styles: '',
     version: '1.1.1',
   });
 };

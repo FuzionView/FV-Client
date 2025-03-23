@@ -1,18 +1,18 @@
-import { renderToString } from 'react-dom/server';
 import { TICKET_VIEWER_LAYERS } from '@constants';
 import { Badge, Box, Flex, Heading, Table } from '@radix-ui/themes';
 import { MUMPFeature } from '@types';
 import color from 'color';
+import { renderToString } from 'react-dom/server';
 
 import './FeaturePopup.scss';
 
 interface RowProps {
   label: string;
-  value: MUMPFeature['properties'][keyof MUMPFeature['properties']];
   showNullValues?: true;
+  value: MUMPFeature['properties'][keyof MUMPFeature['properties']];
 }
 
-const Row = ({ label, value, showNullValues }: RowProps) => {
+const Row = ({ label, showNullValues, value }: RowProps) => {
   // if showNullValues is falsy and there's no value, don't show this row
   if (!showNullValues && !value) return null;
 
@@ -65,7 +65,7 @@ const NearbyFeatureBadge = ({ feature }: NearbyFeatureProps) => {
 
   return (
     <Badge size="3" style={{ backgroundColor: badgeBackgroundRGBA }}>
-      <i className={`${icon}`} title={feature.geometry.type} style={{ color: textColor }} />
+      <i className={`${icon}`} style={{ color: textColor }} title={feature.geometry.type} />
       <a
         className="nearby-feature-button"
         data-feature-id={feature.properties.id}
@@ -78,8 +78,8 @@ const NearbyFeatureBadge = ({ feature }: NearbyFeatureProps) => {
 };
 
 interface FeaturePopupProps {
-  intersections?: MUMPFeature[];
   feature: MUMPFeature;
+  intersections?: MUMPFeature[];
 }
 
 /** This is the popup that appears when you click on a feature in the map (e.g.
@@ -90,29 +90,29 @@ export const FeaturePopup = ({ feature, intersections }: FeaturePopupProps) => {
   const icon = getIconForFeature(feature);
   const {
     accuracy_class,
+    dataset_name,
+    depth,
+    description,
     feature_class,
     feature_class_name,
-    dataset_name,
-    description,
+    id,
     owner_name,
+    size,
     status,
     ticket_no,
     updated_at,
-    size,
-    depth,
-    id,
   } = feature.properties;
 
   const color = TICKET_VIEWER_LAYERS[feature_class]?.color;
   return (
-    <Flex className="feature-popup" gap="2" direction="column">
+    <Flex className="feature-popup" direction="column" gap="2">
       <Heading size="5">
-        <Flex direction="row" gap="2" align="center">
+        <Flex align="center" direction="row" gap="2">
           <Flex
             direction="column"
             justify="center"
-            style={{ backgroundColor: color, borderRadius: 'var(--radius-2)' }}
             p="1"
+            style={{ backgroundColor: color, borderRadius: 'var(--radius-2)' }}
           >
             <i
               className={`${icon}`}
@@ -125,7 +125,7 @@ export const FeaturePopup = ({ feature, intersections }: FeaturePopupProps) => {
           </Box>
         </Flex>
       </Heading>
-      <Table.Root variant="surface" size="1">
+      <Table.Root size="1" variant="surface">
         <Row label="Feature Class" value={feature_class_name} />
         <Row label="Dataset" value={dataset_name} />
         <Row label="Data Owner" value={owner_name} />
@@ -138,11 +138,11 @@ export const FeaturePopup = ({ feature, intersections }: FeaturePopupProps) => {
         <Row label="Depth" value={depth} />
       </Table.Root>
       {!!intersections?.length && (
-        <Flex gap="1" align="baseline" wrap="wrap">
+        <Flex align="baseline" gap="1" wrap="wrap">
           <Badge color="gray" size="3">
             Nearby Features
           </Badge>
-          {intersections?.map((f) => <NearbyFeatureBadge key={f.properties.id} feature={f} />)}
+          {intersections?.map((f) => <NearbyFeatureBadge feature={f} key={f.properties.id} />)}
         </Flex>
       )}
     </Flex>

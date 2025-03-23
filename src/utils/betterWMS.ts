@@ -30,20 +30,6 @@ const showGetFeatureInfo = (
 
 // @ts-expect-error - we're extending the TileLayer class
 L.TileLayer.BetterWMS = L.TileLayer.WMS.extend({
-  onAdd: function (map: L.Map) {
-    // Triggered when the layer is added to a map.
-    //   Register a click listener, then do all the upstream WMS things
-    L.TileLayer.WMS.prototype.onAdd.call(this, map);
-    map.on('click', this.getFeatureInfo, this);
-  },
-
-  onRemove: function (map: L.Map) {
-    // Triggered when the layer is removed from a map.
-    //   Unregister a click listener, then do all the upstream WMS things
-    L.TileLayer.WMS.prototype.onRemove.call(this, map);
-    map.off('click', this.getFeatureInfo, this);
-  },
-
   getFeatureInfo: function (evt: L.LeafletMouseEvent) {
     // Make an AJAX request to the server and hope for the best
     const url = this.getFeatureInfoUrl(evt.latlng);
@@ -62,24 +48,38 @@ L.TileLayer.BetterWMS = L.TileLayer.WMS.extend({
     const point = this._map.latLngToContainerPoint(latlng, this._map.getZoom()),
       size = this._map.getSize(),
       params = {
+        bbox: this._map.getBounds().toBBoxString(),
+        format: this.wmsParams.format,
+        height: size.y,
+        info_format: 'application/json',
+        layers: this.wmsParams.layers,
+        query_layers: this.wmsParams.layers,
         request: 'GetFeatureInfo',
         service: 'WMS',
         srs: 'EPSG:4326',
         styles: this.wmsParams.styles,
         transparent: this.wmsParams.transparent,
         version: this.wmsParams.version,
-        format: this.wmsParams.format,
-        bbox: this._map.getBounds().toBBoxString(),
-        height: size.y,
         width: size.x,
-        layers: this.wmsParams.layers,
-        query_layers: this.wmsParams.layers,
-        info_format: 'application/json',
         x: point.x,
         y: point.y,
       };
 
     return this._url + L.Util.getParamString(params, this._url, true);
+  },
+
+  onAdd: function (map: L.Map) {
+    // Triggered when the layer is added to a map.
+    //   Register a click listener, then do all the upstream WMS things
+    L.TileLayer.WMS.prototype.onAdd.call(this, map);
+    map.on('click', this.getFeatureInfo, this);
+  },
+
+  onRemove: function (map: L.Map) {
+    // Triggered when the layer is removed from a map.
+    //   Unregister a click listener, then do all the upstream WMS things
+    L.TileLayer.WMS.prototype.onRemove.call(this, map);
+    map.off('click', this.getFeatureInfo, this);
   },
 });
 

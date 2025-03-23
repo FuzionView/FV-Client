@@ -1,9 +1,8 @@
-import { useMemo } from 'react';
 import { AlertDialog, DataProviderMap, ToastContainer } from '@components';
+import { useMemo } from 'react';
 
 import { DataProviderMenuBar } from '../components/DataProviderMenuBar/DataProviderMenuBar';
 import { useDataProviderMapStore } from '../store/DataProviderMapStore';
-
 import './DataProviderMapPage.scss';
 
 export const DataProviderMapPage = () => {
