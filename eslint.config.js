@@ -1,6 +1,6 @@
 import pluginJs from '@eslint/js';
+import perfectionist from 'eslint-plugin-perfectionist';
 import pluginReact from 'eslint-plugin-react';
-import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -14,36 +14,24 @@ export default [
   pluginReact.configs.flat.recommended,
   {
     plugins: {
-      'simple-import-sort': simpleImportSort,
+      perfectionist,
     },
     rules: {
-      'simple-import-sort/imports': [
-        'error',
-        {
-          groups: [
-            // Packages `react` related packages come first.
-            ['^react', '^@?\\w'],
-            // Internal packages.
-            ['^(@|components)(/.*|$)'],
-            // Side effect imports.
-            ['^\\u0000'],
-            // Parent imports. Put `..` last.
-            ['^\\.\\.(?!/?$)', '^\\.\\./?$'],
-            // Other relative imports. Put same-folder imports and `.` last.
-            ['^\\./(?=.*/)(?!/?$)', '^\\.(?!/?$)', '^\\./?$'],
-            // Style imports.
-            ['^.+\\.?(css)$'],
-          ],
-        },
-      ],
-      'simple-import-sort/exports': 'error',
+      eqeqeq: 'error',
+      'no-duplicate-imports': 'error',
+      'perfectionist/sort-enums': 'error',
+      'perfectionist/sort-imports': 'error',
+      'perfectionist/sort-interfaces': 'error',
+      'perfectionist/sort-jsx-props': 'error',
+      'perfectionist/sort-object-types': 'error',
+      'perfectionist/sort-objects': 'error',
       'react/jsx-curly-brace-presence': [
         'error',
         { children: 'never', propElementValues: 'always', props: 'never' },
       ],
       'react/jsx-uses-react': 'off',
-      'react/react-in-jsx-scope': 'off',
       'react/prop-types': 'off',
+      'react/react-in-jsx-scope': 'off',
     },
   },
 ];
