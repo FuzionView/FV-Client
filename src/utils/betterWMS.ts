@@ -15,7 +15,7 @@ const showGetFeatureInfo = (
   }
 
   // Grab the ticket number from the first feature
-  const ticketNumber = data?.features[0]?.properties?.ticket_no ?? 'No data';
+  const ticketNumber = data?.features?.[0]?.properties?.ticket_no ?? 'No data';
 
   const content = `
     <div>
