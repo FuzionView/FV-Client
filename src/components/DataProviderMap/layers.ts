@@ -1,7 +1,12 @@
-import L from 'leaflet';
+import { getApiPrefix } from '@utils';
 
 import '../../utils/betterWMS';
+
+import L from 'leaflet';
+
 import { useDataProviderMapStore } from '../../store/DataProviderMapStore';
+
+const requestPrefix = getApiPrefix();
 
 /** Master layer group that contains all map layers */
 export const MASTER_LAYER = L.layerGroup();
@@ -28,7 +33,7 @@ export const BASEMAPS = {
 export const getFeatureLayer = (dataProviderId: string) => {
   // @ts-expect-error - We use the "betterWms" extension of the TileLayer class.
   // This helps handle clicking on a feature and opening a popup.
-  return L.tileLayer.betterWms(`/api/api/owners/${dataProviderId}/wms`, {
+  return L.tileLayer.betterWms(`${requestPrefix}/api/owners/${dataProviderId}/wms`, {
     crs: L.CRS.EPSG4326,
     format: 'image/png',
     // have tickets on by default
