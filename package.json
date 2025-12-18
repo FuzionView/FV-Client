@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.0.14",
   "type": "module",
+  "license": "MIT",
   "scripts": {
     "dev": "vite --host",
     "start": "vite --host",

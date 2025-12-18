@@ -25,3 +25,7 @@ To build the production version, run:
 `npm run build`
 
 This will build the production version and save it in the `/dist` directory.
+
+## License
+
+The files in this project are released under the [MIT](LICENSE.txt) license.
